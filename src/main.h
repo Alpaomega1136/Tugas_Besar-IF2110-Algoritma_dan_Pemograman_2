@@ -1,4 +1,11 @@
 #ifndef __MAIN_H__
 #define __MAIN_H__
 #include <stdio.h>
+#include <sys/stat.h>
+#include <time.h>
+#include "utils/string.h"
+#include "utils/TextUserInterface.h"
+#include "adt/mesinkata.h"
+
+
 #endif
