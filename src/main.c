@@ -1,36 +1,17 @@
 #include "main.h"
 int main() {
-    slow_print("================================================================",10);
-    slow_print(" Welcome to Algorithm and Programming 2 Course!",10);
-    slow_print(" We hope you enjoy the journey of completing this final project.",10);
-    slow_print(" Good Luck!",10);
-    slow_print("================================================================",10);
-    slow_print("⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⠀⠤⠤⠤⠀⣀⠀⠀⠀⠀⠀⠀⠀",0);
-    slow_print("⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡠⠐⢉⠴⣚⠉⣙⠢⢄⡤⢞⡂⢀⣐⢄⠀⠀",0);
-    slow_print("⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡔⡤⣞⢁⠊⢀⣀⠐⢿⡄⠰⢁⡀⠈⠺⣦⢡⠀",0);
-    slow_print("⠀⠀⠀⠀⠀⠀⠀⠀⠀⢰⣿⣗⣟⡸⠀⠻⡿⠃⢸⣇⢃⠿⠿⠀⠀⣽⢸⠀",0);
-    slow_print("⠀⠀⠀⠀⠀⠀⠀⠀⠀⠁⠀⠈⠙⢷⣴⡀⠀⠠⣪⣾⣷⡄⡀⠠⣐⢕⠁⠀",0);
-    slow_print("⠀⢰⡦⠀⠀⠀⠀⠀⠀⡇⠀⠀⠀⠀⠙⠲⡖⠓⠉⠁⠈⠉⠒⠀⠈⢸⠀⠀",0);
-    slow_print("⢶⣿⣷⣤⢀⣀⡀⠀⠀⣏⡑⠢⢄⠀⠀⠀⠈⠐⠀⠐⠀⠀⠀⠀⠀⡸⡀⠀",0);
-    slow_print("⠛⠛⠛⠟⠀⠤⠤⠌⢉⠀⠈⠓⢬⣿⣦⡤⣤⣤⠤⠤⣤⣤⣤⣤⣚⣔⣄⠀",0);
-    slow_print("⠀⠀⠀⠀⠀⠀⠀⠀⠀⡇⠀⠀⡤⠂⠀⠀⢀⠤⠤⢄⡨⠔⠒⢍⠉⢁⣯⡆⠀",0);
-    slow_print("⠀⠀⠀⠀⠀⠀⠀⠀⠀⡗⢤⡤⣬⠀⠀⠀⢇⠀⠀⠀⠁⠀⠀⡸⢰⣿⣿⡿⠀",0);
-    slow_print("⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⢌⡿⣽⡀⠀⠀⠈⠒⢄⡀⠀⢀⠔⠁⠈⠙⡋⠀⠀",0);
-    slow_print("⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠑⠳⢧⣠⣤⣄⣠⣀⣈⣱⡥⠤⠴⠦⠴⠃⠀⠀",0);
-    slow_print("⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢹⣿⣿⠀⣿⣿⣿⣄⠀⠀⠀⠀⠀⠀⠀",0);
-    slow_print("⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⠉⠉⠀⠈⠉⠉⠉⠀⠀⠀⠀⠀⠀⠀",0);
-    slow_print("          \\(^_^)/  You got this!",0);
     slow_print(COLOR_CYAN STYLE_BOLD"Selamat datang di Groddit!"COLOR_RESET, 100);
-    Word command_buffer[20]; // Buffer untuk menampung kata (maks 20 kata per perintah)
+    Word command_buffer[20]; 
     int word_count;
 
-    // Program memninta folder konfigurasi sampai valid
     boolean folderLoaded = false;
     char folderPath[100];
     while(!folderLoaded){ 
+        delay(500);
         printf(COLOR_YELLOW "Masukkan folder konfigurasi untuk dimuat: " COLOR_RESET);
         STARTWORD();
         word_count = 0;
+        delay(1000);
 
         if (EndWord){
             printf(COLOR_RED"Folder tidak boleh kosong. Silakan coba lagi.\n"COLOR_RESET);
@@ -58,10 +39,12 @@ int main() {
             }
         }
     }
+    LoadAllConfig(folderPath);
 
     // Program Menu Utama
     boolean running = true;
     while(running){
+        delay(1000);
         printf("\n"COLOR_YELLOW">> "COLOR_RESET);
 
         word_count = 0;

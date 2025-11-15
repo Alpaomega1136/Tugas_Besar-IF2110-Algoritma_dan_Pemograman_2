@@ -1,0 +1,23 @@
+#ifndef __DATABASE_H__
+#define __DATABASE_H__
+#include "adt/mesin/mesinfile.h"
+#include "utils/string.h" 
+#include "utils/TextUserInterface.h"
+#include <stdio.h> 
+// ADT yang digunakan
+#include "adt/data/user.h"
+#include "adt/data/social.h"
+#include "adt/data/subgroddit.h"
+#include "adt/data/voting.h"
+
+extern ListUser globalUsers;
+extern GraphSocial globalSocialGraph;
+extern ListSubgroddit globalSubgroddits;
+extern ListVote globalVotes;
+extern User* currentUser; 
+
+void LoadAllConfig(char* folderPath);
+
+void SaveAllConfig(char* folderPath);
+
+#endif

@@ -1,0 +1,53 @@
+#ifndef __POST_H__
+#define __POST_H__
+
+#include "adt/boolean.h"
+#include "comment.h" 
+
+/* * Definisi Tipe Data Post
+ * Menyimpan informasi satu post, sesuai 'post.csv'
+ * Catatan: 'subgroddit_id' tidak perlu disimpan di sini,
+ * karena struct Post ini akan berada di dalam 'ListPost'
+ * milik struct Subgroddit induknya.
+ */
+typedef struct {
+    char post_id[10];       /* ID unik post (cth: "P001") */
+    char subgroddit_id[10]; /* ID pembuat post (cth: "USER001") */
+    char author_id[10];
+    char title[255];
+    char content[1000];     /* Asumsi batas karakter */
+    char created_at[20];
+    int upvotes;
+    int downvotes;
+    CommentTree comments;   /* Pohon yang menyimpan semua balasan (Tree of Comment) */
+} Post;
+
+/* ADT ListPost (List Dinamis) tipe ini digunakan untuk menyimpan semua post di dalam SATU subgroddit. */
+typedef struct {
+    Post* buffer;
+    int length;
+    int capacity;
+} ListPost;
+
+/* I.S. : list sembarang, capacity > 0 
+   F.S. : Terbentuk ListPost L kosong dengan kapasitas 'capacity'.
+          list->buffer teralokasi, list->length = 0, list->capacity = capacity
+*/
+void CreateListPost(ListPost* list, int capacity);
+
+/* I.S. : list terdefinisi, mungkin penuh
+   F.S. : newPost ditambahkan ke elemen terakhir list. list->length bertambah 1.
+          CommentTree di dalam newPost juga diinisialisasi (oleh implementasi .c).
+          (Asumsi list tidak penuh)
+*/
+void InsertPost(ListPost* list, Post newPost);
+
+/* I.S. : list terdefinisi, id terdefinisi
+   F.S. : Mengembalikan pointer ke Post jika ditemukan,
+          mengembalikan NULL jika tidak ditemukan.
+          Sangat penting untuk proses LOAD comment.csv.
+*/
+Post* FindPostByID(ListPost* list, char* id);
+
+
+#endif

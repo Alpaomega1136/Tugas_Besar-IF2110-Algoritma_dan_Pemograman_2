@@ -1,5 +1,7 @@
 #include "commandhandler.h"
 
+const char* CONFIG_BASE_PATH = "Data";
+
 // Contoh fungsi
 static void handle_test_angka(Word* buffer, int word_count) {
     printf(COLOR_CYAN "Mulai tes angka:\n" COLOR_RESET);
@@ -15,8 +17,79 @@ static void handle_test_angka(Word* buffer, int word_count) {
     }
 }
 
+static void handle_save(Word* buffer, int word_count) {
+    delay(1000);
+    if (word_count != 1) {
+        printf(COLOR_RED "Perintah salah. Gunakan: SAVE;\n" COLOR_RESET);
+        return;
+    }
+    printf("Masukkan nama folder penyimpanan: ");
+    STARTWORD();
+    
+    if (EndWord) {
+        printf(COLOR_RED "Nama folder tidak boleh kosong.\n" COLOR_RESET);
+        return;
+    }
+
+    char folderName[200];
+    char fullPath[250];
+    WordToCString(currentWord, folderName);
+    
+    ConCatPath(fullPath, CONFIG_BASE_PATH, folderName);
+
+    struct stat st = {0};
+    if (stat(fullPath, &st) == -1) {
+        printf("\nBelum terdapat %s. Akan dilakukan pembuatan %s terlebih dahulu.", folderName, folderName);
+        printf("Mohon tunggu"); slow_print(". . .", 100);
+        slow_print("1 . . .", 500);mkdir(fullPath, 0755);slow_print("2 . . .", 500);slow_print("3 . . .", 500);
+        printf("%s sudah berhasil dibuat.\n", folderName);
+    }
+    printf("\nAnda akan melakukan penyimpanan di %s.\n", folderName);
+    printf("Mohon tunggu"); slow_print(". . .", 100);
+    slow_print("1 . . .", 500);SaveAllConfig(fullPath);slow_print("2 . . .", 500);slow_print("3 . . .", 500); 
+    printf("Penyimpanan telah berhasil dilakukan!\n");
+    return;
+}
+
+static void handle_load(Word* buffer, int word_count) {
+    delay(1000);
+    if (word_count != 1) {
+        printf(COLOR_RED "Perintah salah. Gunakan: LOAD;\n" COLOR_RESET);
+        return;
+    }
+    if (currentUser != NULL) {
+        printf(COLOR_RED "Anda harus keluar terlebih dahulu untuk melakukan perintah ini.\n" COLOR_RESET);
+        return;
+    }
+    
+    printf("Masukkan nama folder yang hendak dimuat: ");
+    STARTWORD(); 
+
+    if (EndWord) {
+        printf(COLOR_RED "Nama folder tidak boleh kosong.\n" COLOR_RESET);
+        return;
+    }
+
+    char folderName[200];
+    char fullPath[250];
+    WordToCString(currentWord, folderName);
+    ConCatPath(fullPath, CONFIG_BASE_PATH, folderName);
+    struct stat st = {0};
+    if (stat(fullPath, &st) == -1) {
+        printf(COLOR_RED "Tidak ada folder yang dimaksud!\n" COLOR_RESET);
+        return;
+    }
+    printf("\nAnda akan melakukan pemutaan dari %s.\n", folderName);
+    printf("Mohon tunggu"); slow_print(". . .", 100);
+    slow_print("1 . . .", 500);LoadAllConfig(fullPath);slow_print("2 . . .", 500);slow_print("3 . . .", 500); 
+    printf("Pemuatan selesai!\n");
+    return;
+}
+
 static CommandMapping command_map[] = {
-    {"TEST_ANGKA", handle_test_angka} // fungsi contoh
+    {"TEST_ANGKA", handle_test_angka},
+    {"SAVE", handle_save},
+    {"LOAD", handle_load},
     // {"REGISTER", handle_register},
     // {"LOGIN", handle_login},
     // {"POST", handle_post},
@@ -28,16 +101,16 @@ static const int num_commands = sizeof(command_map) / sizeof(CommandMapping);
 
 boolean process_command(Word* buffer, int word_count) {
     if (word_count == 0) {
-        return true; // Input kosong, lanjut
+        return true;
     }
 
-    Word command = buffer[0]; // Perintah selalu kata pertama
+    Word command = buffer[0]; 
 
-    if (StrCompare(command, "QUIT")) {
-        return false; // Sinyal untuk berhenti
+    if (WordStrCompare(command, "QUIT")) {
+        return false; 
     }
 
-    if(StrCompare(command, "HELP")) {
+    if(WordStrCompare(command, "HELP")) {
         printf(COLOR_YELLOW STYLE_BOLD "Perintah yang tersedia:\n" COLOR_RESET);
         for (int i = 0; i < num_commands; i++) {
             printf("  - " COLOR_YELLOW "%s\n" COLOR_RESET, command_map[i].command_name);
@@ -48,18 +121,19 @@ boolean process_command(Word* buffer, int word_count) {
         return true;
     }
 
-    // Cari perintah di dalam "map"
+
     for (int i = 0; i < num_commands; i++) {
-        if (StrCompare(command, command_map[i].command_name)) {
+        if (WordStrCompare(command, command_map[i].command_name)) {
             command_map[i].function(buffer, word_count);
             return true; 
         }
     }
 
-    // Jika loop selesai tanpa menemukan perintah
     char temp[100];
     WordToCString(command, temp);
+    delay(1000);
     printf(COLOR_RED STYLE_BOLD "Perintah '" COLOR_YELLOW "%s" COLOR_RED "' tidak dikenal.\n" COLOR_RESET, temp);
+    delay(500);
     printf("Ketik " COLOR_YELLOW "'HELP'" COLOR_RESET " untuk daftar perintah yang tersedia.\n");
     return true; 
 }

@@ -1,6 +1,6 @@
 #include "string.h"
 
-boolean StrCompare(Word str1, char str2[]){
+boolean WordStrCompare(Word str1, char str2[]){
     int i = 0;
     while (i < str1.Length && str2[i] != '\0') {
         if (str1.TabWord[i] != str2[i]) {
@@ -54,4 +54,29 @@ int WordToInteger(Word w, int number){
         number = -number;
     }   
     return number;
+}
+
+boolean StrCompare(char str1[], char str2[]) {
+    int i = 0;
+    while (str1[i] != '\0' && str2[i] != '\0' && str1[i] == str2[i]) {
+        i++;
+    }
+    return (str1[i] == '\0') && (str2[i] == '\0');
+}
+
+void ConCatPath(char* dest, char* path1, char* path2) {
+    int i = 0;
+    int j = 0;
+    while (path1[i] != '\0') {
+        dest[i] = path1[i];
+        i++;
+    }
+    dest[i] = '/';
+    i++;
+    while (path2[j] != '\0') {
+        dest[i] = path2[j];
+        i++;
+        j++;
+    }
+    dest[i] = '\0';
 }

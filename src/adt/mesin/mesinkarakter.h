@@ -1,7 +1,7 @@
 #ifndef __MESIN_KAR_H_
 #define __MESIN_KAR_H_
 
-#include "boolean.h"
+#include "adt/boolean.h"
 
 #define MARK ';' /* penanda akhir pita */
 /* State Mesin */
