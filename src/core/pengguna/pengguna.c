@@ -24,13 +24,13 @@ void formatCurrentTime(char* dest){
     dest[7] = '-';
     dest[8] = (day / 10) + '0'; // harian puluhan
     dest[9] = (day % 10) + '0'; // harian satuan
-    dest[10] = '-';
+    dest[10] = ' ';
     dest[11] = (hour / 10) + '0'; // jam puluhan
     dest[12] = (hour % 10) + '0'; // jam satuan
-    dest[13] = '-';
+    dest[13] = ':';
     dest[14] = (minute / 10) + '0'; // menit puluhan
     dest[15] = (minute % 10) + '0'; // menit satuan
-    dest[16] = '-';
+    dest[16] = ':';
     dest[17] = (second / 10) + '0'; // detik puluhan
     dest[18] = (second % 10) + '0'; // detik satuan
     dest[19] = '\0';

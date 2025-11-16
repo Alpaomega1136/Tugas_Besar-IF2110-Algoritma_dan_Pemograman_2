@@ -11,6 +11,10 @@ typedef struct {
     char password[21];
     int karma;
     char createdAt[20]; // "YYYY-MM-DD HH:MM:SS"
+    int postCount;
+    int commentCount;
+    int followersCount;
+    int followingCount;
 } User;
 
 // SELEKTOR (Makro)
@@ -19,6 +23,10 @@ typedef struct {
 #define USER_PASSWORD(U) (U).password
 #define USER_KARMA(U) (U).karma
 #define USER_CREATEDAT(U) (U).createdAt
+#define USER_POSTCOUNT(U) (U).postCount
+#define USER_COMMENTCOUNT(U) (U).commentCount
+#define USER_FOLLOWERSCOUNT(U) (U).followersCount
+#define USER_FOLLOWINGCOUNT(U) (U).followingCount
 
 /* KONSTRUKTOR */
 
@@ -27,6 +35,7 @@ typedef struct {
  * F.S. : Terbentuk User dengan userId, username, password, karma, dan createdAt yang diberikan.
        Jika username, password, atau created_at lebih panjang dari kapasitas,
        akan dipotong sesuai kapasitas.
+       Mengeset jumlah post, comment, follower, dan following ke 0. (tidak dimasukkan dalam parameter)
 */
 void createUser(User *u, char* userId, char* username, char* password, int karma, char* createdAt);
 
@@ -49,7 +58,7 @@ char* getUserCreatedAt(User u);
  * I.S. : User terdefinisi
  * F.S. : id user diubah menjadi new_id
 */
-void setUserID(User *u, int newId);
+void setUserID(User *u, char* newId);
 /*
  * I.S. : User terdefinisi
  * F.S. : username diubah menjadi new_username.
@@ -66,6 +75,56 @@ void setUserPassword(User *u, char* newPassword);
  * I.S. User terdefinisi
  * F.S. karma diubah menjadi new_karma.
 */
-void setUserKarma(User *u, char* newKarma);
+void setUserKarma(User *u, int newKarma);
+
+/* INCREMENT & DECREMENT */
+
+/*
+ * I.S. : User terdefinisi
+ * F.S. : postCount user bertambah 1
+ */
+void incrementPostCount(User *u);
+
+/*
+ * I.S. : User terdefinisi, nilai postCount > 0
+ * F.S. : postCount user berkurang 1
+ */
+void decrementPostCount(User *u);
+
+/*
+ * I.S. : User terdefinisi
+ * F.S. : commentCount user bertambah 1
+ */
+void incrementCommentCount(User *u);
+
+/*
+ * I.S. : User terdefinisi, nilai commentCount > 0
+ * F.S. : commentCount user berkurang 1
+ */
+void decrementCommentCount(User *u);
+
+/*
+ * I.S. : User terdefinisi
+ * F.S. : followersCount user bertambah 1
+ */
+void incrementFollowersCount(User *u);
+
+/*
+ * I.S. : User terdefinisi, followersCount > 0
+ * F.S. : followersCount user berkurang 1
+ */
+void decrementFollowersCount(User *u);
+
+/*
+ * I.S. : User terdefinisi
+ * F.S. : followingCount user bertambah 1
+ */
+void incrementFollowingCount(User *u);
+
+/*
+ * I.S. : User terdefinisi, followingCount > 0
+ * F.S. : followingCount user berkurang 1
+ */
+void decrementFollowingCount(User *u);
 
 #endif

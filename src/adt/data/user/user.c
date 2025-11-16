@@ -12,6 +12,11 @@ void createUser(User *u, char* userId, char* username, char* password, int karma
     
     USER_KARMA(*u) = karma;
     strCopyWithLimit(USER_CREATEDAT(*u), createdAt, 19);
+
+    u->postCount = 0;
+    u->commentCount = 0;
+    u->followersCount = 0;
+    u->followingCount = 0;
 }
 
 /* SELEKTOR */
@@ -38,7 +43,7 @@ char* getUserCreatedAt(User u){
 
 /* MUTATOR */
 
-void setUserID(User *u, int newId){
+void setUserID(User *u, char* newId){
     strCopyWithLimit(USER_ID(*u), newId, 9);
 }
 
@@ -50,7 +55,49 @@ void setUserPassword(User *u, char* newPassword){
     strCopyWithLimit(USER_PASSWORD(*u), newPassword, 20);
 }
 
-void setUserKarma(User *u, char* newKarma){
+void setUserKarma(User *u, int newKarma){
     USER_KARMA(*u) = newKarma;
+}
+
+/* INCREMENT & DECREMENT */
+
+void incrementPostCount(User *u) {
+    u->postCount++;
+}
+
+void decrementPostCount(User *u) {
+    if (u->postCount > 0) {
+        u->postCount--;
+    }
+}
+
+void incrementCommentCount(User *u) {
+    u->commentCount++;
+}
+
+void decrementCommentCount(User *u) {
+    if (u->commentCount > 0) {
+        u->commentCount--;
+    }
+}
+
+void incrementFollowersCount(User *u) {
+    u->followersCount++;
+}
+
+void decrementFollowersCount(User *u) {
+    if (u->followersCount > 0) {
+        u->followersCount--;
+    }
+}
+
+void incrementFollowingCount(User *u) {
+    u->followingCount++;
+}
+
+void decrementFollowingCount(User *u) {
+    if (u->followingCount > 0) {
+        u->followingCount--;
+    }
 }
 
