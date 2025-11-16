@@ -1,6 +1,6 @@
 #include "TextUserInterface.h"
 
-void slow_print(char* text, long delay_ms) {
+void slowPrint(char* text, long delay_ms) {
     struct timespec ts;
     long nanoseconds = delay_ms * 1000000;
     ts.tv_sec = nanoseconds / 1000000000;

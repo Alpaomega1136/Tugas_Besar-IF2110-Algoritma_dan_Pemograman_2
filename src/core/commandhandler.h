@@ -15,6 +15,6 @@ typedef struct {
     CommandHandlerFunc function;
 } CommandMapping;
 
-boolean process_command(Word* buffer, int word_count);
+boolean processCommand(Word* buffer, int word_count);
 
 #endif

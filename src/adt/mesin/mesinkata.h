@@ -7,7 +7,7 @@
 #include "adt/boolean.h"
 #include "mesinkarakter.h"
 
-#define NMax 50
+#define NMax 300
 #define BLANK ' '
 
 typedef struct

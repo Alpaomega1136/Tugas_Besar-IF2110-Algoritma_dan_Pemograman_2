@@ -38,7 +38,7 @@
  * satu karakter per satu, dengan jeda antar karakter.
  * delay_ms: jeda dalam milidetik
  */
-void slow_print(char* text, long delay_ms);
+void slowPrint(char* text, long delay_ms);
 
 /*
  * Menjeda eksekusi program selama beberapa milidetik.

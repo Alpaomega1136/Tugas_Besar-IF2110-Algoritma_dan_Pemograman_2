@@ -1,6 +1,7 @@
 #include "main.h"
+
 int main() {
-    slow_print(COLOR_CYAN STYLE_BOLD"Selamat datang di Groddit!"COLOR_RESET, 100);
+    slowPrint(COLOR_CYAN STYLE_BOLD"Selamat datang di Groddit!"COLOR_RESET, 100);
     Word command_buffer[20]; 
     int word_count;
 
@@ -29,7 +30,7 @@ int main() {
         if (word_count > 1) {
             printf(COLOR_RED "Input tidak valid. Harap masukkan HANYA satu nama folder.\n" COLOR_RESET);
         } else {
-            WordToCString(command_buffer[0], folderPath);
+            wordToCString(command_buffer[0], folderPath);
             struct stat info;
             if (stat(folderPath, &info) == 0 && S_ISDIR(info.st_mode)) {
                 printf(COLOR_GREEN "File konfigurasi '%s' berhasil dimuat!\n" COLOR_RESET, folderPath);
@@ -65,6 +66,6 @@ int main() {
         running = process_command(command_buffer, word_count);
     }
 
-    slow_print(COLOR_CYAN STYLE_BOLD"Anda telah keluar dari program Groddit. Sampai jumpa lagi!", 100);
+    slowPrint(COLOR_CYAN STYLE_BOLD"Anda telah keluar dari program Groddit. Sampai jumpa lagi!", 100);
     return 0;
 }

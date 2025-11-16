@@ -1,6 +1,43 @@
+#include <stdlib.h>
+#include <stdio.h>
 #include "string.h"
 
-boolean WordStrCompare(Word str1, char str2[]){
+char toLowerChar(char c){
+    if(c >= 'A' && c <= 'Z'){
+        return c + ('a' - 'A');
+    } else {
+        return c;
+    }
+}
+
+char* toLowerStr(const char* str){
+    int len = 0;
+    while(str[len] != '\0'){
+        len++;
+    }
+
+    // Alokasi memori
+    char* lowerStr = (char*) malloc((len+1) * sizeof(char));
+    if(lowerStr == NULL){
+        printf(COLOR_RED "Error: Gagal mengalokasikan memori\n" COLOR_RESET);
+        return NULL;
+    }
+
+    // Konversi ke huruf kecil
+    for(int i = 0; i < len; i++){
+        if(str[i] >= 'A' && str[i] <= 'Z'){
+            lowerStr[i] = str[i] + ('a' - 'A');
+        } else {
+            lowerStr[i] = str[i];
+        }
+    }
+
+    lowerStr[len] = '\0';
+
+    return lowerStr;
+}
+
+boolean wordStrCompare(Word str1, char str2[]){
     int i = 0;
     while (i < str1.Length && str2[i] != '\0') {
         if (str1.TabWord[i] != str2[i]) {
@@ -11,7 +48,7 @@ boolean WordStrCompare(Word str1, char str2[]){
     return (i == str1.Length) && (str2[i] == '\0');
 }
 
-void WordToCString(Word w, char* cstring) {
+void wordToCString(Word w, char* cstring) {
     int i;
     for (i = 0; i < w.Length; i++) {
         cstring[i] = w.TabWord[i];
@@ -19,7 +56,7 @@ void WordToCString(Word w, char* cstring) {
     cstring[i] = '\0'; 
 }
 
-boolean IsInteger(Word w){
+boolean isInteger(Word w){
     int i = 0;
     while(i < w.Length){
         if(i == 0 && w.TabWord[i] == '-'){
@@ -36,7 +73,7 @@ boolean IsInteger(Word w){
     return true;
 }
 
-int WordToInteger(Word w, int number){
+int wordToInteger(Word w, int number){
     int i = 0;
     number = 0;
     boolean isNegative = false;
@@ -56,15 +93,41 @@ int WordToInteger(Word w, int number){
     return number;
 }
 
-boolean StrCompare(char str1[], char str2[]) {
+boolean strCompareSensitive(char str1[], char str2[]){
     int i = 0;
-    while (str1[i] != '\0' && str2[i] != '\0' && str1[i] == str2[i]) {
+    while (str1[i] != '\0' && str2[i] != '\0' && str1[i] == str2[i]){
         i++;
     }
     return (str1[i] == '\0') && (str2[i] == '\0');
 }
 
-void ConCatPath(char* dest, char* path1, char* path2) {
+boolean strCompare(char str1[], char str2[]){
+    int i = 0;
+    while (str1[i] != '\0' && str2[i] != '\0' && toLowerChar(str1[i]) == toLowerChar(str2[i])){
+        i++;
+    }
+    return (str1[i] == '\0') && (str2[i] == '\0');
+}
+
+void strCopy(char* dest, char* src){
+    int i = 0;
+    while(src[i] != '\0'){
+        dest[i] = src[i];
+        i++;
+    }
+    dest[i] = '\0';
+}
+
+void strCopyWithLimit(char* dest, char* src, int maxChar){
+    int i = 0;
+    while(src[i] != '\0' && i < maxChar){
+        dest[i] = src[i];
+        i++;
+    }
+    dest[i] = '\0';
+}
+
+void conCatPath(char* dest, char* path1, char* path2) {
     int i = 0;
     int j = 0;
     while (path1[i] != '\0') {
