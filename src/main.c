@@ -40,7 +40,7 @@ int main() {
             }
         }
     }
-    LoadAllConfig(folderPath);
+    loadAllConfig(folderPath);
 
     // Program Menu Utama
     boolean running = true;
@@ -63,7 +63,7 @@ int main() {
             ADVWORD();
         }
 
-        running = process_command(command_buffer, word_count);
+        running = processCommand(command_buffer, word_count);
     }
 
     slowPrint(COLOR_CYAN STYLE_BOLD"Anda telah keluar dari program Groddit. Sampai jumpa lagi!", 100);

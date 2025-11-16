@@ -62,7 +62,7 @@ void saveAllConfig(char* folderPath) {
 // IMPLEMENTASI HELPER LOAD
 // ==========================================================
 
-static void load_User(char* folderPath) {
+static void loadUser(char* folderPath) {
     char filePath[200];
     FILE* file;
     conCatPath(filePath, folderPath, "user.csv");
