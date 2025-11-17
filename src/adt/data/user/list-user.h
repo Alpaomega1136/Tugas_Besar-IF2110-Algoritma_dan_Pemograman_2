@@ -6,47 +6,40 @@
 #include "utils/string.h"
 #include "utils/TextUserInterface.h"
 
+#define MAX_CAPACITY 1024
+
 /* ListUser menggunakan list dinamis */
 typedef struct {
-    User *buffer;       
+    User buffer[MAX_CAPACITY];       
     int nEff; // Jumlah user saat ini
-    int capacity; // Ukuran maksimum buffer
 } ListUser;
 
 // SELEKTOR (Makro)
 #define NEFF(l) (l).nEff
 #define BUFFER(l) (l).buffer
 #define ELMT(l, i) (l).buffer[i]
-#define CAPACITY(l) (l).capacity
 
 /*
  * Membuat ListUser baru dengan kapasitas 'capacity'
  * I.S. : list sembarang
- * F.S. : Terbentuk list dengan kapasitas capacity, panjang 0, dan memori teralokasi
+ * F.S. : Terbentuk list dengan panjang (nEff) = 0
  */
-void createListUser(ListUser* l, int capacity);
+void createListUser(ListUser* l);
 
-/*
- * Dealokasi ListUser
- * I.S. : list terdefinisi dan mungkin terisi elemen
- * F.S. : Memori list dibebaskan, length dan capacity diset ke 0
- */
-void dealloctListUser(ListUser* l);
-
-/* Mengecek apakah list kosong, return true jika length = 0 */
+/* Mengecek apakah list kosong, return true jika nEff = 0 */
 boolean isEmptyListUser(ListUser l);
 
-/* Mengecek apakah list terisi penuh, return true jika length = capacity */
+/* Mengecek apakah list terisi penuh, return true jika nEff = MAX_CAPACITY */
 boolean isFullListUser(ListUser l);
 
 /*
  * Menambahkan User baru ke akhir list
  * I.S. : list terdefinisi, mungkin penuh
- * F.S. : newUser ditambahkan ke list. Jika kapasita penuh, kapasitas ditambahkan, lalu newUser ditambahkan
+ * F.S. : newUser ditambahkan ke list. Jika kapasita penuh, akan ditampilkan pesan bahwa list sudah penuh.
  */
 void insertLastUser(ListUser* l, User newUser);
 
-/* Mencari index dari user dengan username tertentu */
+/* Mencari index dari user dengan username tertentu (case-sensitive) */
 int searchUserUsername(ListUser l, char* username);
 
 /* Mencari password dari user dengan username tertentu */

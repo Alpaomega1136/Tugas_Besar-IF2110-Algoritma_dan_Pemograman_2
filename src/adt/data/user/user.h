@@ -6,7 +6,7 @@
 
 // ADT User
 typedef struct {
-    char userId[10];     
+    char userId[8];     
     char username[256];
     char password[21];
     int karma;

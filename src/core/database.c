@@ -29,7 +29,7 @@ static void saveVoting(char* folderPath);
 // ==========================================================
 void loadAllConfig(char* folderPath) {
     // Inisialisasi ADT
-    createListUser(&globalUsers, 100);
+    createListUser(&globalUsers);
     CreateGraph(&globalSocialGraph, 100);
     CreateListSubgroddit(&globalSubgroddits, 50);
     CreateListVote(&globalVotes, 200);

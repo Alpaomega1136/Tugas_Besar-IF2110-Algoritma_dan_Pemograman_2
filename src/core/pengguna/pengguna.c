@@ -6,34 +6,7 @@ void formatCurrentTime(char* dest){
     time_t now = time(NULL);
     struct tm* timeInfo = localtime(&now);
 
-    int year = timeInfo->tm_year + 1900; // Tahun dimulai dari 1900
-    int month = timeInfo->tm_mon + 1;    // Bulan dimulai dari 0
-    int day = timeInfo->tm_mday;
-    int hour = timeInfo->tm_hour;
-    int minute = timeInfo->tm_min;
-    int second = timeInfo->tm_sec;
-
-    // Menyusun dest
-    dest[0] = (year / 1000) + '0'; // tahun ribuan
-    dest[1] = (year / 100) % 10 + '0'; // tahun ratusan
-    dest[2] = (year / 10) % 10 + '0'; // tahun puluhan
-    dest[3] = (year % 10) + '0'; // tahun satuan
-    dest[4] = '-';
-    dest[5] = (month / 10) + '0'; // bulan puluhan
-    dest[6] = (month % 10) + '0'; // bulan satuan
-    dest[7] = '-';
-    dest[8] = (day / 10) + '0'; // harian puluhan
-    dest[9] = (day % 10) + '0'; // harian satuan
-    dest[10] = ' ';
-    dest[11] = (hour / 10) + '0'; // jam puluhan
-    dest[12] = (hour % 10) + '0'; // jam satuan
-    dest[13] = ':';
-    dest[14] = (minute / 10) + '0'; // menit puluhan
-    dest[15] = (minute % 10) + '0'; // menit satuan
-    dest[16] = ':';
-    dest[17] = (second / 10) + '0'; // detik puluhan
-    dest[18] = (second % 10) + '0'; // detik satuan
-    dest[19] = '\0';
+    strftime(dest, 20, "%Y-%m-%d %H:%M:%S", timeInfo);
 }
 
 void generateUserId(char* dest, int index){
@@ -45,13 +18,10 @@ void generateUserId(char* dest, int index){
     dest[1] = 'S';
     dest[2] = 'E';
     dest[3] = 'R';
-    dest[4] = (index / 10000) + '0';
-    dest[5] = ((index / 1000) % 10) + '0';
-    dest[6] = ((index / 100) % 10) + '0';
-    dest[7] = ((index / 10) % 10) + '0';
-    dest[8] = (index % 10) + '0';
+    dest[4] = (index / 100) + '0';
+    dest[5] = ((index / 10) % 10) + '0';
+    dest[6] = (index % 10) + '0';
     dest[9] = '\0';
-
 }
 
 void registerUser(ListUser *l, LoginState *loginState){
@@ -68,24 +38,20 @@ void registerUser(ListUser *l, LoginState *loginState){
 
     STARTWORD();
 
-    // Maksimal 255 karakter (username) dan tidak boleh kosong
-    while(currentWord.Length > 255 || EndWord){
+    // Maksimal 255 karakter (username), tidak boleh kosong, dan username wajib unik
+    while(currentWord.Length > 255 || EndWord || searchUserUsername(*l, username) != -1){
         if(EndWord){
             printf(COLOR_RED "Error: Username tidak boleh kosong\n" COLOR_RESET);
-        } else {
+        } else if(currentWord.Length > 255) {
             printf(COLOR_RED "Error: Username terlalu panjang (maksimal 255 karakter), silahkan coba ulangi.\n" COLOR_RESET);
+        } else {
+            printf(COLOR_RED "Maaf, username %s sudah terdaftar :(. Harap pilih username yang lain\n" COLOR_RESET, username);
         }
         printf(COLOR_YELLOW "Masukkan username: \n" COLOR_RESET);
         STARTWORD();
     }
 
     wordToCString(currentWord, username);
-
-    // Mengecek apakah username sudah ada atau belum
-    if(searchUserUsername(*l, username) != -1){
-        printf(COLOR_RED "Maaf, username %s sudah terdaftar :(. Harap pilih username yang lain\n" COLOR_RESET, username);
-        return;
-    }
 
     // Input password
     printf(COLOR_YELLOW "Masukkan kata sandi: \n" COLOR_RESET);
@@ -108,12 +74,12 @@ void registerUser(ListUser *l, LoginState *loginState){
 
     // Buat user baru
     User user;
-    char userId[10];
+    char userId[8];
     char createdAt[20];
 
     int index = NEFF(*l) + 1;
-    if(index > 99999){
-        printf(COLOR_RED "Error: Jumlah user telah mencapai batas maksimum (99999).\n" COLOR_RESET);
+    if(index > 999){
+        printf(COLOR_RED "Error: Jumlah user telah mencapai batas maksimum (999).\n" COLOR_RESET);
         return;
     }
 
@@ -154,24 +120,20 @@ void loginUser(ListUser l, LoginState *loginState){
 
     STARTWORD();
 
-    // Maksimal 255 karakter (username) dan tidak boleh kosong
-    while(currentWord.Length > 255 || EndWord){
+    // Maksimal 255 karakter (username), tidak boleh kosong, dan username harus terdaftar (hasil searchUserUsername tidak boleh -1)
+    while(currentWord.Length > 255 || EndWord || searchUserUsername(l, username) == -1){
         if(EndWord){
             printf(COLOR_RED "Error: Username tidak boleh kosong\n" COLOR_RESET);
-        } else {
+        } else if(currentWord.Length > 255) {
             printf(COLOR_RED "Error: Username terlalu panjang (maksimal 255 karakter), silahkan coba ulangi.\n" COLOR_RESET);
+        } else {
+            printf(COLOR_RED "Maaf, username %s belum terdaftar :(. Harap masukkan username yang sudah terdaftar\n" COLOR_RESET, username);
         }
         printf(COLOR_YELLOW "Masukkan username: \n" COLOR_RESET);
         STARTWORD();
     }
 
     wordToCString(currentWord, username);
-
-    // Mengecek apakah username telah terdaftar
-    if(searchUserUsername(l, username) == -1){
-        printf(COLOR_RED "Maaf, username %s belum terdaftar :(. Harap masukkan username yang sudah terdaftar\n" COLOR_RESET, username);
-        return;
-    }
 
     // Input password
     printf(COLOR_YELLOW "Masukkan kata sandi: \n" COLOR_RESET);
