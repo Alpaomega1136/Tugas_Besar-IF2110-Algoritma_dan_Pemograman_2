@@ -28,7 +28,7 @@ int searchUserUsername(ListUser l, char* username){
     boolean found = false;
 
     while(i < NEFF(l) && !found){
-        if(strCompareSensitive(USER_USERNAME(BUFFER(l)[i]), username)){
+        if(strCompareSensitive(USER_USERNAME(&BUFFER(l)[i]), username)){
             found = true;
         } else {
             i++;
@@ -42,11 +42,30 @@ int searchUserUsername(ListUser l, char* username){
     }
 }
 
+int searchUserId(ListUser l, char* userId){
+    int i = 0;
+    boolean found = false;
+
+    while(i < NEFF(l) && !found){
+        if(strCompareSensitive(USER_ID(&BUFFER(l)[i]), userId)){
+            found = true;
+        } else {
+            i++;
+        }
+    }
+    
+    if(found){
+        return i;
+    } else {
+        return -1; // userId tidak ditemukan
+    }
+}
+
 char* findPasswordByUsername(ListUser l, char* username){
     int index = searchUserUsername(l, username);
 
     if(index != -1){
-        return USER_USERNAME(ELMT(l, index));
+        return getUserPassword(&ELMT(l, index));
     } else {
         return NULL; // password tidak ditemukan (karena username tidak ditemukan)
     }

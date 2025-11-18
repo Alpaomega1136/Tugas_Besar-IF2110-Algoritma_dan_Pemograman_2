@@ -8,7 +8,7 @@
 /* Tipe Data Comment menyimpan informasi satu komentar, sesuai 'comment.csv' */
 typedef struct {
     int comment_id;        // ID unik komentar (cth: 1, 2, 3, ...)
-    char author_id[10];    // ID pembuat komentar (cth: "USER001")
+    char author_id[8];    // ID pembuat komentar (cth: "USER001")
     char content[280];     /* Isi komentar (Asumsi batas karakter) */
     int upvotes;
     int downvotes;

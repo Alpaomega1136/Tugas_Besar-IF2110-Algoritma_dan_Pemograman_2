@@ -13,7 +13,7 @@
 typedef struct {
     char post_id[10];       /* ID unik post (cth: "P001") */
     char subgroddit_id[10]; /* ID pembuat post (cth: "USER001") */
-    char author_id[10];
+    char author_id[8];
     char title[255];
     char content[1000];     /* Asumsi batas karakter */
     char created_at[20];

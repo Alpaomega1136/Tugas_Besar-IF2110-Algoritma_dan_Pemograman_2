@@ -42,6 +42,9 @@ void insertLastUser(ListUser* l, User newUser);
 /* Mencari index dari user dengan username tertentu (case-sensitive) */
 int searchUserUsername(ListUser l, char* username);
 
+/* Mencari index dari user dengan userId */
+int searchUserId(ListUser l, char* userId);
+
 /* Mencari password dari user dengan username tertentu */
 char* findPasswordByUsername(ListUser l, char* username);
 

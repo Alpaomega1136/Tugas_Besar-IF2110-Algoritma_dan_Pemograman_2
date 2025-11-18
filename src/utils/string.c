@@ -10,7 +10,7 @@ char toLowerChar(char c){
     }
 }
 
-char* toLowerStr(const char* str){
+char* toLowerStr(char* str){
     int len = 0;
     while(str[len] != '\0'){
         len++;
