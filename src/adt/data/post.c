@@ -1,43 +1,35 @@
 #include "post.h"
+#include "utils/string.h"
 
-void CreateListPost(ListPost* list, int capacity) {
-    list->buffer = (Post*) malloc(capacity * sizeof(Post));
-    list->length = 0;
-    list->capacity = capacity;
+PostAddress newPostNode(Post x) {
+    PostAddress p = (PostAddress)malloc(sizeof(PostNode));
+    if (p != NIL) {
+        INFO(p) = x;
+        NEXT(p) = NIL;
+    }
+    return p;
+}
+
+void CreateListPost(ListPost* list) {
+    (*list) = NIL;
 }
 
 void InsertPost(ListPost* list, Post newPost) {
-    if (list->buffer != NULL && list->length < list->capacity) {
-        CreateCommentTree(&(newPost.comments));
-        list->buffer[list->length] = newPost;
-        list->length++;
+    PostAddress p = *list;
+    while (NEXT(p) != NIL) {
+        p = NEXT(p);
     }
+    NEXT(p) = newPostNode(newPost);
 }
 
 Post* FindPostByID(ListPost* list, char* id) {
-    boolean found = false;
-    int i = 0;
-    while (i < list->length && !found) {
-        int j = 0;
-        boolean match = true;
-        while (list->buffer[i].post_id[j] != '\0' && id[j] != '\0') {
-            if (list->buffer[i].post_id[j] != id[j]) {
-                match = false;
-                break;
-            }
-            j++;
-        }
-        
-        if (match && list->buffer[i].post_id[j] == '\0' && id[j] == '\0') {
-            found = true;
-        } else {
-            i++;
-        }
+    if ((*list) == NIL) {
+        return NIL;
     }
-
-    if (found) {
-        return &(list->buffer[i]); 
-    } else {
-        return NULL; 
+    else if (strCompare(id, INFO(*list).post_id)) {
+        return &INFO(*list);
+    }
+    else {
+        return FindPostByID(NEXT(*list), id);
     }
 }

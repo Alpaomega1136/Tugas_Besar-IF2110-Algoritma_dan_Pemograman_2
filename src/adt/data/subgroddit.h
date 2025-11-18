@@ -21,17 +21,27 @@ typedef struct {
 } Subgroddit;
 
 /* ADT ListSubgroddit (List Dinamis) tipe ini digunakan untuk menyimpan semua data subgroddit di memori */
-typedef struct {
-    Subgroddit* buffer;
-    int length;
-    int capacity;
-} ListSubgroddit;
+/* ADT ListPost (List Berkait) tipe ini digunakan untuk menyimpan semua post. */
+typedef struct SubgrodditNode *SubgrodditAddress;
+typedef struct SubgrodditNode {
+    Subgroddit info;
+    SubgrodditAddress next;
+} SubgrodditNode;
+
+typedef SubgrodditAddress ListSubgroddit;
+
+/* *** Manajemen Memori *** */
+/* Mengirimkan address hasil alokasi sebuah elemen */
+/* Jika alokasi berhasil, maka address tidak NIL, dan misalnya menghasilkan p,
+   maka INFO(p)=x, NEXT(p)=NIL */
+/* Jika alokasi gagal, mengirimkan NIL */
+SubgrodditAddress newSubgrodditNode(Subgroddit x);
 
 /* I.S. : list sembarang, capacity > 0 
    F.S. : Terbentuk ListSubgroddit L kosong dengan kapasitas 'capacity'.
           list->buffer teralokasi, list->length = 0, list->capacity = capacity
 */
-void CreateListSubgroddit(ListSubgroddit* list, int capacity);
+void CreateListSubgroddit(ListSubgroddit* list);
 
 /* I.S. : list terdefinisi, mungkin penuh
    F.S. : newSub ditambahkan ke elemen terakhir list. list->length bertambah 1.
