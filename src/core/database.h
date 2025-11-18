@@ -6,7 +6,7 @@
 #include <stdio.h> 
 // ADT yang digunakan
 #include "adt/data/user/list-user.h"
-#include "adt/data/social.h"
+#include "adt/data/graph.h"
 #include "adt/data/subgroddit.h"
 #include "adt/data/voting.h"
 
