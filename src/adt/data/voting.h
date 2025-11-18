@@ -46,7 +46,7 @@ void CreateListVote(ListVote* lv);
 void insertLastVote(ListVote* lv, Vote v);
 
 /* Mencari node vote tertentu */
-Address findVoteNode(ListVote* globalVotes, const char* userID, VoteTargetType targetType, const char* targetID);
+Address getVoteNode(ListVote* globalVotes, const char* userID, VoteTargetType targetType, const char* targetID);
 
 /* Menghapus vote tertentu */
 boolean deleteVote(ListVote* globalVotes, const char* userID, VoteTargetType targetType, const char* targetID, Vote* deletedVote);

@@ -8,11 +8,11 @@ void insertVote(ListVote* globalVotes, ListUser* listUser, ListPost* listPost, L
 
     // Validasi Target vs Voter
     if (newVote.target_type == VOTE_POST) {
-        post = findPostByID(listPost, newVote.target_id);
+        post = getPostByID(listPost, newVote.target_id);
         if(!post) printf("Post tidak ditemukan.\n"); return;
         authorID = post->author_id;
     } else {
-        comment = findCommentByID(listComment, newVote.target_id);
+        comment = getCommentByID(listComment, newVote.target_id);
         if(!comment) printf("Komentar tidak ditemukan.\n"); return;
         authorID = comment->author_id;
     }
@@ -24,7 +24,7 @@ void insertVote(ListVote* globalVotes, ListUser* listUser, ListPost* listPost, L
     }
 
     // Existing Vote
-    Address existingNode = findVoteNode(globalVotes, currentUserID, newVote.target_type, newVote.target_id);
+    Address existingNode = getVoteNode(globalVotes, currentUserID, newVote.target_type, newVote.target_id);
 
     if (existingNode == NULL) {
         // Vote Baru 
@@ -59,8 +59,8 @@ void undoVote(ListVote* globalVotes, ListUser* listUser, ListPost* listPost, Lis
     Post* post = NULL;
     Comment* comment = NULL;
     
-    if (oldVote.target_type == VOTE_POST) post = findPostByID(listPost, oldVote.target_id);
-    else comment = findCommentByID(listComment, oldVote.target_id);
+    if (oldVote.target_type == VOTE_POST) post = getPostByID(listPost, oldVote.target_id);
+    else comment = getCommentByID(listComment, oldVote.target_id);
 
     if (oldVote.vote_type == UPVOTE) applyVoteChanges(listUser, post, comment, -1, -1, 0);
     else applyVoteChanges(listUser, post, comment, 1, 0, -1);

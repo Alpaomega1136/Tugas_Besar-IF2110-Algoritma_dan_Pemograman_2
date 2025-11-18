@@ -37,7 +37,7 @@ void insertLastVote(ListVote* lv, Vote v){
     }
 }
 
-Address findVoteNode(ListVote* globalVotes, const char* userID, VoteTargetType targetType, const char* targetID) {
+Address getVoteNode(ListVote* globalVotes, const char* userID, VoteTargetType targetType, const char* targetID) {
     Address p = globalVotes->first;
     while (p != NULL) {
         Vote* v = &p->info;
@@ -83,11 +83,11 @@ void applyVoteChanges(ListUser* listUser, Post* post, Comment* comment, int karm
 {
     User* author = NULL;
     if (post != NULL) {
-        author = findUserByID(listUser, post->author_id);
+        author = getUserByID(listUser, post->author_id);
         post->upvotes += upvoteChange;
         post->downvotes += downvoteChange;
     } else if (comment != NULL) {
-        author = findUserByID(listUser, comment->author_id);
+        author = getUserByID(listUser, comment->author_id);
         comment->upvotes += upvoteChange;
         comment->downvotes += downvoteChange;
     }

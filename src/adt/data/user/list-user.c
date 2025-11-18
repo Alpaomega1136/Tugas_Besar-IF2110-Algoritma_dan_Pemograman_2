@@ -53,7 +53,7 @@ char* findPasswordByUsername(ListUser l, char* username){
     }
 }
 
-User* findUserByID(ListUser* listUser, const char* userID){    
+User* getUserByID(ListUser* listUser, const char* userID){    
     for (int i = 0; i < listUser->nEff; i++) {
         if (strCompareSensitive(listUser->buffer[i].userId, userID) == 0) {
             return &listUser->buffer[i];
