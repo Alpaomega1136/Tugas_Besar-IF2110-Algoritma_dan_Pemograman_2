@@ -15,7 +15,7 @@
 /* Tipe Data Subgroddit menyimpan informasi satu subgroddit, sesuai 'subgroddit.csv'
  */
 typedef struct {
-    char subgroddit_id[10]; /* ID unik subgroddit (cth: "S001") */
+    char subgroddit_id[4]; /* ID unik subgroddit (cth: "S001") */
     char name[255];         /* Nama subgroddit (cth: "r/algorithms") */
     ListPost posts;         /* List dinamis yang berisi semua post di dalam subgroddit ini */
 } Subgroddit;
@@ -57,7 +57,12 @@ void InsertSubgroddit(ListSubgroddit* list, Subgroddit newSub);
 */
 Subgroddit* getSubgrodditByID(ListSubgroddit* list, char* id);
 
+Subgroddit* getSubgrodditByName(ListSubgroddit* list, char* name);
+
+void AddNewSubgroddit(ListSubgroddit* list, char*name);
 
 void displaySubgrodditIDs(ListSubgroddit* list);
+
+void displaySubgrodditNames(ListSubgroddit* list);
 
 #endif

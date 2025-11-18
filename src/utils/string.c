@@ -143,3 +143,23 @@ void conCatPath(char* dest, char* path1, char* path2) {
     }
     dest[i] = '\0';
 }
+
+int strToInt(char* str) {
+    int num = 0;
+    int i = 0;
+    while (str[i] != '\0') {
+        num = num*10 + (str[i] - 48);
+        i++;
+    }
+
+    return num;
+}
+
+char* intToStr(int num, int digit) {
+    char* str;
+    for (int i = digit - 1; i >= 0; i--) {
+        str[i] = (num % 10) + 48;
+        num = (num - (num % 10))/10;
+    }
+    return str;
+}
