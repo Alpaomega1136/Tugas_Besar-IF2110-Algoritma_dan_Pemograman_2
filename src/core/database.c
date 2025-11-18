@@ -224,7 +224,7 @@ static void loadPost(char* folderPath) {
         CreateCommentTree(&(newPost.comments));
 
         // Cari subgroddit yang sesuai
-        Subgroddit* s = FindSubgrodditByID(&globalSubgroddits, sub_id);
+        Subgroddit* s = getSubgrodditByID(&globalSubgroddits, sub_id);
         if (s != NULL) {
             InsertPost(&(s->posts), newPost);         
         }
@@ -236,11 +236,11 @@ static void loadPost(char* folderPath) {
 }
 
 // Helper untuk mencari Post berdasarkan ID (di semua subgroddit)
-static Post* findPostGlobal(char* post_id) {
+static Post* getPostGlobal(char* post_id) {
     SubgrodditAddress p = globalSubgroddits;
     Post* post;
     while(p != NIL) {
-        post = FindPostByID(&INFO(p).posts, post_id);
+        post = getPostByID(&INFO(p).posts, post_id);
         if (post != NIL) {
             return post;
         }
@@ -286,7 +286,7 @@ static void loadComment(char* folderPath) {
         newComment.downvotes = wordToInteger(currentWordFile, 0);
 
         // Cari Post yang sesuai
-        Post* p = findPostGlobal(post_id);
+        Post* p = getPostGlobal(post_id);
         if (p != NULL) {
             InsertComment(&(p->comments), newComment, parent_id);
         }
