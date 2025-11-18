@@ -65,4 +65,17 @@ boolean strCompare(char str1 [], char str2[]);
  */
 void conCatPath(char* dest, const char* path1, char* path2);
 
+
+/*
+ * Mengubah string str menjadi int
+ * (Asumsi str hanya terdiri oleh bilangan)
+ */
+int strToInt(char* str);
+
+
+/*
+ * Mengubah suatu nilai integer num dengan digit banyak bilangan menjadi sebuah string
+ */
+char* intToStr(int num, int digit);
+
 #endif
