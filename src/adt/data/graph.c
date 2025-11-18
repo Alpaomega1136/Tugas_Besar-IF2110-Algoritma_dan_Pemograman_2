@@ -1,4 +1,4 @@
-#include "social.h"
+#include "graph.h"
 
 void CreateGraph(GraphSocial* g, int userCount) {
     g->userCount = userCount;
@@ -9,7 +9,7 @@ void CreateGraph(GraphSocial* g, int userCount) {
     }
 }
 
-void AddFollowEdge(GraphSocial* g, int followerIndex, int followingIndex) {
+void AddEdge(GraphSocial* g, int followerIndex, int followingIndex) {
     if (followerIndex >= 0 && followerIndex < MAX_USERS &&
         followingIndex >= 0 && followingIndex < MAX_USERS) 
     {
@@ -17,7 +17,7 @@ void AddFollowEdge(GraphSocial* g, int followerIndex, int followingIndex) {
     }
 }
 
-void RemoveFollowEdge(GraphSocial* g, int followerIndex, int followingIndex) {
+void RemoveEdge(GraphSocial* g, int followerIndex, int followingIndex) {
     if (followerIndex >= 0 && followerIndex < MAX_USERS &&
         followingIndex >= 0 && followingIndex < MAX_USERS)
     {
