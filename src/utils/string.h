@@ -63,6 +63,6 @@ boolean strCompare(char str1 [], char str2[]);
  * Menggabungkan dua string C (path) dengan pemisah '/'
  * (Asumsi 'dest' punya cukup memori)
  */
-void conCatPath(char* dest, char* path1, char* path2);
+void conCatPath(char* dest, const char* path1, char* path2);
 
 #endif
