@@ -88,6 +88,52 @@ static void handleLoad(Word* buffer, int word_count) {
     return;
 }
 
+void handleCreateSubgroddit(Word* buffer, int word_count) {
+    delay(1000);
+    if (word_count != 2) {
+        printf(COLOR_RED "Perintah salah. Gunakan: CREATE_SUBGRODDIT [NAMA];\n" COLOR_RESET);
+        return;
+    }
+    if (currentUser != NULL) {
+        printf(COLOR_RED "Anda harus keluar terlebih dahulu untuk melakukan perintah ini.\n" COLOR_RESET);
+        return;
+    }
+    
+    if (buffer[1].TabWord[0] =='\0') {
+        printf(COLOR_RED "Nama Subgroddit tidak boleh kosong.\n" COLOR_RESET);
+        return;
+    }
+
+    if (!(buffer[1].TabWord[0] =='r' && buffer[1].TabWord[1] =='/')) {
+        printf(COLOR_RED "Nama Subgroddit harus dimulai dengan r/.\n" COLOR_RESET);
+        return;
+    }
+    
+    if (strLen(buffer[1].TabWord) < 3) {
+        printf(COLOR_RED "Nama Subgroddit tidak dapat hanya r/.\n" COLOR_RESET);
+        return;
+    }
+
+    if (strLen(buffer[1].TabWord) > 255) {
+        printf(COLOR_RED "Nama Subgroddit hanya dapat memiliki maksimal 255 karakter.\n" COLOR_RESET);
+        return;
+    }
+
+    if (getSubgrodditByName(&globalSubgroddits, buffer[1].TabWord) != NULL) {
+        printf(COLOR_RED "Subgroddit tersebut sudah ada.\n" COLOR_RESET);
+        return;
+    }
+    
+    
+    addNewSubgroddit(&globalSubgroddits, buffer[1].TabWord);
+    printf("Subgroddit %s berhasil dibuat!\n", buffer[1].TabWord);
+    return;
+}
+
+void handleShowSubgroddits(Word* buffer, int word_count) {
+    displaySubgrodditNames(&globalSubgroddits);
+}
+
 static CommandMapping command_map[] = {
     {"TEST_ANGKA", handleTestAngka},
     {"SAVE", handleSave},
@@ -95,6 +141,8 @@ static CommandMapping command_map[] = {
     // {"REGISTER", handle_register},
     // {"LOGIN", handle_login},
     // {"POST", handle_post},
+    {"CREATE_SUBGRODDIT", handleCreateSubgroddit},
+    {"SHOW_SUBGRODDITS", handleShowSubgroddits}
     // ... 
 };
 

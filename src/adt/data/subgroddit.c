@@ -50,7 +50,7 @@ Subgroddit* getSubgrodditByName(ListSubgroddit* list, char* name) {
         return &INFO(*list);
     }
     else {
-        return getSubgrodditByID(&NEXT(*list), name);
+        return getSubgrodditByName(&NEXT(*list), name);
     }
 }
 
@@ -63,26 +63,39 @@ char* createNewSubgrodditID(ListSubgroddit* list) {
         while(NEXT(p) != NIL) {
             p = NEXT(p);
         }
+        char ID[3];
+        for (int i = 0; i < 3; i++) {
+            ID[i] = INFO(p).subgroddit_id[i + 1];
+        }
+        int updatedID = strToInt(ID) + 1;
         char* newID;
-        strCopy(newID, INFO(p).subgroddit_id);
-        strCopy(newID + 1, intToStr(strToInt(newID + 1) + 1, 3));
+        intToStr(updatedID, 3, ID);
+        newID[0] = INFO(p).subgroddit_id[0];
+        for (int i = 0; i < 3; i++) {
+            newID[i + 1] = ID[i];
+        }
         return newID;
     }
 }
 
-void addNewSubgroddit(ListSubgroddit* list, char*name) {
+void addNewSubgroddit(ListSubgroddit* list, char* name) {
     Subgroddit newSub;
-    strCopy(newSub.name, name);
     strCopy(newSub.subgroddit_id, createNewSubgrodditID(list));
-    CreateListPost(newSub.posts);
+    //strCopy(newSub.subgroddit_id, "S009");
+    strCopy(newSub.name, name);
+    
+    CreateListPost(&(newSub.posts));
     InsertSubgroddit(list, newSub);
 }
 
 void displaySubgrodditIDs(ListSubgroddit* list) {
     SubgrodditAddress p = (*list);
     while(p != NULL) {
-        printf("%s\n", INFO(p).subgroddit_id);
+        for (int i = 0; i < 4; i++)
+            printf("%c", INFO(p).subgroddit_id[i]);
+        printf("\n");
         p = NEXT(p);
+
     }
 }
 
