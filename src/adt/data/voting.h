@@ -1,28 +1,24 @@
-/* File: voting.h */
-/* Definisi ADT ListVote untuk menyimpan data voting */
-/* ADT ini menggunakan implementasi List Dinamis */
-#ifndef __VOTING_H__
-#define __VOTING_H__
+#ifndef VOTING_H
+#define VOTING_H
 
-#include "adt/boolean.h"
-#include <stdlib.h> 
-#include <stdio.h> 
+#include "adt/boolean.h"/* Asumsi: Anda sudah punya user.h dan post.h dari modul lain */
+#include "user/list-user.h"     
+#include "post.h"
+#include "comment.h"
 
-/* Tipe data enumerasi untuk jenis vote (UPVOTE/DOWNVOTE) */
+/* === Definisi Tipe Data === */
+
 typedef enum {
     UPVOTE,
     DOWNVOTE
 } VoteType;
 
-/* Tipe data enumerasi untuk target vote (POST/COMMENT) */
 typedef enum {
     VOTE_POST,
     VOTE_COMMENT
 } VoteTargetType;
 
-/* * Definisi Tipe Data Vote
- * Menyimpan informasi satu entri vote, sesuai 'voting.csv'
- */
+/* Struktur data Vote */
 typedef struct {
     char user_id[10];           /* ID pengguna yang melakukan vote */
     VoteTargetType target_type; /* Tipe target (POST or COMMENT) */
@@ -30,24 +26,29 @@ typedef struct {
     VoteType vote_type;         /* Jenis vote (UPVOTE or DOWNVOTE) */
 } Vote;
 
-/* ListVote (List Dinamis) untuk menyimpan semua data vote di memori */
+/* === Definisi Linked List === */
+typedef struct VoteNode* Address;
+typedef struct VoteNode {
+    Vote info;
+    Address next;
+} VoteNode;
+
+/* ListVote (Singly Linked List) */
 typedef struct {
-    Vote* buffer;       /* Pointer ke array data Vote */
-    int length;         /* Jumlah vote yang tersimpan saat ini */
-    int capacity;       /* Kapasistas maksimum buffer */
+    Address first;
+    Address last;
 } ListVote;
 
-/* I.S. : list sembarang, capacity > 0 
-   F.S. : Terbentuk ListVote L kosong dengan kapasitas 'capacity'.
-          list->buffer teralokasi, list->length = 0, list->capacity = capacity
-*/
-void CreateListVote(ListVote* list, int capacity);
+/* Membentuk ListVote kosong */
+void CreateListVote(ListVote* lv);
 
-/* I.S. : list terdefinisi, mungkin penuh
-   F.S. : newVote ditambahkan ke elemen terakhir list. 
-          list->length bertambah 1.
-          (Asumsi list tidak penuh, atau implementasi resize jika diperlukan)
-*/
-void InsertVote(ListVote* list, Vote newVote);
+/* Menambahkan vote ke akhir list */
+void insertLastVote(ListVote* lv, Vote v);
+
+/* Mencari node vote tertentu */
+Address findVoteNode(ListVote* globalVotes, const char* userID, VoteTargetType targetType, const char* targetID);
+
+/* Menghapus vote tertentu */
+boolean deleteVote(ListVote* globalVotes, const char* userID, VoteTargetType targetType, const char* targetID, Vote* deletedVote);
 
 #endif
