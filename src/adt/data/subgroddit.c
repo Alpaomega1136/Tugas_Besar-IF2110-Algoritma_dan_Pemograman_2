@@ -30,7 +30,7 @@ void InsertSubgroddit(ListSubgroddit* list, Subgroddit newSub) {
     }
 }
 
-Subgroddit* FindSubgrodditByID(ListSubgroddit* list, char* id) {
+Subgroddit* getSubgrodditByID(ListSubgroddit* list, char* id) {
     if ((*list) == NIL) {
         return NULL;
     }
@@ -38,7 +38,7 @@ Subgroddit* FindSubgrodditByID(ListSubgroddit* list, char* id) {
         return &INFO(*list);
     }
     else {
-        return FindSubgrodditByID(&NEXT(*list), id);
+        return getSubgrodditByID(&NEXT(*list), id);
     }
 }
 

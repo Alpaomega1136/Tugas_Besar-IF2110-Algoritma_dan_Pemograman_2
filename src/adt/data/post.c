@@ -27,7 +27,7 @@ void InsertPost(ListPost* list, Post newPost) {
     }
 }
 
-Post* FindPostByID(ListPost* list, char* id) {
+Post* getPostByID(ListPost* list, char* id) {
     if ((*list) == NIL) {
         return NULL;
     }
@@ -35,6 +35,6 @@ Post* FindPostByID(ListPost* list, char* id) {
         return &INFO(*list);
     }
     else {
-        return FindPostByID(&NEXT(*list), id);
+        return getPostByID(&NEXT(*list), id);
     }
 }

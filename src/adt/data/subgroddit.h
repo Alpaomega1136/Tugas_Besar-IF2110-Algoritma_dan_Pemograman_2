@@ -55,7 +55,8 @@ void InsertSubgroddit(ListSubgroddit* list, Subgroddit newSub);
           mengembalikan NULL jika tidak ditemukan.
           Sangat penting untuk proses LOAD post.csv.
 */
-Subgroddit* FindSubgrodditByID(ListSubgroddit* list, char* id);
+Subgroddit* getSubgrodditByID(ListSubgroddit* list, char* id);
+
 
 void displaySubgrodditIDs(ListSubgroddit* list);
 
