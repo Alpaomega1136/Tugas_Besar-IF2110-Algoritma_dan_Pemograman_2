@@ -16,20 +16,25 @@ void CreateListPost(ListPost* list) {
 
 void InsertPost(ListPost* list, Post newPost) {
     PostAddress p = *list;
-    while (NEXT(p) != NIL) {
-        p = NEXT(p);
+    if (p == NIL) {
+        (*list) = newPostNode(newPost);
     }
-    NEXT(p) = newPostNode(newPost);
+    else {
+        while (NEXT(p) != NIL) {
+            p = NEXT(p);
+        }
+        NEXT(p) = newPostNode(newPost);
+    }
 }
 
 Post* FindPostByID(ListPost* list, char* id) {
     if ((*list) == NIL) {
-        return NIL;
+        return NULL;
     }
     else if (strCompare(id, INFO(*list).post_id)) {
         return &INFO(*list);
     }
     else {
-        return FindPostByID(NEXT(*list), id);
+        return FindPostByID(&NEXT(*list), id);
     }
 }
