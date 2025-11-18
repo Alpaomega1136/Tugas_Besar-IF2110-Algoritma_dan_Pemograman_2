@@ -59,7 +59,7 @@ Subgroddit* getSubgrodditByID(ListSubgroddit* list, char* id);
 
 Subgroddit* getSubgrodditByName(ListSubgroddit* list, char* name);
 
-void AddNewSubgroddit(ListSubgroddit* list, char*name);
+void addNewSubgroddit(ListSubgroddit* list, char*name);
 
 void displaySubgrodditIDs(ListSubgroddit* list);
 

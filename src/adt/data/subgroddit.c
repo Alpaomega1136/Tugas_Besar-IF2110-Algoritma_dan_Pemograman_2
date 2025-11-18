@@ -42,10 +42,54 @@ Subgroddit* getSubgrodditByID(ListSubgroddit* list, char* id) {
     }
 }
 
+Subgroddit* getSubgrodditByName(ListSubgroddit* list, char* name) {
+    if ((*list) == NIL) {
+        return NULL;
+    }
+    else if (strCompare(name, INFO(*list).name)) {
+        return &INFO(*list);
+    }
+    else {
+        return getSubgrodditByID(&NEXT(*list), name);
+    }
+}
+
+char* createNewSubgrodditID(ListSubgroddit* list) {
+    SubgrodditAddress p = (*list);
+    if (p == NIL) {
+        return "S001";
+    }
+    else {
+        while(NEXT(p) != NIL) {
+            p = NEXT(p);
+        }
+        char* newID;
+        strCopy(newID, INFO(p).subgroddit_id);
+        strCopy(newID + 1, intToStr(strToInt(newID + 1) + 1, 3));
+        return newID;
+    }
+}
+
+void addNewSubgroddit(ListSubgroddit* list, char*name) {
+    Subgroddit newSub;
+    strCopy(newSub.name, name);
+    strCopy(newSub.subgroddit_id, createNewSubgrodditID(list));
+    CreateListPost(newSub.posts);
+    InsertSubgroddit(list, newSub);
+}
+
 void displaySubgrodditIDs(ListSubgroddit* list) {
     SubgrodditAddress p = (*list);
     while(p != NULL) {
         printf("%s\n", INFO(p).subgroddit_id);
+        p = NEXT(p);
+    }
+}
+
+void displaySubgrodditNames(ListSubgroddit* list) {
+    SubgrodditAddress p = (*list);
+    while(p != NULL) {
+        printf("%s\n", INFO(p).name);
         p = NEXT(p);
     }
 }
