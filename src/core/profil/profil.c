@@ -48,7 +48,7 @@ void profile(LoginState loginState, ListUser *l, GraphSocial *g, ListPost *p, ch
     } else {
         printf(COLOR_YELLOW "Post Terbaru:\n" COLOR_RESET);
         for(int i = 0; i < count; i++){
-            printf(COLOR_YELLOW "%d. [%s] %s (%d↑) posted: %s" COLOR_RESET, i+1, FindSubgrodditByID(&globalSubgroddits, 
+            printf(COLOR_YELLOW "%d. [%s] %s (%d↑) posted: %s" COLOR_RESET, i+1, getSubgrodditByID(&globalSubgroddits, 
                    latest[i].subgroddit_id)->name, latest[i].title, latest[i].upvotes, latest[i].created_at);
         }
 
@@ -57,47 +57,42 @@ void profile(LoginState loginState, ListUser *l, GraphSocial *g, ListPost *p, ch
     }
 }
 
-void getThreeLatestPosts(ListPost *p, char *userId, Post out[3], int *count){
-
-    ListPost temp;
-    CreateListPost(&temp, 1000); // asumsi 1000 max post
-    int tempCount = 0;
-
-    for(int i = 0; i < p->length; i++){
-        if(strCompare(p->buffer[i].author_id, userId)){
-            InsertPost(&temp, p->buffer[i]);
-            tempCount++;
-        }
-    }
-
-    // Tidak ada post
-    if(tempCount == 0){
-        return;
-    }
-
-    // Bubble sort berdasarkan waktu post dibuat
-    for (int i = 0; i < tempCount - 1; i++) {
-        for (int j = i + 1; j < tempCount; j++) {
-            if ((timeCompare(temp.buffer[j].created_at, temp.buffer[i].created_at)) == 1) {
-                Post t = temp.buffer[i];
-                temp.buffer[i] = temp.buffer[j];
-                temp.buffer[j] = t;
+void sortThreeLatest(Post out[3], int count){
+    for(int i = 0; i < count - 1; i++){
+        for(int j = i + 1; j < count; j++){
+            if(timeCompare(out[j].created_at, out[i].created_at) == 1){
+                Post temp = out[i];
+                out[i] = out[j];
+                out[j] = temp;
             }
         }
     }
+}
 
-    int limit;
-    if(tempCount < 3){
-        limit = tempCount;
-    } else {
-        limit = 3;
-    }
+void getThreeLatestPosts(ListPost *p, char *userId, Post out[3], int *count){
 
-    for(int i = 0; i < limit; i++){
-        out[i] = temp.buffer[i];
-    }
+    ListPost temp;
+    CreateListPost(&temp); // asumsi 1000 max post
+    *count = 0;
 
-    *count = limit;
+    PostAddress current = *p;
+
+    while(current != NIL){
+        if(strCompare(INFO(current).author_id, userId)){
+            if(*count < 3){
+                out[*count] = INFO(current);
+                (*count)++;
+                sortThreeLatest(out, *count);
+            } else {
+                if(timeCompare(INFO(current).created_at, out[2].created_at) == 1){
+                    out[2] = INFO(current);
+                    sortThreeLatest(out, *count);
+                }
+            }
+        }
+        
+        current = NEXT(current);
+    }    
 }
 
 int timeCompare(char* time1, char* time2){
@@ -138,13 +133,16 @@ void rebuildPostCount(ListUser *l, ListPost p){
         USER_POSTCOUNT(&ELMT(*l, i)) = 0;
     }
 
-    for(int i = 0; i < p.length; i++){ 
-        char* authorId = p.buffer[i].author_id;
-        int idx = searchUserId(*l, authorId); // Cari index user berdasarkan author ID dari post
+    PostAddress current = p;
+    while(current != NIL){
+        char* authorId = INFO(current).author_id;
+        int idx = searchUserId(*l, authorId);
 
         if(idx != -1){
             USER_POSTCOUNT(&ELMT(*l, idx))++;
-        }   
+        } 
+        
+        current = NEXT(current);
     }
 }
 
@@ -153,8 +151,10 @@ void rebuildCommentCount(ListUser *l, ListPost p){
         USER_COMMENTCOUNT(&ELMT(*l, i)) = 0;
     }
 
-    for(int i = 0; i < p.length; i++){
-        countCommentsInTree(p.buffer[i].comments, l);
+    PostAddress current = p;
+    while(current != NIL){
+        countCommentsInTree(INFO(p).comments, l);
+        current = NEXT(current);
     }
 }
 

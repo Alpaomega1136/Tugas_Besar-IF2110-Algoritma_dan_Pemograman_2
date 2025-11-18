@@ -1,4 +1,6 @@
 #include "commandhandler.h"
+#include "utils/string.h"
+#include "database.h"
 
 const char* CONFIG_BASE_PATH = "Data";
 
@@ -8,7 +10,7 @@ static void handleTestAngka(Word* buffer, int word_count) {
     for (int i = 1; i < word_count; i++) {
         printf("  Kata ke-%d: ", i);
         if(isInteger(buffer[i])){
-            printf(COLOR_GREEN "nilai integer -> %d\n" COLOR_RESET, WordToInteger(buffer[i], 0));
+            printf(COLOR_GREEN "nilai integer -> %d\n" COLOR_RESET, wordToInteger(buffer[i], 0));
         } else {
             char tempStr[100];
             wordToCString(buffer[i], tempStr);
@@ -46,7 +48,7 @@ static void handleSave(Word* buffer, int word_count) {
     }
     printf("\nAnda akan melakukan penyimpanan di %s.\n", folderName);
     printf("Mohon tunggu"); slowPrint(". . .", 100);
-    slowPrint("1 . . .", 500);SaveAllConfig(fullPath);slowPrint("2 . . .", 500);slowPrint("3 . . .", 500); 
+    slowPrint("1 . . .", 500);saveAllConfig(fullPath);slowPrint("2 . . .", 500);slowPrint("3 . . .", 500); 
     printf("Penyimpanan telah berhasil dilakukan!\n");
     return;
 }
@@ -81,7 +83,7 @@ static void handleLoad(Word* buffer, int word_count) {
     }
     printf("\nAnda akan melakukan pemutaan dari %s.\n", folderName);
     printf("Mohon tunggu"); slowPrint(". . .", 100);
-    slowPrint("1 . . .", 500);LoadAllConfig(fullPath);slowPrint("2 . . .", 500);slowPrint("3 . . .", 500); 
+    slowPrint("1 . . .", 500);loadAllConfig(fullPath);slowPrint("2 . . .", 500);slowPrint("3 . . .", 500); 
     printf("Pemuatan selesai!\n");
     return;
 }
@@ -99,7 +101,7 @@ static CommandMapping command_map[] = {
 
 static const int num_commands = sizeof(command_map) / sizeof(CommandMapping);
 
-boolean processcommand(Word* buffer, int word_count) {
+boolean processCommand(Word* buffer, int word_count) {
     if (word_count == 0) {
         return true;
     }

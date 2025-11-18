@@ -104,3 +104,56 @@ int main(){
 
     return 0;
 }
+
+/* Cara menjalankan
+ * gcc -o test_user adt/testing/testing-user.c core/pengguna/pengguna.c adt/data/user/user.c adt/data/user/list-user.c adt/mesin/mesinkata.c adt/mesin/mesinkarakter.c adt/mesin/mesinfile.c utils/string.c utils/TextUserInterface.c -I. -Iadt -Icore -Iutils -Iadt/data -Iadt/data/user -Iadt/mesin -Icore/pengguna
+ * 
+ * Hasilnya :
+List kosong : ya
+----------------------------------------
+Membuat user 1...
+
+--- Detail User ---
+ID: USER001
+Username: testuser1
+Password: tes@user1
+Karma: 0
+Created At: 2025-11-18 15:46:24
+Post Count: 0
+Comment Count: 0
+Followers: 0
+Following: 0
+-------------------
+Melakukan Increment & Decrement jumlah count pada newUser:
+
+--- Detail User ---
+ID: USER001
+Username: testuser1
+Password: tes@user1
+Karma: 50
+Created At: 2025-11-18 15:46:24
+Post Count: 1
+Comment Count: 0
+Followers: 2
+Following: 0
+-------------------
+Memasukkan newUser ke ListUser...
+User 'testuser1' berhasil ditambahkan. Neff sekarang: 1
+----------------------------------------
+Membuat & Memasukkan User Kedua:
+User 'testuser2' berhasil ditambahkan. Neff sekarang: 2
+----------------------------------------
+Mencari User dengan username 'testuser2'...
+User ditemukan di indeks ke-1.
+Password: (null)
+Comment Count user 'testuser2' di list berhasil di-increment.
+Comment Count baru: 1
+----------------------------------------
+Menampilkan Data Semua User di List:
+Index 0:
+ID: USER001, Username: testuser1, Karma: 50, Post: 1, Comment: 0, Followers: 2, Following: 0
+Index 1:
+ID: USER002, Username: testuser2, Karma: 999, Post: 0, Comment: 1, Followers: 0, Following: 0
+----------------------------------------
+ */
+

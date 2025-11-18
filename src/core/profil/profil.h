@@ -33,6 +33,9 @@ void profile(LoginState *loginState, ListUser *l, GraphSocial *g, ListPost *p, c
    - return 1 jika time 1 > time 2, -1 jika time 1 < time 2, dan 0 jika time 1 = time 2 */
 int timeCompare(char* time1, char* time2);
 
+/* Melakukan bubble sort pada 3 post */
+void sortThreeLatest(Post out[3], int count);
+
 /* Ambil 3 post terbaru user */
 void getThreeLatestPosts(ListPost *p, char *userId, Post out[3], int *count);
 

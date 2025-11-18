@@ -1,41 +1,51 @@
 #include "subgroddit.h"
+#include "utils/string.h"
+#include <stdio.h>
 
-void CreateListSubgroddit(ListSubgroddit* list, int capacity) {
-    list->buffer = (Subgroddit*) malloc(capacity * sizeof(Subgroddit));
-    list->length = 0;
-    list->capacity = capacity;
+SubgrodditAddress newSubgrodditNode(Subgroddit x) {
+    SubgrodditAddress p = (SubgrodditAddress)malloc(sizeof(SubgrodditNode));
+    if (p != NIL) {
+        INFO(p) = x;
+        NEXT(p) = NIL;
+    }
+    return p;
+}
+
+
+
+void CreateListSubgroddit(ListSubgroddit* list) {
+    (*list) = NIL;
 }
 
 void InsertSubgroddit(ListSubgroddit* list, Subgroddit newSub) {
-    if (list->buffer != NULL) {
-        list->buffer[list->length] = newSub;
-        CreateListPost(&(list->buffer[list->length].posts), 50); // Asumsi kapasitas 50 post
-        list->length++;
+    SubgrodditAddress p = *list;
+    if (p == NIL) {
+        (*list) = newSubgrodditNode(newSub);
+    }
+    else {
+        while (NEXT(p) != NIL) {
+            p = NEXT(p);
+        }
+        NEXT(p) = newSubgrodditNode(newSub);
     }
 }
 
-Subgroddit* FindSubgrodditByID(ListSubgroddit* list, char* id) {
-    boolean found = false;
-    int i = 0;
-    while (i < list->length && !found) {
-        int j = 0;
-        boolean match = true;
-        while (list->buffer[i].subgroddit_id[j] != '\0' && id[j] != '\0') {
-            if (list->buffer[i].subgroddit_id[j] != id[j]) {
-                match = false;
-                break;
-            }
-            j++;
-        }
-        if (match && list->buffer[i].subgroddit_id[j] == '\0' && id[j] == '\0') {
-            found = true;
-        } else {
-            i++;
-        }
-    }
-
-    if (found) {
-        return &(list->buffer[i]);
+Subgroddit* getSubgrodditByID(ListSubgroddit* list, char* id) {
+    if ((*list) == NIL) {
         return NULL;
+    }
+    else if (strCompare(id, INFO(*list).subgroddit_id)) {
+        return &INFO(*list);
+    }
+    else {
+        return getSubgrodditByID(&NEXT(*list), id);
+    }
+}
+
+void displaySubgrodditIDs(ListSubgroddit* list) {
+    SubgrodditAddress p = (*list);
+    while(p != NULL) {
+        printf("%s\n", INFO(p).subgroddit_id);
+        p = NEXT(p);
     }
 }

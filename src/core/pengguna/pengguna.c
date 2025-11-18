@@ -168,7 +168,7 @@ void loginUser(ListUser l, LoginState *loginState){
     }
 }
 
-void logoutUser(ListUser *l, LoginState *loginState){
+void logoutUser(LoginState *loginState){
     if(!loginState->isLoggedIn){
         printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
         return;
