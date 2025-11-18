@@ -1,4 +1,6 @@
 #include "subgroddit.h"
+#include "utils/string.h"
+#include <stdio.h>
 
 SubgrodditAddress newSubgrodditNode(Subgroddit x) {
     SubgrodditAddress p = (SubgrodditAddress)malloc(sizeof(SubgrodditNode));
@@ -9,26 +11,41 @@ SubgrodditAddress newSubgrodditNode(Subgroddit x) {
     return p;
 }
 
+
+
 void CreateListSubgroddit(ListSubgroddit* list) {
     (*list) = NIL;
 }
 
 void InsertSubgroddit(ListSubgroddit* list, Subgroddit newSub) {
     SubgrodditAddress p = *list;
-    while (NEXT(p) != NIL) {
-        p = NEXT(p);
+    if (p == NIL) {
+        (*list) = newSubgrodditNode(newSub);
     }
-    NEXT(p) = newSubgrodditNode(newSub);
+    else {
+        while (NEXT(p) != NIL) {
+            p = NEXT(p);
+        }
+        NEXT(p) = newSubgrodditNode(newSub);
+    }
 }
 
 Subgroddit* FindSubgrodditByID(ListSubgroddit* list, char* id) {
     if ((*list) == NIL) {
-        return NIL;
+        return NULL;
     }
     else if (strCompare(id, INFO(*list).subgroddit_id)) {
         return &INFO(*list);
     }
     else {
-        return FindSubgrodditByID(NEXT(*list), id);
+        return FindSubgrodditByID(&NEXT(*list), id);
+    }
+}
+
+void displaySubgrodditIDs(ListSubgroddit* list) {
+    SubgrodditAddress p = (*list);
+    while(p != NULL) {
+        printf("%s\n", INFO(p).subgroddit_id);
+        p = NEXT(p);
     }
 }

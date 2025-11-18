@@ -57,4 +57,6 @@ void InsertSubgroddit(ListSubgroddit* list, Subgroddit newSub);
 */
 Subgroddit* FindSubgrodditByID(ListSubgroddit* list, char* id);
 
+void displaySubgrodditIDs(ListSubgroddit* list);
+
 #endif
