@@ -334,7 +334,7 @@ static void loadVoting(char* folderPath) {
             newVote.vote_type = DOWNVOTE;
         }
 
-        InsertVote(&globalVotes, newVote);
+        insertLastVote(&globalVotes, newVote);
         
         ADVWORD_FILE();
     }
@@ -520,16 +520,19 @@ static void saveVoting(char* folderPath) {
     printf("  Menyimpan voting.csv...\n");
     fprintf(file, "user_id,target_type,target_id,vote_type\n");
 
-    for (int i = 0; i < globalVotes.length; i++) {
-        Vote v = globalVotes.buffer[i];
+    Address p = globalVotes.first;
+
+    while (p != NULL) {
+        Vote v = p->info; 
         
-        // Konversi enum kembali ke string
         char* targetTypeStr = (v.target_type == VOTE_POST) ? "POST" : "COMMENT";
         char* voteTypeStr = (v.vote_type == UPVOTE) ? "UPVOTE" : "DOWNVOTE";
         
         fprintf(file, "%s,%s,%s,%s\n",
             v.user_id, targetTypeStr, v.target_id, voteTypeStr
         );
+
+        p = p->next;
     }
     fclose(file);
 }
