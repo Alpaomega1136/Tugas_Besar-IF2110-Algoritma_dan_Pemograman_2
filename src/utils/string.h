@@ -65,4 +65,13 @@ boolean strCompare(char str1 [], char str2[]);
  */
 void conCatPath(char* dest, char* path1, char* path2);
 
+/* Panjang string */
+int length(char* str);
+
+/* Mengubah string C biasa menjadi integer (Pengganti atoi) */
+int stringToInteger(char* str);
+
+/* Mengambil angka dari ID string, mengabaikan prefix huruf */
+int extractIDNumber(char* id);
+
 #endif

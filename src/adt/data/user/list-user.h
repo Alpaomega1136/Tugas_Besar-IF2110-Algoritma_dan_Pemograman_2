@@ -48,4 +48,6 @@ char* findPasswordByUsername(ListUser l, char* username);
 /* Mencari user dengan diketahui ID */
 User* getUserByID(ListUser* listUser, const char* userID);
 
+User* getUserByIndeks(ListUser* listUser, int indeks);
+
 #endif

@@ -143,3 +143,47 @@ void conCatPath(char* dest, char* path1, char* path2) {
     }
     dest[i] = '\0';
 }
+
+int length(char* str){
+    int len = 0;
+    while (str[len] != '\0') {
+        len++;
+    }
+    return len;
+}
+
+int stringToInteger(char* str){
+    int i = 0;
+    int number = 0;
+    int sign = 1;
+
+    // Cek tanda negatif atau positif di awal
+    if (str[i] == '-') {
+        sign = -1;
+        i++;
+    } else if (str[i] == '+') {
+        i++;
+    }
+
+    // Loop konversi char ke int
+    while (str[i] != '\0' && str[i] >= '0' && str[i] <= '9') {
+        number = number * 10 + (str[i] - '0');
+        i++;
+    }
+
+    return number * sign;
+}
+
+int extractIDNumber(char* id){
+    int i = 0;
+
+    while (id[i] != '\0' && (id[i] < '0' || id[i] > '9')) {
+        i++;
+    }
+
+    if (id[i] == '\0') {
+        return -1; 
+    }
+
+    return stringToInteger(id + i);
+}
