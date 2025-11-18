@@ -14,7 +14,7 @@
  * milik struct Subgroddit induknya.
  */
 typedef struct {
-    char post_id[10];       /* ID unik post (cth: "P001") */
+    char post_id[4];       /* ID unik post (cth: "P001") */
     char subgroddit_id[10]; 
     char author_id[10]; /* ID pembuat post (cth: "USER001") */
     char title[255];
