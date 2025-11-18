@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include "list-user.h"
 #include "core/database.h"
+#include "utils/string.h"
 
 void createListUser(ListUser* l){
     NEFF(*l) = 0;
@@ -50,4 +51,13 @@ char* findPasswordByUsername(ListUser l, char* username){
     } else {
         return NULL; // password tidak ditemukan (karena username tidak ditemukan)
     }
+}
+
+User* findUserByID(ListUser* listUser, const char* userID){    
+    for (int i = 0; i < listUser->nEff; i++) {
+        if (strCompareSensitive(listUser->buffer[i].userId, userID) == 0) {
+            return &listUser->buffer[i];
+        }
+    }
+    return NULL;
 }

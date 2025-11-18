@@ -45,4 +45,7 @@ int searchUserUsername(ListUser l, char* username);
 /* Mencari password dari user dengan username tertentu */
 char* findPasswordByUsername(ListUser l, char* username);
 
+/* Mencari user dengan diketahui ID */
+User* findUserByID(ListUser* listUser, const char* userID);
+
 #endif
