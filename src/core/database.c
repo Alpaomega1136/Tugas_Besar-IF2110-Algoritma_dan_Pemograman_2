@@ -19,7 +19,7 @@ static void saveUser(char* folderPath);
 static void saveSocial(char* folderPath);
 static void saveSubgroddit(char* folderPath);
 static void savePost(char* folderPath);
-static void saveComment_Recursive(FILE* file, CommentTree node, char* post_id, int parent_id); 
+static void saveCommentRecursive(FILE* file, CommentTree node, char* post_id, int parent_id); 
 static void saveComment(char* folderPath);
 static void saveVoting(char* folderPath);
 
@@ -176,6 +176,8 @@ static void loadSubgroddit(char* folderPath) {
         ADVWORD_UNTIL_NEWLINE();
         wordToCString(currentWordFile, newSub.name);
 
+        CreateListPost(&(newSub.posts));
+
         InsertSubgroddit(&globalSubgroddits, newSub);
         
         ADVWORD_FILE();
@@ -219,14 +221,16 @@ static void loadPost(char* folderPath) {
         newPost.upvotes = wordToInteger(currentWordFile, 0);
         ADVWORD_UNTIL_NEWLINE();
         newPost.downvotes = wordToInteger(currentWordFile, 0);
+        CreateCommentTree(&(newPost.comments));
 
         // Cari subgroddit yang sesuai
         Subgroddit* s = FindSubgrodditByID(&globalSubgroddits, sub_id);
         if (s != NULL) {
-            InsertPost(&(s->posts), newPost);
+            InsertPost(&(s->posts), newPost);         
         }
         
         ADVWORD_FILE();
+        
     }
     fclose(file);
 }
@@ -236,10 +240,11 @@ static Post* findPostGlobal(char* post_id) {
     SubgrodditAddress p = globalSubgroddits;
     Post* post;
     while(p != NIL) {
-        post = FindPostByID(INFO(p).posts, post_id);
+        post = FindPostByID(&INFO(p).posts, post_id);
         if (post != NIL) {
             return post;
         }
+        p = NEXT(p);
     }
     return NIL;
 }
@@ -412,6 +417,7 @@ static void saveSubgroddit(char* folderPath) {
     SubgrodditAddress s = globalSubgroddits;
     while (s != NIL) {
         fprintf(file, "%s,%s\n", INFO(s).subgroddit_id, INFO(s).name);
+        s = NEXT(s);
     }
     fclose(file);
 }
@@ -439,7 +445,9 @@ static void savePost(char* folderPath) {
                 INFO(p).post_id, INFO(p).subgroddit_id, INFO(p).author_id, INFO(p).title, 
                 INFO(p).content, INFO(p).created_at, INFO(p).upvotes, INFO(p).downvotes
             );
+            p = NEXT(p);
         }
+        s = NEXT(s);
     }
     fclose(file);
 }
@@ -491,7 +499,9 @@ static void saveComment(char* folderPath) {
         PostAddress p = INFO(s).posts;
         while (p != NIL) {
             saveCommentRecursive(file, INFO(p).comments, INFO(p).post_id, -1);
+            p = NEXT(p);
         }
+        s = NEXT(s);
     }
     fclose(file);
 }
