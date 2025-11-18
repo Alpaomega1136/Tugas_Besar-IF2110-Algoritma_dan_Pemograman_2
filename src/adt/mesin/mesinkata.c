@@ -39,6 +39,7 @@ void CopyWord() {
             currentWord.TabWord[i] = currentChar;
             i++;
         }
+        currentWord.TabWord[i] = '\0';
         ADV(); // lanjut membaca meskipun sudah mencapai NMax
     }
     currentWord.Length = i;

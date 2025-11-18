@@ -19,7 +19,7 @@ static void saveUser(char* folderPath);
 static void saveSocial(char* folderPath);
 static void saveSubgroddit(char* folderPath);
 static void savePost(char* folderPath);
-static void saveComment_Recursive(FILE* file, CommentTree node, char* post_id, int parent_id); 
+static void saveCommentRecursive(FILE* file, CommentTree node, char* post_id, int parent_id); 
 static void saveComment(char* folderPath);
 static void saveVoting(char* folderPath);
 
@@ -31,8 +31,8 @@ void loadAllConfig(char* folderPath) {
     // Inisialisasi ADT
     createListUser(&globalUsers);
     CreateGraph(&globalSocialGraph, 100);
-    CreateListSubgroddit(&globalSubgroddits, 50);
-    CreateListVote(&globalVotes, 200);
+    CreateListSubgroddit(&globalSubgroddits);
+    CreateListVote(&globalVotes);
 
     // Panggil Helper 
     loadUser(folderPath);       // 1. Butuh user untuk semua
@@ -176,6 +176,8 @@ static void loadSubgroddit(char* folderPath) {
         ADVWORD_UNTIL_NEWLINE();
         wordToCString(currentWordFile, newSub.name);
 
+        CreateListPost(&(newSub.posts));
+
         InsertSubgroddit(&globalSubgroddits, newSub);
         
         ADVWORD_FILE();
@@ -219,27 +221,32 @@ static void loadPost(char* folderPath) {
         newPost.upvotes = wordToInteger(currentWordFile, 0);
         ADVWORD_UNTIL_NEWLINE();
         newPost.downvotes = wordToInteger(currentWordFile, 0);
+        CreateCommentTree(&(newPost.comments));
 
         // Cari subgroddit yang sesuai
-        Subgroddit* s = FindSubgrodditByID(&globalSubgroddits, sub_id);
+        Subgroddit* s = getSubgrodditByID(&globalSubgroddits, sub_id);
         if (s != NULL) {
-            InsertPost(&(s->posts), newPost);
+            InsertPost(&(s->posts), newPost);         
         }
         
         ADVWORD_FILE();
+        
     }
     fclose(file);
 }
 
 // Helper untuk mencari Post berdasarkan ID (di semua subgroddit)
 static Post* findPostGlobal(char* post_id) {
-    for (int i = 0; i < globalSubgroddits.length; i++) {
-        Post* p = FindPostByID(&(globalSubgroddits.buffer[i].posts), post_id);
-        if (p != NULL) {
-            return p;
+    SubgrodditAddress p = globalSubgroddits;
+    Post* post;
+    while(p != NIL) {
+        post = getPostByID(&INFO(p).posts, post_id);
+        if (post != NIL) {
+            return post;
         }
+        p = NEXT(p);
     }
-    return NULL;
+    return NIL;
 }
 
 static void loadComment(char* folderPath) {
@@ -405,9 +412,12 @@ static void saveSubgroddit(char* folderPath) {
     printf("  Menyimpan subgroddit.csv...\n");
     fprintf(file, "subgroddit_id,name\n");
     
-    for (int i = 0; i < globalSubgroddits.length; i++) {
-        Subgroddit s = globalSubgroddits.buffer[i];
-        fprintf(file, "%s,%s\n", s.subgroddit_id, s.name);
+
+    
+    SubgrodditAddress s = globalSubgroddits;
+    while (s != NIL) {
+        fprintf(file, "%s,%s\n", INFO(s).subgroddit_id, INFO(s).name);
+        s = NEXT(s);
     }
     fclose(file);
 }
@@ -425,17 +435,19 @@ static void savePost(char* folderPath) {
     
     printf("  Menyimpan post.csv...\n");
     fprintf(file, "post_id,subgroddit_id,author_id,title,content,created_at,upvotes,downvotes\n");
-    
+            
     // Loop ganda: (setiap subgroddit, lalu setiap post di dalamnya)
-    for (int i = 0; i < globalSubgroddits.length; i++) {
-        Subgroddit s = globalSubgroddits.buffer[i];
-        for (int j = 0; j < s.posts.length; j++) {
-            Post p = s.posts.buffer[j];
+    SubgrodditAddress s = globalSubgroddits;
+    while (s != NIL) {
+        PostAddress p = INFO(s).posts;
+        while (p != NIL) {
             fprintf(file, "%s,%s,%s,%s,%s,%s,%d,%d\n",
-                p.post_id, s.subgroddit_id, p.author_id, p.title, 
-                p.content, p.created_at, p.upvotes, p.downvotes
+                INFO(p).post_id, INFO(p).subgroddit_id, INFO(p).author_id, INFO(p).title, 
+                INFO(p).content, INFO(p).created_at, INFO(p).upvotes, INFO(p).downvotes
             );
+            p = NEXT(p);
         }
+        s = NEXT(s);
     }
     fclose(file);
 }
@@ -480,14 +492,16 @@ static void saveComment(char* folderPath) {
     
     printf("  Menyimpan comment.csv...\n");
     fprintf(file, "comment_id,post_id,author_id,parent_comment_id,content,upvotes,downvotes\n");
-
+    
     // Loop ganda (semua sub, semua post)
-    for (int i = 0; i < globalSubgroddits.length; i++) {
-        Subgroddit s = globalSubgroddits.buffer[i];
-        for (int j = 0; j < s.posts.length; j++) {
-            Post p = s.posts.buffer[j];
-            saveCommentRecursive(file, p.comments, p.post_id, -1);
+    SubgrodditAddress s = globalSubgroddits;
+    while (s != NIL) {
+        PostAddress p = INFO(s).posts;
+        while (p != NIL) {
+            saveCommentRecursive(file, INFO(p).comments, INFO(p).post_id, -1);
+            p = NEXT(p);
         }
+        s = NEXT(s);
     }
     fclose(file);
 }

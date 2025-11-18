@@ -63,5 +63,5 @@ User* getUserByID(ListUser* listUser, const char* userID){
 }
 
 User* getUserByIndeks(ListUser* listUser, int indeks){
-    return &listUser->buffer[i+1];
+    return &listUser->buffer[indeks+1];
 }

@@ -66,7 +66,7 @@ void loginUser(ListUser l, LoginState *loginState);
  * F.S. : Jika user sudah login, program akan menampilkan pesan sukses logout.
           Jika user belum login, program akan menampilkan pesan user belum login.
  */
-void logoutUser(ListUser *l, LoginState *loginState);
+void logoutUser(LoginState *loginState);
 
 /*
  * I.S. : program berjalan (running)

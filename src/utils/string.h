@@ -63,13 +63,24 @@ boolean strCompare(char str1 [], char str2[]);
  * Menggabungkan dua string C (path) dengan pemisah '/'
  * (Asumsi 'dest' punya cukup memori)
  */
-void conCatPath(char* dest, char* path1, char* path2);
+void conCatPath(char* dest, const char* path1, char* path2);
 
-/* Panjang string */
-int length(char* str);
+/*
+ * Mengubah string str menjadi int
+ * (Asumsi str hanya terdiri oleh bilangan)
+ */
+int strToInt(char* str);
 
-/* Mengubah string C biasa menjadi integer (Pengganti atoi) */
-int stringToInteger(char* str);
+
+/*
+ * Mengubah suatu nilai integer num dengan digit banyak bilangan menjadi sebuah string
+ */
+void intToStr(int num, int digit, char* dest);
+
+/*
+ * Mengembalikan panjang sebuah string
+ */
+int strLen(char* str);
 
 /* Mengambil angka dari ID string, mengabaikan prefix huruf */
 int extractIDNumber(char* id);

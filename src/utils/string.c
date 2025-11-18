@@ -10,7 +10,7 @@ char toLowerChar(char c){
     }
 }
 
-char* toLowerStr(const char* str){
+char* toLowerStr(char* str){
     int len = 0;
     while(str[len] != '\0'){
         len++;
@@ -127,7 +127,7 @@ void strCopyWithLimit(char* dest, char* src, int maxChar){
     dest[i] = '\0';
 }
 
-void conCatPath(char* dest, char* path1, char* path2) {
+void conCatPath(char* dest,const char* path1, char* path2) {
     int i = 0;
     int j = 0;
     while (path1[i] != '\0') {
@@ -144,34 +144,32 @@ void conCatPath(char* dest, char* path1, char* path2) {
     dest[i] = '\0';
 }
 
-int length(char* str){
-    int len = 0;
-    while (str[len] != '\0') {
-        len++;
+int strToInt(char* str) {
+    int num = 0;
+    int i = 0;
+    while (str[i] != '\0') {
+        num = num*10 + (str[i] - 48);
+        i++;
     }
-    return len;
+
+    return num;
 }
 
-int stringToInteger(char* str){
-    int i = 0;
-    int number = 0;
-    int sign = 1;
-
-    // Cek tanda negatif atau positif di awal
-    if (str[i] == '-') {
-        sign = -1;
-        i++;
-    } else if (str[i] == '+') {
-        i++;
+void intToStr(int num, int digit, char* dest) {
+    dest[digit] = '\0';
+    for (int i = digit - 1; i >= 0; i--) {
+        dest[i] = (num % 10) + 48;
+        num = (num - (num % 10))/10;
     }
+}
 
-    // Loop konversi char ke int
-    while (str[i] != '\0' && str[i] >= '0' && str[i] <= '9') {
-        number = number * 10 + (str[i] - '0');
-        i++;
+int strLen(char* str) {
+    int n = 0;
+    while(str[n] != '\0') {
+        n++;
     }
-
-    return number * sign;
+    
+    return n;
 }
 
 int extractIDNumber(char* id){

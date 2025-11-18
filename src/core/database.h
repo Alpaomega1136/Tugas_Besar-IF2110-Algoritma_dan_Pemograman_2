@@ -4,7 +4,6 @@
 #include "utils/string.h" 
 #include "utils/TextUserInterface.h"
 #include <stdio.h> 
-// ADT yang digunakan
 #include "adt/data/user/list-user.h"
 #include "adt/data/graph.h"
 #include "adt/data/subgroddit.h"
