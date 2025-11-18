@@ -224,7 +224,7 @@ static void loadPost(char* folderPath) {
         CreateCommentTree(&(newPost.comments));
 
         // Cari subgroddit yang sesuai
-        Subgroddit* s = FindSubgrodditByID(&globalSubgroddits, sub_id);
+        Subgroddit* s = getSubgrodditByID(&globalSubgroddits, sub_id);
         if (s != NULL) {
             InsertPost(&(s->posts), newPost);         
         }
@@ -240,7 +240,7 @@ static Post* findPostGlobal(char* post_id) {
     SubgrodditAddress p = globalSubgroddits;
     Post* post;
     while(p != NIL) {
-        post = FindPostByID(&INFO(p).posts, post_id);
+        post = getPostByID(&INFO(p).posts, post_id);
         if (post != NIL) {
             return post;
         }

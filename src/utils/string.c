@@ -127,7 +127,7 @@ void strCopyWithLimit(char* dest, char* src, int maxChar){
     dest[i] = '\0';
 }
 
-void conCatPath(char* dest, char* path1, char* path2) {
+void conCatPath(char* dest,const char* path1, char* path2) {
     int i = 0;
     int j = 0;
     while (path1[i] != '\0') {

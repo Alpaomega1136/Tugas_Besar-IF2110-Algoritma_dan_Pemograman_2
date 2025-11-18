@@ -1,9 +1,11 @@
 #include "main.h"
+extern const char* CONFIG_BASE_PATH;
 
 int main() {
     slowPrint(COLOR_CYAN STYLE_BOLD"Selamat datang di Groddit!"COLOR_RESET, 100);
     Word command_buffer[20]; 
     int word_count;
+    char fullPath[250];
 
     boolean folderLoaded = false;
     char folderPath[100];
@@ -31,8 +33,9 @@ int main() {
             printf(COLOR_RED "Input tidak valid. Harap masukkan HANYA satu nama folder.\n" COLOR_RESET);
         } else {
             wordToCString(command_buffer[0], folderPath);
+            conCatPath(fullPath, CONFIG_BASE_PATH, folderPath);
             struct stat info;
-            if (stat(folderPath, &info) == 0 && S_ISDIR(info.st_mode)) {
+            if (stat(fullPath, &info) == 0 && S_ISDIR(info.st_mode)) {
                 printf(COLOR_GREEN "File konfigurasi '%s' berhasil dimuat!\n" COLOR_RESET, folderPath);
                 folderLoaded = true; 
             } else {
@@ -40,7 +43,7 @@ int main() {
             }
         }
     }
-    loadAllConfig(folderPath);
+    loadAllConfig(fullPath);
 
     // Program Menu Utama
     boolean running = true;

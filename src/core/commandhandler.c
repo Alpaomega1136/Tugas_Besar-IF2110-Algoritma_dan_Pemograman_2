@@ -43,7 +43,7 @@ static void handleSave(Word* buffer, int word_count) {
     if (stat(fullPath, &st) == -1) {
         printf("\nBelum terdapat %s. Akan dilakukan pembuatan %s terlebih dahulu.", folderName, folderName);
         printf("Mohon tunggu"); slowPrint(". . .", 100);
-        slowPrint("1 . . .", 500);mkdir(fullPath, 0755);slowPrint("2 . . .", 500);slowPrint("3 . . .", 500);
+        slowPrint("1 . . .", 500);saveAllConfig(fullPath);slowPrint("2 . . .", 500);slowPrint("3 . . .", 500);
         printf("%s sudah berhasil dibuat.\n", folderName);
     }
     printf("\nAnda akan melakukan penyimpanan di %s.\n", folderName);
