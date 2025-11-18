@@ -155,11 +155,20 @@ int strToInt(char* str) {
     return num;
 }
 
-char* intToStr(int num, int digit) {
-    char* str;
+void intToStr(int num, int digit, char* dest) {
+    dest[digit] = '\0';
     for (int i = digit - 1; i >= 0; i--) {
-        str[i] = (num % 10) + 48;
+        dest[i] = (num % 10) + 48;
         num = (num - (num % 10))/10;
     }
-    return str;
 }
+
+int strLen(char* str) {
+    int n = 0;
+    while(str[n] != '\0') {
+        n++;
+    }
+
+    return n;
+}
+

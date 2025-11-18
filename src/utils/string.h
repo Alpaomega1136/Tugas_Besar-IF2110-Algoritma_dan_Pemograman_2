@@ -76,6 +76,11 @@ int strToInt(char* str);
 /*
  * Mengubah suatu nilai integer num dengan digit banyak bilangan menjadi sebuah string
  */
-char* intToStr(int num, int digit);
+void intToStr(int num, int digit, char* dest);
+
+/*
+ * Mengembalikan panjang sebuah string
+ */
+int strLen(char* str);
 
 #endif
