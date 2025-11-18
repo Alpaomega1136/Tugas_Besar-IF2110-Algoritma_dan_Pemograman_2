@@ -236,7 +236,7 @@ static void loadPost(char* folderPath) {
 }
 
 // Helper untuk mencari Post berdasarkan ID (di semua subgroddit)
-static Post* getPostGlobal(char* post_id) {
+static Post* findPostGlobal(char* post_id) {
     SubgrodditAddress p = globalSubgroddits;
     Post* post;
     while(p != NIL) {
@@ -286,7 +286,7 @@ static void loadComment(char* folderPath) {
         newComment.downvotes = wordToInteger(currentWordFile, 0);
 
         // Cari Post yang sesuai
-        Post* p = getPostGlobal(post_id);
+        Post* p = findPostGlobal(post_id);
         if (p != NULL) {
             InsertComment(&(p->comments), newComment, parent_id);
         }
