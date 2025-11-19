@@ -2,20 +2,18 @@
 #define SOCIAL_H
 
 #include "../adt/data/graph.h"
-#include "../database.h"
 
-ListUser globalUsers;
-GraphSocial globalSocialGraph;
-ListSubgroddit globalSubgroddits;
-ListVote globalVotes;
-User* currentUser; 
+extern ListUser globalUsers;
+extern GraphSocial globalSocialGraph;
+extern User* currentUser; 
 
-void handlerFollower(Word* buffer, int word_count);
+void handleFollower(Word* buffer, int word_count);
 
-void handlerFollower(Word* buffer, int word_count);
+void handleFollowing(Word* buffer, int word_count);
 
-void handlerFollow(Word* buffer, int word_count);
+void handleFollow(Word* buffer, int word_count);
 
-void handlerUnfollow(Word* buffer, int word_count);
+void handleUnfollow(Word* buffer, int word_count);
+
 
 #endif

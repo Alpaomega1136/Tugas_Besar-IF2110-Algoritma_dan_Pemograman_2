@@ -4,6 +4,10 @@
 #include "adt/boolean.h"
 #include "user/list-user.h"
 
+extern ListUser globalUsers;
+extern GraphSocial globalSocialGraph;
+extern User* currentUser; 
+
 #define MAX_USERS 999 // Batas maksimum pengguna dalam graf sosial
 
 typedef struct {
@@ -12,15 +16,15 @@ typedef struct {
 } GraphSocial;
 
 
-void CreateGraph(GraphSocial* g, int userCount);
+void createGraph(int userCount);
 
-// g.matrix[followerIndex][followingIndex] = true
-void AddEdge(GraphSocial* g, int followerIndex, int followingIndex);
+// globalSocialGraph.matrix[followerIndex][followingIndex] = true
+void addEdge(int followerIndex, int followingIndex);
 
 /*
- * F.S. : g.matrix[followerIndex][followingIndex] = false
+ * F.S. : globalSocialGraph.matrix[followerIndex][followingIndex] = false
  */
-void RemoveEdge(GraphSocial* g, int followerIndex, int followingIndex);
+void removeEdge(int followerIndex, int followingIndex);
 
 /*
  * Mengecek apakah 'followerIndex' mengikuti 'followingIndex'.
@@ -28,7 +32,7 @@ void RemoveEdge(GraphSocial* g, int followerIndex, int followingIndex);
  * I.S. : g terdefinisi, index valid
  * F.S. : Mengembalikan true jika follow, false jika tidak.
  */
-boolean IsFollowing(GraphSocial* g, int followerIndex, int followingIndex);
+boolean isFollowing(int followerIndex, int followingIndex);
 
 /*
  * Mengambil daftar semua 'followers' dari seorang user.
@@ -37,16 +41,16 @@ boolean IsFollowing(GraphSocial* g, int followerIndex, int followingIndex);
  * F.S. : 'followersArray' berisi semua INDEKS user yang mem-follow 'userIndex'.
  * Mengembalikan jumlah total followers.
  */
-int GetFollowers(GraphSocial* g, int userIndex, int* followersArray);
+int getFollowers(int userIndex, int* followersArray);
 
 /*
  * Mengambil daftar semua 'following' dari seorang user.
- * Untuk perintah FOLLOWING.
+ * Untuk perintah FOLLOWINglobalSocialGraph.
  * I.Z. : g terdefinisi, userIndex valid, 'followingArray' siap diisi
  * F.S. : 'followingArray' berisi semua INDEKS user yang di-follow oleh 'userIndex'.
- * Mengembalikan jumlah total following.
+ * Mengembalikan jumlah total followinglobalSocialGraph.
  */
-int GetFollowing(GraphSocial* g, int userIndex, int* followingArray);
+int getFollowing(int userIndex, int* followingArray);
 
 
 #endif
