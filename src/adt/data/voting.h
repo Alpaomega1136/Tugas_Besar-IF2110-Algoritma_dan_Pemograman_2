@@ -24,7 +24,7 @@ typedef enum {
  * Menyimpan informasi satu entri vote, sesuai 'voting.csv'
  */
 typedef struct {
-    char user_id[10];           /* ID pengguna yang melakukan vote */
+    char user_id[8];           /* ID pengguna yang melakukan vote */
     VoteTargetType target_type; /* Tipe target (POST or COMMENT) */
     char target_id[10];         /* ID dari post ("P001") or comment ("3") */
     VoteType vote_type;         /* Jenis vote (UPVOTE or DOWNVOTE) */

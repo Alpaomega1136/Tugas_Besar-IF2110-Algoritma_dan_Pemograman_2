@@ -18,15 +18,15 @@ typedef struct {
 } User;
 
 // SELEKTOR (Makro)
-#define USER_ID(U) (U).userId
-#define USER_USERNAME(U) (U).username
-#define USER_PASSWORD(U) (U).password
-#define USER_KARMA(U) (U).karma
-#define USER_CREATEDAT(U) (U).createdAt
-#define USER_POSTCOUNT(U) (U).postCount
-#define USER_COMMENTCOUNT(U) (U).commentCount
-#define USER_FOLLOWERSCOUNT(U) (U).followersCount
-#define USER_FOLLOWINGCOUNT(U) (U).followingCount
+#define USER_ID(U) ((U)->userId)
+#define USER_USERNAME(U) ((U)->username)
+#define USER_PASSWORD(U) ((U)->password)
+#define USER_KARMA(U) ((U)->karma)
+#define USER_CREATEDAT(U) ((U)->createdAt)
+#define USER_POSTCOUNT(U) ((U)->postCount)
+#define USER_COMMENTCOUNT(U) ((U)->commentCount)
+#define USER_FOLLOWERSCOUNT(U) ((U)->followersCount)
+#define USER_FOLLOWINGCOUNT(U) ((U)->followingCount)
 
 /* KONSTRUKTOR */
 
@@ -42,15 +42,15 @@ void createUser(User *u, char* userId, char* username, char* password, int karma
 /* SELEKTOR */
 
 // Mengembalikkan id user
-char* getUserId(User u);
+char* getUserId(User *u);
 // Mengembalikkan username user
-char* getUserUsername(User u);
+char* getUserUsername(User *u);
 // Mengembalikkan password user
-char* getUserPassword(User u);
+char* getUserPassword(User *u);
 // Mengembalikkan karma user
-int getUserKarma(User u);
+int getUserKarma(User *u);
 // Mengembalikkan waktu dibuat akun user
-char* getUserCreatedAt(User u);
+char* getUserCreatedAt(User *u);
 
 /* MUTATOTR */
 
