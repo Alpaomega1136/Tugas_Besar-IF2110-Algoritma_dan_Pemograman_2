@@ -142,8 +142,11 @@ static CommandMapping command_map[] = {
     // {"LOGIN", handle_login},
     // {"POST", handle_post},
     {"CREATE_SUBGRODDIT", handleCreateSubgroddit},
-    {"SHOW_SUBGRODDITS", handleShowSubgroddits}
-    // ... 
+    {"SHOW_SUBGRODDITS", handleShowSubgroddits},
+    {"FOLLOW", handleFollow},
+    {"UNFOLLOW", handleUnfollow},
+    {"FOLLOWERS", handleFollower},
+    {"FOLLOWING", handleFollowing}
 };
 
 
