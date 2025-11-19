@@ -50,4 +50,6 @@ User* getUserByID(ListUser* listUser, const char* userID);
 
 User* getUserByIndeks(ListUser* listUser, int indeks);
 
+User* getUserByUsername(ListUser* listUser, char* username);
+
 #endif

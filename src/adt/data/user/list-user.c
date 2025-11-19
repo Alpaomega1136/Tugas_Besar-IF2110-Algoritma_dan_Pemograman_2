@@ -65,3 +65,12 @@ User* getUserByID(ListUser* listUser, const char* userID){
 User* getUserByIndeks(ListUser* listUser, int indeks){
     return &listUser->buffer[indeks+1];
 }
+
+User* getUserByUsername(ListUser* listUser, char* username){
+    for (int i = 0; i < listUser->nEff; i++) {
+        if (strCompareSensitive(listUser->buffer[i].userId, username) == 0) {
+            return &listUser->buffer[i];
+        }
+    }
+    return NULL;
+}
