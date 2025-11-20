@@ -1,7 +1,7 @@
 #ifndef __POST_H__
 #define __POST_H__
 
-#include "adt/boolean.h"
+#include "../boolean.h"
 #include "comment.h" 
 
 
@@ -64,5 +64,6 @@ void InsertPost(ListPost* list, Post newPost);
 */
 Post* getPostByID(ListPost* list, char* id);
 
+boolean findPostByID(char* id);
 
 #endif
