@@ -3,12 +3,18 @@
 #include "string.h"
 #include "voting.h"
 
+extern ListUser globalUsers;
+extern GraphSocial globalSocialGraph;
+extern ListSubgroddit globalSubgroddits;
+extern ListVote globalVotes;
+extern User* currentUser; 
+
 void CreateListVote(ListVote* lv) {
-    lv->first = NULL;
+    globalVotes.first = NULL;
 }
 
-Address alokasiVote(Vote v) {
-    Address p = (Address)malloc(sizeof(VoteNode));
+VoteAddress alokasiVote(Vote v) {
+    VoteAddress p = (VoteAddress)malloc(sizeof(VoteNode));
     if (p != NULL) {
         p->info = v;
         p->next = NULL;
@@ -16,29 +22,29 @@ Address alokasiVote(Vote v) {
     return p;
 }
 
-void dealokasiVote(Address p) {
+void dealokasiVote(VoteAddress p) {
     free(p);
 }
 
-void insertLastVote(ListVote* lv, Vote v){
-    Address p = alokasiVote(v);
+void insertLastVote(Vote v){
+    VoteAddress p = alokasiVote(v);
     if (p == NULL) {
         printf("Alokasi gagal!\n");
         return;
     }
-    if (lv->first == NULL) {
+    if (globalVotes.first == NULL) {
         // LIST KOSONG 
-        lv->first = p;
-        lv->last = p;
+        globalVotes.first = p;
+        globalVotes.last = p;
     } else {
         // LIST SUDAH BERISI
-        lv->last->next = p;
-        lv->last = p;
+        globalVotes.last->next = p;
+        globalVotes.last = p;
     }
 }
 
-Address getVoteNode(ListVote* globalVotes, const char* userID, VoteTargetType targetType, const char* targetID) {
-    Address p = globalVotes->first;
+VoteAddress getVoteNode(const char* userID, VoteTargetType targetType, const char* targetID) {
+    VoteAddress p = globalVotes.first;
     while (p != NULL) {
         Vote* v = &p->info;
         if (v->target_type == targetType && 
@@ -52,9 +58,9 @@ Address getVoteNode(ListVote* globalVotes, const char* userID, VoteTargetType ta
     return NULL;
 }
 
-boolean deleteVote(ListVote* globalVotes, const char* userID, VoteTargetType targetType, const char* targetID, Vote* deletedVote) {
-    Address p = globalVotes->first;
-    Address prev = NULL;
+boolean deleteVote(const char* userID, VoteTargetType targetType, const char* targetID, Vote* deletedVote) {
+    VoteAddress p = globalVotes.first;
+    VoteAddress prev = NULL;
     
     while (p != NULL) {
         Vote* v = &p->info;
@@ -65,7 +71,7 @@ boolean deleteVote(ListVote* globalVotes, const char* userID, VoteTargetType tar
             *deletedVote = p->info; /* Salin data sebelum dihapus */
             
             if (prev == NULL) {
-                globalVotes->first = p->next;
+                globalVotes.first = p->next;
             } else {
                 prev->next = p->next;
             }
@@ -78,16 +84,15 @@ boolean deleteVote(ListVote* globalVotes, const char* userID, VoteTargetType tar
     return false;
 }
 
-/* Helper untuk update Karma & Count */
-void applyVoteChanges(ListUser* listUser, Post* post, Comment* comment, int karmaChange, int upvoteChange, int downvoteChange) 
+void applyVoteChanges(Post* post, Comment* comment, int karmaChange, int upvoteChange, int downvoteChange) 
 {
     User* author = NULL;
     if (post != NULL) {
-        author = getUserByID(listUser, post->author_id);
+        author = getUserByID(&globalUsers, post->author_id);
         post->upvotes += upvoteChange;
         post->downvotes += downvoteChange;
     } else if (comment != NULL) {
-        author = getUserByID(listUser, comment->author_id);
+        author = getUserByID(&globalUsers, comment->author_id);
         comment->upvotes += upvoteChange;
         comment->downvotes += downvoteChange;
     }

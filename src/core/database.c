@@ -30,7 +30,7 @@ static void saveVoting(char* folderPath);
 void loadAllConfig(char* folderPath) {
     // Inisialisasi ADT
     createListUser(&globalUsers);
-    CreateGraph(&globalSocialGraph, 100);
+    createGraph(100);
     CreateListSubgroddit(&globalSubgroddits);
     CreateListVote(&globalVotes);
 
@@ -144,7 +144,7 @@ static void loadSocial(char* folderPath) {
         int followingIndex = findUserIndex(following_id);
 
         if (followerIndex != -1 && followingIndex != -1) {
-            AddFollowEdge(&globalSocialGraph, followerIndex, followingIndex);
+            addEdge(followerIndex, followingIndex);
         }
         
         ADVWORD_FILE(); 
@@ -334,7 +334,7 @@ static void loadVoting(char* folderPath) {
             newVote.vote_type = DOWNVOTE;
         }
 
-        insertLastVote(&globalVotes, newVote);
+        insertLastVote(newVote);
         
         ADVWORD_FILE();
     }
@@ -520,7 +520,7 @@ static void saveVoting(char* folderPath) {
     printf("  Menyimpan voting.csv...\n");
     fprintf(file, "user_id,target_type,target_id,vote_type\n");
 
-    Address p = globalVotes.first;
+    VoteAddress p = globalVotes.first;
 
     while (p != NULL) {
         Vote v = p->info; 

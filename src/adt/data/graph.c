@@ -1,5 +1,9 @@
 #include "graph.h"
 
+extern ListUser globalUsers;
+extern GraphSocial globalSocialGraph;
+extern User* currentUser; 
+
 void createGraph(int userCount) {
     globalSocialGraph.userCount = userCount;
     for (int i = 0; i < MAX_USERS; i++) {

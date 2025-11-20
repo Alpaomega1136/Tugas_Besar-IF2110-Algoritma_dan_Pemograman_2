@@ -1,7 +1,7 @@
 #ifndef SOCIAL_H
 #define SOCIAL_H
 
-#include "../adt/data/graph.h"
+#include "../../adt/data/graph.h"
 
 extern ListUser globalUsers;
 extern GraphSocial globalSocialGraph;

@@ -3,8 +3,8 @@
 /*
  * Mengalokasikan node baru untuk pohon komentar
  */
-Address AlokasiCommentNode(Comment data) {
-    Address p = (Address) malloc(sizeof(NodeTree));
+CommentAddress AlokasiCommentNode(Comment data) {
+    CommentAddress p = (CommentAddress) malloc(sizeof(NodeTree));
     if (p != NULL) {
         p->data = data;
         p->firstChild = NULL;
@@ -23,7 +23,7 @@ void CreateCommentTree(CommentTree* root) {
 /*
  * Mencari node komentar berdasarkan comment_id (Pre-order Traversal)
  */
-Address FindCommentByID(CommentTree root, int id) {
+CommentAddress FindCommentByID(CommentTree root, int id) {
     if (root == NULL) {
         return NULL; // Basis 1: Pohon/sub-pohon kosong
     }
@@ -33,7 +33,7 @@ Address FindCommentByID(CommentTree root, int id) {
     }
 
     // Rekursif: Cari di semua anak (firstChild)
-    Address foundNode = FindCommentByID(root->firstChild, id);
+    CommentAddress foundNode = FindCommentByID(root->firstChild, id);
     if (foundNode != NULL) {
         return foundNode;
     }
@@ -47,7 +47,7 @@ Address FindCommentByID(CommentTree root, int id) {
  * Ini adalah fungsi inti untuk LOAD comment.csv
  */
 void InsertComment(CommentTree* root, Comment data, int parent_id) {
-    Address newNode = AlokasiCommentNode(data);
+    CommentAddress newNode = AlokasiCommentNode(data);
     if (newNode == NULL) {
         printf("Error: Alokasi memori gagal untuk komentar baru.\n");
         return;
@@ -60,7 +60,7 @@ void InsertComment(CommentTree* root, Comment data, int parent_id) {
             *root = newNode;
         } else {
             // Cari saudara terakhir di root level
-            Address temp = *root;
+            CommentAddress temp = *root;
             while (temp->nextSibling != NULL) {
                 temp = temp->nextSibling;
             }
@@ -69,7 +69,7 @@ void InsertComment(CommentTree* root, Comment data, int parent_id) {
     } else {
         // --- KASUS 2: Ini adalah balasan ke komentar lain ---
         // 1. Cari node parent-nya
-        Address parentNode = FindCommentByID(*root, parent_id);
+        CommentAddress parentNode = FindCommentByID(*root, parent_id);
         
         if (parentNode == NULL) {
             // Harusnya tidak terjadi jika .csv urut, tapi ini *safety check*
@@ -84,7 +84,7 @@ void InsertComment(CommentTree* root, Comment data, int parent_id) {
             parentNode->firstChild = newNode;
         } else {
             // Cari saudara terakhir di level balasan ini
-            Address temp = parentNode->firstChild;
+            CommentAddress temp = parentNode->firstChild;
             while (temp->nextSibling != NULL) {
                 temp = temp->nextSibling;
             }

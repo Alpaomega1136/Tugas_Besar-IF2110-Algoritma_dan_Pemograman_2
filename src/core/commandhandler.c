@@ -2,6 +2,12 @@
 #include "utils/string.h"
 #include "database.h"
 
+extern ListUser globalUsers;
+extern GraphSocial globalSocialGraph;
+extern ListSubgroddit globalSubgroddits;
+extern ListVote globalVotes;
+extern User* currentUser; 
+
 const char* CONFIG_BASE_PATH = "Data";
 
 // Contoh fungsi

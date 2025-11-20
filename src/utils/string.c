@@ -183,5 +183,5 @@ int extractIDNumber(char* id){
         return -1; 
     }
 
-    return stringToInteger(id + i);
+    return strToInt(id + i);
 }

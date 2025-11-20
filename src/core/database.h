@@ -9,12 +9,6 @@
 #include "adt/data/subgroddit.h"
 #include "adt/data/voting.h"
 
-extern ListUser globalUsers;
-extern GraphSocial globalSocialGraph;
-extern ListSubgroddit globalSubgroddits;
-extern ListVote globalVotes;
-extern User* currentUser; 
-
 void loadAllConfig(char* folderPath);
 
 void saveAllConfig(char* folderPath);

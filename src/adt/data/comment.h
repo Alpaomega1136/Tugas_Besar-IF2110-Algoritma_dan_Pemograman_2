@@ -15,24 +15,24 @@ typedef struct {
 } Comment;
 
 /* Node Pohon Komentar menggunakan representasi First Child, Next Sibling*/
-typedef struct NodeTree* Address;
+typedef struct NodeTree* CommentAddress;
 typedef struct NodeTree {
     Comment data;          /* Data komentar di node ini */
-    Address firstChild;    /* Pointer ke BALASAN PERTAMA (anak) */
-    Address nextSibling;   /* Pointer ke KOMENTAR LAIN di level yang sama (saudara) */
+    CommentAddress firstChild;    /* Pointer ke BALASAN PERTAMA (anak) */
+    CommentAddress nextSibling;   /* Pointer ke KOMENTAR LAIN di level yang sama (saudara) */
 } NodeTree;
 
 /*
- * CommentTree adalah Address (pointer) ke node *root* pertama.
+ * CommentTree adalah CommentAddress (pointer) ke node *root* pertama.
  * Dalam kasus ini, ini adalah pointer ke komentar pertama 
  * (dengan parent_id = -1). Komentar root-level lainnya 
  * akan terhubung melalui 'nextSibling'.
  */
-typedef Address CommentTree;
+typedef CommentAddress CommentTree;
 
-Address AlokasiCommentNode(Comment data);
-/* Mengirimkan Address hasil alokasi sebuah node
-   Jika alokasi berhasil, maka Address tidak NULL, dan berisi 'data',
+CommentAddress AlokasiCommentNode(Comment data);
+/* Mengirimkan CommentAddress hasil alokasi sebuah node
+   Jika alokasi berhasil, maka CommentAddress tidak NULL, dan berisi 'data',
    'firstChild' dan 'nextSibling' di-set ke NULL.
    Jika alokasi gagal, mengembalikan NULL.
 */
@@ -42,9 +42,9 @@ void CreateCommentTree(CommentTree* root);
    F.S. : root adalah pohon kosong (root = NULL)
 */
 
-Address FindCommentByID(CommentTree root, int id);
+CommentAddress FindCommentByID(CommentTree root, int id);
 /* I.S. : root terdefinisi, id terdefinisi
-   F.S. : Mengembalikan Address node dengan comment_id = id jika ditemukan.
+   F.S. : Mengembalikan CommentAddress node dengan comment_id = id jika ditemukan.
           Mengembalikan NULL jika tidak ditemukan.
           Pencarian dilakukan secara Pre-Order.
 */

@@ -3,10 +3,7 @@
 
 #include "adt/boolean.h"
 #include "user/list-user.h"
-
-extern ListUser globalUsers;
-extern GraphSocial globalSocialGraph;
-extern User* currentUser; 
+ 
 
 #define MAX_USERS 999 // Batas maksimum pengguna dalam graf sosial
 

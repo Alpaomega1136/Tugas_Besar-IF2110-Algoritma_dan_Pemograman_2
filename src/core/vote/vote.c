@@ -1,6 +1,6 @@
 #include "vote.h"
 
-void insertVote(ListVote* globalVotes, ListUser* listUser, ListPost* listPost, ListUser* listComment, Vote newVote, const char* currentUserID) 
+void insertVote(ListVote* globalVotes, ListUser* listUser, ListPost* listPost, CommentTree* listComment, Vote newVote, const char* currentUserID) 
 {
     Post* post = NULL;
     Comment* comment = NULL;
@@ -24,13 +24,13 @@ void insertVote(ListVote* globalVotes, ListUser* listUser, ListPost* listPost, L
     }
 
     // Existing Vote
-    Address existingNode = getVoteNode(globalVotes, currentUserID, newVote.target_type, newVote.target_id);
+    VoteAddress existingNode = getVoteNode(currentUserID, newVote.target_type, newVote.target_id);
 
     if (existingNode == NULL) {
         // Vote Baru 
         insertFirstVote(globalVotes, newVote);
-        if (newVote.vote_type == UPVOTE) applyVoteChanges(listUser, post, comment, 1, 1, 0);
-        else applyVoteChanges(listUser, post, comment, -1, 0, 1);
+        if (newVote.vote_type == UPVOTE) applyVoteChanges(post, comment, 1, 1, 0);
+        else applyVoteChanges(post, comment, -1, 0, 1);
     } else {
         // Update Vote Lama
         Vote* oldVote = &existingNode->info;
@@ -41,16 +41,16 @@ void insertVote(ListVote* globalVotes, ListUser* listUser, ListPost* listPost, L
         
         oldVote->vote_type = newVote.vote_type; // Ubah tipe vote
         
-        if (newVote.vote_type == UPVOTE) applyVoteChanges(listUser, post, comment, 2, 1, -1);
-        else applyVoteChanges(listUser, post, comment, -2, -1, 1);
+        if (newVote.vote_type == UPVOTE) applyVoteChanges(post, comment, 2, 1, -1);
+        else applyVoteChanges(post, comment, -2, -1, 1);
     }
 }
 
-void undoVote(ListVote* globalVotes, ListUser* listUser, ListPost* listPost, ListUser* listComment, VoteTargetType targetType, const char* targetID, const char* currentUserID) 
+void undoVote(ListVote* globalVotes, ListUser* listUser, ListPost* listPost, CommentTree* listComment, VoteTargetType targetType, const char* targetID, const char* currentUserID) 
 {
     Vote oldVote;
     /* Hapus Vote dari List */
-    if (!deleteVote(globalVotes, currentUserID, targetType, targetID, &oldVote)) {
+    if (!deleteVote(currentUserID, targetType, targetID, &oldVote)) {
         printf("Belum ada vote untuk dibatalkan.\n");
         return;
     }
@@ -62,8 +62,8 @@ void undoVote(ListVote* globalVotes, ListUser* listUser, ListPost* listPost, Lis
     if (oldVote.target_type == VOTE_POST) post = getPostByID(listPost, oldVote.target_id);
     else comment = getCommentByID(listComment, oldVote.target_id);
 
-    if (oldVote.vote_type == UPVOTE) applyVoteChanges(listUser, post, comment, -1, -1, 0);
-    else applyVoteChanges(listUser, post, comment, 1, 0, -1);
+    if (oldVote.vote_type == UPVOTE) applyVoteChanges(post, comment, -1, -1, 0);
+    else applyVoteChanges(post, comment, 1, 0, -1);
 
     printf("Vote dibatalkan.\n");
 }

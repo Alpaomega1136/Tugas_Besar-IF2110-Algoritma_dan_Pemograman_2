@@ -2,9 +2,11 @@
 #define VOTING_H
 
 #include "adt/boolean.h"/* Asumsi: Anda sudah punya user.h dan post.h dari modul lain */
-#include "user/list-user.h"     
+#include "user/list-user.h"
+#include "graph.h"
+#include "subgroddit.h"
 #include "post.h"
-#include "comment.h"
+#include "voting.h"
 
 /* === Definisi Tipe Data === */
 
@@ -27,28 +29,31 @@ typedef struct {
 } Vote;
 
 /* === Definisi Linked List === */
-typedef struct VoteNode* Address;
+typedef struct VoteNode* VoteAddress;
 typedef struct VoteNode {
     Vote info;
-    Address next;
+    VoteAddress next;
 } VoteNode;
 
 /* ListVote (Singly Linked List) */
 typedef struct {
-    Address first;
-    Address last;
+    VoteAddress first;
+    VoteAddress last;
 } ListVote;
 
 /* Membentuk ListVote kosong */
 void CreateListVote(ListVote* lv);
 
 /* Menambahkan vote ke akhir list */
-void insertLastVote(ListVote* lv, Vote v);
-
-/* Mencari node vote tertentu */
-Address getVoteNode(ListVote* globalVotes, const char* userID, VoteTargetType targetType, const char* targetID);
+void insertLastVote(Vote v);
 
 /* Menghapus vote tertentu */
-boolean deleteVote(ListVote* globalVotes, const char* userID, VoteTargetType targetType, const char* targetID, Vote* deletedVote);
+boolean deleteVote(const char* userID, VoteTargetType targetType, const char* targetID, Vote* deletedVote);
+
+/* Mencari node vote tertentu */
+VoteAddress getVoteNode(const char* userID, VoteTargetType targetType, const char* targetID);
+
+/* Helper untuk update Karma & Count */
+void applyVoteChanges(Post* post, Comment* comment, int karmaChange, int upvoteChange, int downvoteChange);
 
 #endif
