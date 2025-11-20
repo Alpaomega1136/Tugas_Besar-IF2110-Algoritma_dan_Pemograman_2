@@ -8,6 +8,12 @@
 #include "post.h"
 #include "voting.h"
 
+extern ListUser globalUsers;
+extern ListPost globalPost;
+extern ListComment globalComments;
+extern ListVote globalVotes;
+extern User* currentUser;
+
 /* === Definisi Tipe Data === */
 
 typedef enum {
@@ -22,10 +28,10 @@ typedef enum {
 
 /* Struktur data Vote */
 typedef struct {
-    char user_id[10];           /* ID pengguna yang melakukan vote */
-    VoteTargetType target_type; /* Tipe target (POST or COMMENT) */
-    char target_id[10];         /* ID dari post ("P001") or comment ("3") */
-    VoteType vote_type;         /* Jenis vote (UPVOTE or DOWNVOTE) */
+    char userID[10];           /* ID pengguna yang melakukan vote */
+    VoteTargetType targetType; /* Tipe target (POST or COMMENT) */
+    char targetID[10];         /* ID dari post ("P001") or comment ("3") */
+    VoteType voteType;         /* Jenis vote (UPVOTE or DOWNVOTE) */
 } Vote;
 
 /* === Definisi Linked List === */

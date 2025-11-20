@@ -2,11 +2,25 @@
 #define VOTE_H
 
 #include "../../adt/data/voting.h"
+#include "../../adt/data/comment.h"
+#include "../../adt/data/post.h"
 
 /* Menambah atau mengubah vote (Logic Utama) */
-void insertVote(ListVote* globalVotes, ListUser* listUser, ListPost* listPost, CommentTree* listComment, Vote newVote, const char* currentUserID);
+void insertVote(Vote newVote);
 
 /* Membatalkan vote (Logic Utama) */
-void undoVote(ListVote* globalVotes, ListUser* listUser, ListPost* listPost, CommentTree* listComment, VoteTargetType targetType, const char* targetID, const char* currentUserID);
+void undoVote(VoteTargetType targetType, const char* targetID);
+
+void handleUpComment(Word* buffer, int wordCount);
+
+void handleDownComment(Word* buffer, int wordCount);
+
+void handleUndoComment(Word* buffer, int wordCount);
+
+void handleUpPost(Word* buffer, int wordCount);
+
+void handleDownPost(Word* buffer, int wordCount);
+
+void handleUndoPost(Word* buffer, int wordCount);
 
 #endif

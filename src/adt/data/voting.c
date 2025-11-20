@@ -3,12 +3,6 @@
 #include "string.h"
 #include "voting.h"
 
-extern ListUser globalUsers;
-extern GraphSocial globalSocialGraph;
-extern ListSubgroddit globalSubgroddits;
-extern ListVote globalVotes;
-extern User* currentUser; 
-
 void CreateListVote(ListVote* lv) {
     globalVotes.first = NULL;
 }
@@ -47,9 +41,9 @@ VoteAddress getVoteNode(const char* userID, VoteTargetType targetType, const cha
     VoteAddress p = globalVotes.first;
     while (p != NULL) {
         Vote* v = &p->info;
-        if (v->target_type == targetType && 
-            strCompareSensitive(v->user_id, userID) == 0 &&
-            strCompareSensitive(v->target_id, targetID) == 0) 
+        if (v->targetType == targetType && 
+            strCompareSensitive(v->userID, userID) == 0 &&
+            strCompareSensitive(v->targetID, targetID) == 0) 
         {
             return p;
         }
@@ -64,9 +58,9 @@ boolean deleteVote(const char* userID, VoteTargetType targetType, const char* ta
     
     while (p != NULL) {
         Vote* v = &p->info;
-        if (v->target_type == targetType && 
-            strCompareSensitive(v->user_id, userID) == 0 &&
-            strCompareSensitive(v->target_id, targetID) == 0) 
+        if (v->targetType == targetType && 
+            strCompareSensitive(v->userID, userID) == 0 &&
+            strCompareSensitive(v->targetID, targetID) == 0) 
         {
             *deletedVote = p->info; /* Salin data sebelum dihapus */
             
