@@ -30,19 +30,45 @@ void InsertPost(ListPost* list, Post newPost) {
     }
 }
 
-Post* getPostByID(ListPost* list, char* id) {
-    if ((*list) == NIL) {
+// helper untuk getPostByID
+Post *searchPostInList(ListPost list, char *id)
+{
+    if (list == NIL)
+    {
         return NULL;
     }
-    else if (strCompare(id, INFO(*list).post_id)) {
-        return &INFO(*list);
+    if (strCompare(id, INFO(list).post_id))
+    {
+        return &INFO(list);
     }
-    else {
-        return getPostByID(&NEXT(*list), id);
+    return searchPostInList(NEXT(list), id);
+}
+
+Post *getPostByID(char *id)
+{
+    SubgrodditAddress pSub = globalSubgroddits;
+
+    while (pSub != NIL)
+    {
+        ListPost currentPostList = INFO(pSub).posts;
+
+        Post *foundPost = searchPostInList(currentPostList, id);
+
+        if (foundPost != NULL)
+        {
+            return foundPost;
+        }
+
+        pSub = NEXT(pSub);
     }
 }
 
-isPostID(char *id)
+boolean findPostByID(char *id)
+{
+    return (getPostByID(id) != NULL);
+}
+
+boolean isPostID(char *id)
 {
     if (id[0] != 'P')
     {
@@ -59,18 +85,3 @@ isPostID(char *id)
     }
     return (i > 1);
 }
-
-// Post *FindPostGlobal(char *id)
-// {
-//     for (int i = 0; i < globalSubgroddits.length; i++)
-//     {
-//         ListPost *currentPostList = &(globalSubgroddits.buffer[i].posts);
-
-//         Post *foundPost = FindPostByID(currentPostList, id);
-//         if (foundPost != NULL)
-//         {
-//             return foundPost;
-//         }
-//     }
-//     return NULL;
-// }

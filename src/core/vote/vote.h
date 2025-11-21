@@ -2,7 +2,7 @@
 #define VOTE_H
 
 #include "../../adt/data/voting.h"
-#include "../../adt/data/comment.h"
+#include "../../adt/data/commenting.h"
 #include "../../adt/data/post.h"
 
 /* Menambah atau mengubah vote (Logic Utama) */
