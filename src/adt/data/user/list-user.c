@@ -2,7 +2,6 @@
 #include <stdlib.h>
 #include "list-user.h"
 #include "core/database.h"
-#include "../../utils/string.h"
 
 void createListUser(ListUser* l){
     NEFF(*l) = 0;

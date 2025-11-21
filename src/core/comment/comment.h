@@ -2,6 +2,7 @@
 #define COMMENT_H
 
 #include "../../adt/data/commenting.h"
+#include "../../adt/mesin/mesinfile.h"
 
 Comment *getCommentByID(int id);
 

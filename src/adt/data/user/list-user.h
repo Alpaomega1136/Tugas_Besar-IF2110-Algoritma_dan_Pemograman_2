@@ -3,8 +3,8 @@
 
 #include "adt/boolean.h"
 #include "user.h"
-#include "utils/string.h"
-#include "utils/TextUserInterface.h"
+#include "../../../utils/string.h"
+#include "../../../utils/TextUserInterface.h"
 
 #define MAX_CAPACITY 1024
 

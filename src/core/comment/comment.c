@@ -3,6 +3,7 @@
 #include <stdio.h>
 
 extern ListSubgroddit globalSubgroddits;
+extern User* currentUser;
 
 static boolean validate_login()
 {

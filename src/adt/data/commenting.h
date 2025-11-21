@@ -1,5 +1,5 @@
-#ifndef COMMENT_H
-#define COMMENT_H
+#ifndef COMMENTING_H
+#define COMMENTING_H
 
 #include "adt/boolean.h"
 #include <stdlib.h>

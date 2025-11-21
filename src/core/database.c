@@ -241,7 +241,7 @@ static Post* findPostGlobal(char* post_id) {
     SubgrodditAddress p = globalSubgroddits;
     Post* post;
     while(p != NIL) {
-        post = getPostByID(&INFO(p).posts, post_id);
+        post = getPostByID(post_id);
         if (post != NIL) {
             return post;
         }
