@@ -1,6 +1,9 @@
 #include <stdio.h>
 #include <time.h>
 #include "pengguna.h"
+#include "core/database.h"
+
+LoginState loginState;
 
 void formatCurrentTime(char* dest){
     time_t now = time(NULL);
@@ -106,7 +109,7 @@ char* getCurrentUser(LoginState *loginState){
     return loginState->currentUsername;
 }
 
-void loginUser(ListUser l, LoginState *loginState){
+void loginUser(ListUser *l, LoginState *loginState){
     // Validasi apakah user sedang dalam keadaan login atau tidak
     if(loginState->isLoggedIn){
         printf(COLOR_RED "Anda sudah login sebagai %s\n" COLOR_RESET, loginState->currentUsername);
@@ -121,7 +124,7 @@ void loginUser(ListUser l, LoginState *loginState){
     STARTWORD();
 
     // Maksimal 255 karakter (username), tidak boleh kosong, dan username harus terdaftar (hasil searchUserUsername tidak boleh -1)
-    while(currentWord.Length > 255 || EndWord || searchUserUsername(l, username) == -1){
+    while(currentWord.Length > 255 || EndWord || searchUserUsername(*l, username) == -1){
         if(EndWord){
             printf(COLOR_RED "Error: Username tidak boleh kosong\n" COLOR_RESET);
         } else if(currentWord.Length > 255) {
@@ -154,7 +157,7 @@ void loginUser(ListUser l, LoginState *loginState){
 
     wordToCString(currentWord, password);
 
-    char* pass = findPasswordByUsername(l, username);
+    char* pass = findPasswordByUsername(*l, username);
     boolean passValid = (pass != NULL) && (strCompareSensitive(pass, password));
 
     if(passValid){

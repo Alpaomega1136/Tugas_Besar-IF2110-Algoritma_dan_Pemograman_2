@@ -44,6 +44,7 @@ int main() {
         }
     }
     loadAllConfig(fullPath);
+    initLoginState(&loginState);
 
     // Program Menu Utama
     boolean running = true;

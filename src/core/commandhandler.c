@@ -134,12 +134,42 @@ void handleShowSubgroddits(Word* buffer, int word_count) {
     displaySubgrodditNames(&globalSubgroddits);
 }
 
+void handleRegister(Word* buffer, int word_count){
+    delay(1000);
+    if(word_count != 1){
+        printf(COLOR_RED "Perintah salah. Gunakan: REGISTER.\n" COLOR_RESET);
+        return;
+    }
+
+    registerUser(&globalUsers, &loginState);
+}
+
+void handleLogin(Word* buffer, int word_count){
+    delay(1000);
+    if(word_count != 1){
+        printf(COLOR_RED "Perintah salah. Gunakan: LOGIN.\n" COLOR_RESET);
+        return;
+    }
+
+    loginUser(&globalUsers, &loginState);
+}
+
+void handleLogout(Word* buffer, int word_count){
+    if(word_count != 1){
+        printf(COLOR_RED "Perintah salah. Gunakan: LOGOUT.\n" COLOR_RESET);
+        return;
+    }
+
+    logoutUser(&loginState);
+}
+
 static CommandMapping command_map[] = {
     {"TEST_ANGKA", handleTestAngka},
     {"SAVE", handleSave},
     {"LOAD", handleLoad},
-    // {"REGISTER", handle_register},
-    // {"LOGIN", handle_login},
+    {"REGISTER", handleRegister},
+    {"LOGIN", handleLogin},
+    {"LOGOUT", handleLogout},
     // {"POST", handle_post},
     {"CREATE_SUBGRODDIT", handleCreateSubgroddit},
     {"SHOW_SUBGRODDITS", handleShowSubgroddits}

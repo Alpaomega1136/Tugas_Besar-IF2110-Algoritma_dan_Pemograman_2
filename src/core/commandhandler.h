@@ -7,6 +7,7 @@
 #include "utils/string.h"
 #include "utils/TextUserInterface.h"
 #include "database.h"
+#include "core/pengguna/pengguna.h"
 
 typedef void (*CommandHandlerFunc)(Word* buffer, int word_count);
 

@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include "profil.h"
 
-void profile(LoginState loginState, ListUser *l, GraphSocial *g, ListPost *p, char* usernameTarget){
+void profile(LoginState *loginState, ListUser *l, GraphSocial *g, ListPost *p, char* usernameTarget){
 
     // Mengecek apakah target user terdaftar atau tidak
     int idx = searchUserUsername(*l, usernameTarget);
@@ -20,10 +20,10 @@ void profile(LoginState loginState, ListUser *l, GraphSocial *g, ListPost *p, ch
     printf(COLOR_YELLOW "Followers: %d\n" COLOR_RESET, USER_FOLLOWERSCOUNT(&ELMT(*l, idx)));
     printf(COLOR_YELLOW "Following: %d\n" COLOR_RESET, USER_FOLLOWINGCOUNT(&ELMT(*l, idx)));
 
-    int followerIdx = searchUserUsername(*l, loginState.currentUsername);
+    int followerIdx = searchUserUsername(*l, loginState->currentUsername);
     int followingIdx = idx;
 
-    if(strCompareSensitive(loginState.currentUsername, usernameTarget)){
+    if(strCompareSensitive(loginState->currentUsername, usernameTarget)){
         printf(COLOR_GREEN "\nAnda sedang melihat profil Anda sendiri.\n" COLOR_RESET);
     } else if(IsFollowing(g, followerIdx, followingIdx)){
         printf(COLOR_GREEN "\nAnda mengikuti pengguna ini.\n" COLOR_RESET);
@@ -36,7 +36,7 @@ void profile(LoginState loginState, ListUser *l, GraphSocial *g, ListPost *p, ch
     getThreeLatestPosts(p, USER_ID(&ELMT(*l, idx)), latest, &count);
 
     if(count == 0){
-        if(strCompareSensitive(loginState.currentUsername, usernameTarget)){
+        if(strCompareSensitive(loginState->currentUsername, usernameTarget)){
             printf(COLOR_RED "\nAnda belum memiliki post\n" COLOR_RESET);
             printf(COLOR_YELLOW "\n---------------------\n" COLOR_RESET);
             return;
