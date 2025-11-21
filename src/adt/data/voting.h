@@ -8,10 +8,6 @@
 #include "post.h"
 #include "voting.h"
 
-extern ListUser globalUsers;
-extern ListPost globalPost;
-extern ListVote globalVotes;
-extern User* currentUser;
 
 /* === Definisi Tipe Data === */
 

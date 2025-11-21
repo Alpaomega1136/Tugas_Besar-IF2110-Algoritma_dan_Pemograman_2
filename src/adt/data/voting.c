@@ -3,6 +3,11 @@
 #include "string.h"
 #include "voting.h"
 
+extern ListUser globalUsers;
+extern ListPost globalPost;
+extern ListVote globalVotes;
+extern User* currentUser;
+
 void CreateListVote(ListVote* lv) {
     globalVotes.first = NULL;
 }
