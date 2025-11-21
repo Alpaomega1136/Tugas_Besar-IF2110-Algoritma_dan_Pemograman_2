@@ -84,20 +84,20 @@ static void loadUser(char* folderPath) {
     // Loop data
     while (!EOP_FILE) {
         User newUser;
-        wordToCString(currentWordFile, USER_ID(newUser));
+        wordToCString(currentWordFile, USER_ID(&newUser));
 
         ADVWORD_FILE();
-        wordToCString(currentWordFile, USER_USERNAME(newUser));
+        wordToCString(currentWordFile, USER_USERNAME(&newUser));
 
         ADVWORD_FILE();
-        wordToCString(currentWordFile, USER_PASSWORD(newUser));
+        wordToCString(currentWordFile, USER_PASSWORD(&newUser));
 
         ADVWORD_FILE();
         newUser.karma = wordToInteger(currentWordFile, 0);
 
         // Pakai ADVWORD_UNTIL_NEWLINE untuk kolom terakhir
         ADVWORD_UNTIL_NEWLINE(); 
-        wordToCString(currentWordFile, USER_CREATEDAT(newUser));
+        wordToCString(currentWordFile, USER_CREATEDAT(&newUser));
 
         insertLastUser(&globalUsers, newUser);
         
@@ -109,7 +109,7 @@ static void loadUser(char* folderPath) {
 // Helper untuk mencari indeks user berdasarkan ID string
 static int findUserIndex(char* user_id) {
     for (int i = 0; i < NEFF(globalUsers); i++) {
-        if (strCompare(USER_ID(BUFFER(globalUsers)[i]), user_id)) {
+        if (strCompare(USER_ID(&BUFFER(globalUsers)[i]), user_id)) {
             return i;
         }
     }
@@ -365,7 +365,7 @@ static void saveUser(char* folderPath) {
     for (int i = 0; i < NEFF(globalUsers); i++) {
         User u = globalUsers.buffer[i];
         fprintf(file, "%s,%s,%s,%d,%s\n",
-            USER_ID(u), USER_USERNAME(u), USER_PASSWORD(u), USER_KARMA(u), USER_CREATEDAT(u)
+            USER_ID(&u), USER_USERNAME(&u), USER_PASSWORD(&u), USER_KARMA(&u), USER_CREATEDAT(&u)
         );
     }
     fclose(file);
@@ -391,8 +391,8 @@ static void saveSocial(char* folderPath) {
             // Jika user 'i' follow user 'j'
             if (globalSocialGraph.matrix[i][j]) {
                 // Ambil ID string dari indeks
-                char* follower_id = USER_ID(BUFFER(globalUsers)[i]);
-                char* following_id = USER_ID(BUFFER(globalUsers)[j]);
+                char* follower_id = USER_ID(&BUFFER(globalUsers)[i]);
+                char* following_id = USER_ID(&BUFFER(globalUsers)[j]);
                 fprintf(file, "%s,%s\n", follower_id, following_id);
             }
         }

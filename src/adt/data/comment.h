@@ -1,90 +1,62 @@
-#ifndef COMMENT_H
-#define COMMENT_H
+#ifndef __COMMENT_H__
+#define __COMMENT_H__
 
-#include "../boolean.h"
-extern ListComment globalComments;
+#include "adt/boolean.h"
+#include <stdlib.h> 
+#include <stdio.h>  
 
-/* === DEFINISI STRUKTUR DATA === */
-
-/* 1. Struct Data Komentar (Sesuai CSV) */
+/* Tipe Data Comment menyimpan informasi satu komentar, sesuai 'comment.csv' */
 typedef struct {
-    int comment_id;         /* ID Unik (Primary Key) */
-    char post_id[10];       /* ID Post tempat komentar berada (Foreign Key) */
-    char author_id[10];     /* ID Penulis (Foreign Key) */
-    int parent_comment_id;  /* ID Komentar Induk (-1 jika Root/Komentar Utama) */
-    char content[280];      /* Isi Komentar */
-    int upvotes;            /* Jumlah Upvote */
-    int downvotes;          /* Jumlah Downvote */
-    /* Opsional: Tambahkan Timestamp jika ada di spek lanjut */
+    int comment_id;        // ID unik komentar (cth: 1, 2, 3, ...)
+    char author_id[8];    // ID pembuat komentar (cth: "USER001")
+    char content[280];     /* Isi komentar (Asumsi batas karakter) */
+    int upvotes;
+    int downvotes;
 } Comment;
 
-/* 2. Node untuk List Global (Linked List) */
-typedef struct CommentNode* CommentAddress;
-typedef struct CommentNode {
-    Comment info;
-    CommentAddress next;
-} CommentNode;
-
-/* 3. List Global Komentar */
-/* Digunakan untuk searching cepat by ID dan menyimpan master data */
-typedef struct {
-    CommentAddress first;
-    CommentAddress last;    /* Disimpan last agar insertLast O(1) */
-    int count;              /* Jumlah total komentar */
-} ListComment;
-
-
-/* 4. Node untuk Tree (Representasi Hierarki di dalam Post) */
-/* Tetap dipertahankan untuk fitur "Lihat Balasan" */
-typedef struct NodeTree* AddressTree;
+/* Node Pohon Komentar menggunakan representasi First Child, Next Sibling*/
+typedef struct NodeTree* Address;
 typedef struct NodeTree {
-    Comment data;           /* PERHATIAN: Idealnya ini Pointer, tapi kita pakai Value untuk kemudahan */
-    AddressTree firstChild; /* Balasan pertama */
-    AddressTree nextSibling;/* Komentar selanjutnya di level sama */
+    Comment data;          /* Data komentar di node ini */
+    Address firstChild;    /* Pointer ke BALASAN PERTAMA (anak) */
+    Address nextSibling;   /* Pointer ke KOMENTAR LAIN di level yang sama (saudara) */
 } NodeTree;
 
-typedef AddressTree CommentTree;
+/*
+ * CommentTree adalah Address (pointer) ke node *root* pertama.
+ * Dalam kasus ini, ini adalah pointer ke komentar pertama 
+ * (dengan parent_id = -1). Komentar root-level lainnya 
+ * akan terhubung melalui 'nextSibling'.
+ */
+typedef Address CommentTree;
+
+Address AlokasiCommentNode(Comment data);
+/* Mengirimkan Address hasil alokasi sebuah node
+   Jika alokasi berhasil, maka Address tidak NULL, dan berisi 'data',
+   'firstChild' dan 'nextSibling' di-set ke NULL.
+   Jika alokasi gagal, mengembalikan NULL.
+*/
+
+void CreateCommentTree(CommentTree* root);
+/* I.S. : root sembarang
+   F.S. : root adalah pohon kosong (root = NULL)
+*/
+
+Address FindCommentByID(CommentTree root, int id);
+/* I.S. : root terdefinisi, id terdefinisi
+   F.S. : Mengembalikan Address node dengan comment_id = id jika ditemukan.
+          Mengembalikan NULL jika tidak ditemukan.
+          Pencarian dilakukan secara Pre-Order.
+*/
 
 
-/* === SELEKTOR MAKRO (Opsional) === */
-#define COMMENT_ID(C)       (C).comment_id
-#define COMMENT_POST_ID(C)  (C).post_id
-#define COMMENT_AUTHOR(C)   (C).author_id
-#define COMMENT_PARENT(C)   (C).parent_comment_id
-#define COMMENT_CONTENT(C)  (C).content
-
-
-/* === FUNGSI MANAJEMEN LIST GLOBAL === */
-
-/* Membuat list komentar kosong */
-void CreateListComment(ListComment *L);
-
-/* Menambahkan komentar baru ke akhir list global (dari Load CSV atau Input User) */
-void insertLastComment(ListComment *L, Comment C);
-
-/* Mencari Komentar berdasarkan ID di List Global */
-/* Mengembalikan POINTER ke data asli di list, agar bisa diedit (vote) langsung */
-Comment* getCommentByID(ListComment *L, int commentID);
-
-/* Menghapus komentar dari List Global (Opsional, untuk fitur delete) */
-/* Hati-hati: Menghapus di list harus menangani tree juga */
-void deleteCommentByID(ListComment *L, int commentID);
-
-
-/* === FUNGSI MANAJEMEN TREE (HIERARKI) === */
-
-/* Mengalokasikan node tree baru */
-AddressTree newTreeNode(Comment C);
-
-/* Membangun pohon komentar untuk satu Post spesifik */
-/* Fungsi ini akan memindai ListComment Global, mencari semua komen */
-/* yang punya post_id == targetPostID, lalu menyusunnya menjadi Tree */
-CommentTree buildCommentTree(ListComment *globalList, char* targetPostID);
-
-/* Mencetak Tree Komentar dengan Indentasi */
-void printCommentTree(CommentTree root, int depth, ListComment* globalList);
-
-
-boolean findCommentByID(int ID);
+void InsertComment(CommentTree* root, Comment data, int parent_id);
+/* I.S. : root terdefinisi (mungkin kosong), data dan parent_id terdefinisi
+   F.S. : Node baru dengan 'data' dialokasi dan dimasukkan ke pohon.
+          Jika parent_id == -1, node baru ditambahkan sebagai saudara
+          dari node root-level terakhir.
+          Jika parent_id != -1, node baru ditambahkan sebagai anak (balasan)
+          dari node dengan comment_id = parent_id.
+*/
 
 #endif

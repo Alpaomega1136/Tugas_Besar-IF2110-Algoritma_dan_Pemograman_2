@@ -21,7 +21,7 @@ void generateUserId(char* dest, int index){
     dest[4] = (index / 100) + '0';
     dest[5] = ((index / 10) % 10) + '0';
     dest[6] = (index % 10) + '0';
-    dest[9] = '\0';
+    dest[7] = '\0';
 }
 
 void registerUser(ListUser *l, LoginState *loginState){

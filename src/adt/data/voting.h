@@ -10,7 +10,6 @@
 
 extern ListUser globalUsers;
 extern ListPost globalPost;
-extern ListComment globalComments;
 extern ListVote globalVotes;
 extern User* currentUser;
 

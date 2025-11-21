@@ -6,12 +6,12 @@
 
 void createUser(User *u, char* userId, char* username, char* password, int karma, char* createdAt){
     // Menyalin data menggunakan fungsi strCopyWithLimit (copy string dengan memiliki batas max char)
-    strCopyWithLimit(USER_ID(*u), userId, 9);
-    strCopyWithLimit(USER_USERNAME(*u), username, 255);
-    strCopyWithLimit(USER_PASSWORD(*u), password, 20);
+    strCopyWithLimit(USER_ID(u), userId, 9);
+    strCopyWithLimit(USER_USERNAME(u), username, 255);
+    strCopyWithLimit(USER_PASSWORD(u), password, 20);
     
-    USER_KARMA(*u) = karma;
-    strCopyWithLimit(USER_CREATEDAT(*u), createdAt, 19);
+    USER_KARMA(u) = karma;
+    strCopyWithLimit(USER_CREATEDAT(u), createdAt, 19);
 
     u->postCount = 0;
     u->commentCount = 0;
@@ -21,42 +21,42 @@ void createUser(User *u, char* userId, char* username, char* password, int karma
 
 /* SELEKTOR */
 
-char* getUserId(User u){
+char* getUserId(User *u){
     return USER_ID(u);
 }
 
-char* getUserUsername(User u){
+char* getUserUsername(User *u){
     return USER_USERNAME(u);
 }
 
-char* getUserPassword(User u){
+char* getUserPassword(User *u){
     return USER_PASSWORD(u);
 }
 
-int getUserKarma(User u){
+int getUserKarma(User *u){
     return USER_KARMA(u);
 }
 
-char* getUserCreatedAt(User u){
+char* getUserCreatedAt(User *u){
     return USER_CREATEDAT(u);
 }
 
 /* MUTATOR */
 
 void setUserID(User *u, char* newId){
-    strCopyWithLimit(USER_ID(*u), newId, 9);
+    strCopyWithLimit(USER_ID(u), newId, 9);
 }
 
 void setUserUsername(User *u, char* newUsername){
-    strCopyWithLimit(USER_USERNAME(*u), newUsername, 255);
+    strCopyWithLimit(USER_USERNAME(u), newUsername, 255);
 }
 
 void setUserPassword(User *u, char* newPassword){
-    strCopyWithLimit(USER_PASSWORD(*u), newPassword, 20);
+    strCopyWithLimit(USER_PASSWORD(u), newPassword, 20);
 }
 
 void setUserKarma(User *u, int newKarma){
-    USER_KARMA(*u) = newKarma;
+    USER_KARMA(u) = newKarma;
 }
 
 /* INCREMENT & DECREMENT */
