@@ -139,6 +139,7 @@ void handleShowSubgroddits(Word* buffer, int word_count) {
     displaySubgrodditNames(&globalSubgroddits);
 }
 
+<<<<<<< HEAD
 static void handleComment(Word *buffer, int word_count)
 {
     delay(1000);
@@ -286,6 +287,8 @@ static void handleDeleteComment(Word *buffer, int word_count)
     }
 }
 
+=======
+>>>>>>> e6b4b859d223c9d0c1106a63b0c0e38fcc6e477c
 static CommandMapping command_map[] = {
     {"TEST_ANGKA", handleTestAngka},
     {"SAVE", handleSave},
