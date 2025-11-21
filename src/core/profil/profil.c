@@ -72,7 +72,7 @@ void sortThreeLatest(Post out[3], int count){
 void getThreeLatestPosts(ListPost *p, char *userId, Post out[3], int *count){
 
     ListPost temp;
-    CreateListPost(&temp); // asumsi 1000 max post
+    createListPost(&temp); // asumsi 1000 max post
     *count = 0;
 
     PostAddress current = *p;

@@ -8,7 +8,7 @@
 #include "adt/data/comment.h"
 #include "utils/string.h"
 #include "utils/TextUserInterface.h"
-#include "pengguna/pengguna.h"
+#include "core/pengguna/pengguna.h"
 #include "core/database.h"
 
 /*
@@ -27,7 +27,7 @@
  * - status mengikuti (mengikuti / tidak)
  * - 3 post terbaru pengguna tersebut
 */
-void profile(LoginState *loginState, ListUser *l, GraphSocial *g, ListPost *p, char* usernameTarget);
+void profile(LoginState loginState, ListUser *l, GraphSocial *g, ListPost *p, char* usernameTarget);
 
 /* Membandingkan waktu akun created at untuk mengambil post terbaru 
    - return 1 jika time 1 > time 2, -1 jika time 1 < time 2, dan 0 jika time 1 = time 2 */
@@ -52,6 +52,6 @@ void rebuildCommentCount(ListUser *l, ListPost p);
 void rebuildFollowCount(ListUser *l, GraphSocial g);
 
 /* Digunakan saat load csv untuk rebuild count (postCount, commentCount, following, dan followers count) */
-void rebuildUserProfileCount(ListUser *l, ListPost *p, GraphSocial *g);
+void rebuildUserProfileCount(ListUser *l, ListPost p, GraphSocial g);
 
 #endif
