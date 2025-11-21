@@ -2,6 +2,8 @@
 #include "utils/string.h"
 #include "database.h"
 
+const char* CONFIG_BASE_PATH = "Data";
+
 extern ListUser globalUsers;
 extern GraphSocial globalSocialGraph;
 extern ListSubgroddit globalSubgroddits;
@@ -137,7 +139,7 @@ void handleShowSubgroddits(Word* buffer, int word_count) {
     displaySubgrodditNames(&globalSubgroddits);
 }
 
-static void handle_comment(Word *buffer, int word_count)
+static void handleComment(Word *buffer, int word_count)
 {
     delay(1000);
     if (word_count < 3)
@@ -198,7 +200,7 @@ static void handle_comment(Word *buffer, int word_count)
     WordToCString(currentWord, commentContent);
     Comment newComment;
     newComment.comment_id = GenerateUniqueCommentID();
-    strcpy(newComment.author_id, currentUser->user_id); // kyknya gaboleh
+    strcpy(newComment.author_id, currentUser->userId); // kyknya gaboleh
     strcpy(newComment.content, commentContent);
     newComment.upvotes = 0;
     newComment.downvotes = 0;
@@ -214,7 +216,7 @@ static void handle_comment(Word *buffer, int word_count)
     InsertComment(&(targetPost->comments), newComment, comment_id);
 }
 
-static void handle_delete_comment(Word *buffer, int word_count)
+static void handleDeleteComment(Word *buffer, int word_count)
 {
     delay(1000);
     if (word_count < 3)
@@ -265,7 +267,7 @@ static void handle_delete_comment(Word *buffer, int word_count)
         return;
     }
 
-    if (strcmp(targetComment->author_id, currentUser->user_id) != 0)
+    if (strcmp(targetComment->author_id, currentUser->userId) != 0)
     {
         printf(COLOR_RED "Anda hanya dapat menghapus komentar yang Anda buat sendiri.\n" COLOR_RESET);
         return;
@@ -285,11 +287,11 @@ static void handle_delete_comment(Word *buffer, int word_count)
 }
 
 static CommandMapping command_map[] = {
-    {"TEST_ANGKA", handle_test_angka},
-    {"SAVE", handle_save},
-    {"LOAD", handle_load},
-    {"COMMENT", handle_comment},
-    {"DELETE_COMMENT", handle_delete_comment},
+    {"TEST_ANGKA", handleTestAngka},
+    {"SAVE", handleSave},
+    {"LOAD", handleLoad},
+    {"COMMENT", handleComment},
+    {"DELETE_COMMENT", handleDeleteComment},
     {"CREATE_SUBGRODDIT", handleCreateSubgroddit},
     {"SHOW_SUBGRODDITS", handleShowSubgroddits},
     {"FOLLOW", handleFollow},

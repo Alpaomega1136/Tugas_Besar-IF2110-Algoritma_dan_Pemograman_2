@@ -60,17 +60,17 @@ isPostID(char *id)
     return (i > 1);
 }
 
-Post *FindPostGlobal(char *id)
-{
-    for (int i = 0; i < globalSubgroddits.length; i++)
-    {
-        ListPost *currentPostList = &(globalSubgroddits.buffer[i].posts);
+// Post *FindPostGlobal(char *id)
+// {
+//     for (int i = 0; i < globalSubgroddits.length; i++)
+//     {
+//         ListPost *currentPostList = &(globalSubgroddits.buffer[i].posts);
 
-        Post *foundPost = FindPostByID(currentPostList, id);
-        if (foundPost != NULL)
-        {
-            return foundPost;
-        }
-    }
-    return NULL;
-}
+//         Post *foundPost = FindPostByID(currentPostList, id);
+//         if (foundPost != NULL)
+//         {
+//             return foundPost;
+//         }
+//     }
+//     return NULL;
+// }

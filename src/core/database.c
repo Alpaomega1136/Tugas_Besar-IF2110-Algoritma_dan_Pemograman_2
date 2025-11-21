@@ -316,23 +316,23 @@ static void loadVoting(char* folderPath) {
 
     while (!EOP_FILE) {
         Vote newVote;
-        wordToCString(currentWordFile, newVote.user_id);
+        wordToCString(currentWordFile, newVote.userID);
         
         ADVWORD_FILE();
         if (wordStrCompare(currentWordFile, "POST")) {
-            newVote.target_type = VOTE_POST;
+            newVote.targetType = VOTE_POST;
         } else {
-            newVote.target_type = VOTE_COMMENT;
+            newVote.targetType = VOTE_COMMENT;
         }
         
         ADVWORD_FILE();
-        wordToCString(currentWordFile, newVote.target_id);
+        wordToCString(currentWordFile, newVote.targetID);
 
         ADVWORD_UNTIL_NEWLINE();
         if (wordStrCompare(currentWordFile, "UPVOTE")) {
-            newVote.vote_type = UPVOTE;
+            newVote.voteType = UPVOTE;
         } else {
-            newVote.vote_type = DOWNVOTE;
+            newVote.voteType = DOWNVOTE;
         }
 
         insertLastVote(newVote);
@@ -526,11 +526,11 @@ static void saveVoting(char* folderPath) {
     while (p != NULL) {
         Vote v = p->info; 
         
-        char* targetTypeStr = (v.target_type == VOTE_POST) ? "POST" : "COMMENT";
-        char* voteTypeStr = (v.vote_type == UPVOTE) ? "UPVOTE" : "DOWNVOTE";
+        char* targetTypeStr = (v.targetType == VOTE_POST) ? "POST" : "COMMENT";
+        char* voteTypeStr = (v.voteType == UPVOTE) ? "UPVOTE" : "DOWNVOTE";
         
         fprintf(file, "%s,%s,%s,%s\n",
-            v.user_id, targetTypeStr, v.target_id, voteTypeStr
+            v.userID, targetTypeStr, v.targetID, voteTypeStr
         );
 
         p = p->next;
