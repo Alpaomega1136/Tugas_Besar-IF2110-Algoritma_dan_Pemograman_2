@@ -31,7 +31,7 @@ void loadAllConfig(char* folderPath) {
     // Inisialisasi ADT
     createListUser(&globalUsers);
     CreateGraph(&globalSocialGraph, 100);
-    CreateListSubgroddit(&globalSubgroddits);
+    createListSubgroddit(&globalSubgroddits);
     CreateListVote(&globalVotes, 200);
 
     // Panggil Helper 
@@ -172,13 +172,13 @@ static void loadSubgroddit(char* folderPath) {
     while (!EOP_FILE) {
         Subgroddit newSub;
         wordToCString(currentWordFile, newSub.subgroddit_id);
-
+        
         ADVWORD_UNTIL_NEWLINE();
         wordToCString(currentWordFile, newSub.name);
 
-        CreateListPost(&(newSub.posts));
+        createListPost(&(newSub.posts));
 
-        InsertSubgroddit(&globalSubgroddits, newSub);
+        insertSubgroddit(&globalSubgroddits, newSub);
         
         ADVWORD_FILE();
     }
@@ -204,11 +204,10 @@ static void loadPost(char* folderPath) {
 
     while (!EOP_FILE) {
         Post newPost;
-        char sub_id[10];
 
         wordToCString(currentWordFile, newPost.post_id);
         ADVWORD_FILE();
-        wordToCString(currentWordFile, sub_id); // Simpan ID subgroddit
+        wordToCString(currentWordFile, newPost.subgroddit_id); // Simpan ID subgroddit
         ADVWORD_FILE();
         wordToCString(currentWordFile, newPost.author_id);
         ADVWORD_FILE();
@@ -224,9 +223,9 @@ static void loadPost(char* folderPath) {
         CreateCommentTree(&(newPost.comments));
 
         // Cari subgroddit yang sesuai
-        Subgroddit* s = getSubgrodditByID(&globalSubgroddits, sub_id);
+        Subgroddit* s = getSubgrodditByID(&globalSubgroddits, newPost.subgroddit_id);
         if (s != NULL) {
-            InsertPost(&(s->posts), newPost);         
+            insertPost(&(s->posts), newPost);         
         }
         
         ADVWORD_FILE();
