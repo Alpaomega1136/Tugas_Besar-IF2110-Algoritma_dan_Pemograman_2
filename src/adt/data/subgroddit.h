@@ -15,7 +15,7 @@
 /* Tipe Data Subgroddit menyimpan informasi satu subgroddit, sesuai 'subgroddit.csv'
  */
 typedef struct {
-    char subgroddit_id[4]; /* ID unik subgroddit (cth: "S001") */
+    char subgroddit_id[5]; /* ID unik subgroddit (cth: "S001") */
     char name[255];         /* Nama subgroddit (cth: "r/algorithms") */
     ListPost posts;         /* List dinamis yang berisi semua post di dalam subgroddit ini */
 } Subgroddit;
@@ -37,18 +37,15 @@ typedef SubgrodditAddress ListSubgroddit;
 /* Jika alokasi gagal, mengirimkan NIL */
 SubgrodditAddress newSubgrodditNode(Subgroddit x);
 
-/* I.S. : list sembarang, capacity > 0 
-   F.S. : Terbentuk ListSubgroddit L kosong dengan kapasitas 'capacity'.
-          list->buffer teralokasi, list->length = 0, list->capacity = capacity
+/* I.S. : list sembarang 
+   F.S. : Terbentuk ListSubgroddit list kosong.
 */
-void CreateListSubgroddit(ListSubgroddit* list);
+void createListSubgroddit(ListSubgroddit* list);
 
-/* I.S. : list terdefinisi, mungkin penuh
-   F.S. : newSub ditambahkan ke elemen terakhir list. list->length bertambah 1.
-          ListPost di dalam newSub juga diinisialisasi (oleh implementasi .c).
-          (Asumsi list tidak penuh, atau implementasi resize jika diperlukan)
+/* I.S. : list terdefinisi, mungkin kosong
+   F.S. : newSub akan ditambahkan ke akhir list.
 */
-void InsertSubgroddit(ListSubgroddit* list, Subgroddit newSub);
+void insertSubgroddit(ListSubgroddit* list, Subgroddit newSub);
 
 /* I.S. : list terdefinisi, id terdefinisi
    F.S. : Mengembalikan pointer ke Subgroddit jika ditemukan,
@@ -57,12 +54,22 @@ void InsertSubgroddit(ListSubgroddit* list, Subgroddit newSub);
 */
 Subgroddit* getSubgrodditByID(ListSubgroddit* list, char* id);
 
+/* I.S. : list terdefinisi, name terdefinisi
+   F.S. : Mengembalikan pointer ke Subgroddit jika ditemukan,
+          mengembalikan NULL jika tidak ditemukan.
+*/
 Subgroddit* getSubgrodditByName(ListSubgroddit* list, char* name);
 
+
+/* I.S. : list terdefinisi, name terdefinisi
+   F.S. : Membuat dan menambahkan Subgroddit baru ke dalam list.
+*/
 void addNewSubgroddit(ListSubgroddit* list, char*name);
 
 void displaySubgrodditIDs(ListSubgroddit* list);
 
 void displaySubgrodditNames(ListSubgroddit* list);
+
+void displayPostsInSubgroddit(Subgroddit* s, ListUser* userList, boolean hot, boolean asc);
 
 #endif
