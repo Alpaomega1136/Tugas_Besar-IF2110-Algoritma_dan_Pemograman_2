@@ -5,7 +5,6 @@ ListUser globalUsers;
 GraphSocial globalSocialGraph;
 ListSubgroddit globalSubgroddits;
 ListPost globalPost;
-ListComment globalComments;
 ListVote globalVotes;
 User* currentUser = NULL;
 
