@@ -62,8 +62,13 @@ void InsertPost(ListPost* list, Post newPost);
           mengembalikan NULL jika tidak ditemukan.
           Sangat penting untuk proses LOAD comment.csv.
 */
+
+Post *searchPostInList(ListPost list, char *id);
+
 Post *getPostByID(char *id);
 
 boolean findPostByID(char* id);
+
+boolean isPostID(char *id);
 
 #endif

@@ -30,6 +30,20 @@ void InsertPost(ListPost* list, Post newPost) {
     }
 }
 
+// helper untuk getPostByID
+Post *searchPostInList(ListPost list, char *id)
+{
+    if (list == NIL)
+    {
+        return NULL;
+    }
+    if (strCompare(id, INFO(list).post_id))
+    {
+        return &INFO(list);
+    }
+    return searchPostInList(NEXT(list), id);
+}
+
 Post *getPostByID(char *id)
 {
     SubgrodditAddress pSub = globalSubgroddits;
@@ -50,7 +64,12 @@ Post *getPostByID(char *id)
     return NULL;
 }
 
-isPostID(char *id)
+boolean findPostByID(char *id)
+{
+    return (getPostByID(id) != NULL);
+}
+
+boolean isPostID(char *id)
 {
     if (id[0] != 'P')
     {
