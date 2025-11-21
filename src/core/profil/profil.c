@@ -20,12 +20,15 @@ void profile(LoginState *loginState, ListUser *l, GraphSocial *g, ListPost *p, c
     printf(COLOR_YELLOW "Followers: %d\n" COLOR_RESET, USER_FOLLOWERSCOUNT(&ELMT(*l, idx)));
     printf(COLOR_YELLOW "Following: %d\n" COLOR_RESET, USER_FOLLOWINGCOUNT(&ELMT(*l, idx)));
 
-    int followerIdx = searchUserUsername(*l, loginState->currentUsername);
+    int followerIdx = -1;
+    if(loginState != NULL && loginState->isLoggedIn){
+        followerIdx = searchUserUsername(*l, loginState->currentUsername);
+    }
     int followingIdx = idx;
 
-    if(strCompareSensitive(loginState->currentUsername, usernameTarget)){
+    if(loginState != NULL && loginState->isLoggedIn && strCompareSensitive(loginState->currentUsername, usernameTarget)){
         printf(COLOR_GREEN "\nAnda sedang melihat profil Anda sendiri.\n" COLOR_RESET);
-    } else if(IsFollowing(g, followerIdx, followingIdx)){
+    } else if(loginState != NULL && loginState->isLoggedIn && IsFollowing(g, followerIdx, followingIdx)){
         printf(COLOR_GREEN "\nAnda mengikuti pengguna ini.\n" COLOR_RESET);
     } else {
         printf(COLOR_RED "\nAnda tidak mengikuti pengguna ini.\n" COLOR_RESET);
@@ -153,7 +156,7 @@ void rebuildCommentCount(ListUser *l, ListPost p){
 
     PostAddress current = p;
     while(current != NIL){
-        countCommentsInTree(INFO(p).comments, l);
+        countCommentsInTree(INFO(current).comments, l);
         current = NEXT(current);
     }
 }
@@ -174,9 +177,9 @@ void rebuildFollowCount(ListUser *l, GraphSocial g){
     }
 }
 
-void rebuildUserProfileCount(ListUser *l, ListPost p, GraphSocial g){
+void rebuildUserProfileCount(ListUser *l, ListPost *p, GraphSocial *g){
     // rebuild post, comment, following, dan followers count 
-    rebuildPostCount(l, p);
-    rebuildCommentCount(l, p);
-    rebuildFollowCount(l, g);
+    rebuildPostCount(l, *p);
+    rebuildCommentCount(l, *p);
+    rebuildFollowCount(l, *g);
 }

@@ -16,7 +16,7 @@ TARGET      := bin/main
 SRC_DIR     := src
 BUILD_DIR   := build
 
-SRC_FILES   := $(shell find $(SRC_DIR) -name "*.c")
+SRC_FILES   := $(shell find $(SRC_DIR) -path $(SRC_DIR)/adt/testing -prune -o -name "*.c" -print)
 OBJ_FILES   := $(patsubst $(SRC_DIR)/%.c, $(BUILD_DIR)/%.o, $(SRC_FILES))
 
 # Compiler and Flags

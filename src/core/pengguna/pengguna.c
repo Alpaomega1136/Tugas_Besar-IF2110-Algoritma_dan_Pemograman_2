@@ -41,6 +41,10 @@ void registerUser(ListUser *l, LoginState *loginState){
 
     STARTWORD();
 
+    if(!EndWord){
+        wordToCString(currentWord, username);
+    }
+
     // Maksimal 255 karakter (username), tidak boleh kosong, dan username wajib unik
     while(currentWord.Length > 255 || EndWord || searchUserUsername(*l, username) != -1){
         if(EndWord){
@@ -52,13 +56,19 @@ void registerUser(ListUser *l, LoginState *loginState){
         }
         printf(COLOR_YELLOW "Masukkan username: \n" COLOR_RESET);
         STARTWORD();
-    }
 
-    wordToCString(currentWord, username);
+        if(!EndWord){
+            wordToCString(currentWord, username);
+        }
+    }
 
     // Input password
     printf(COLOR_YELLOW "Masukkan kata sandi: \n" COLOR_RESET);
     STARTWORD();
+
+    if(!EndWord){
+        wordToCString(currentWord, password);
+    }
 
     // Maksimal 20 karakter (password), minimal 8 karakter, dan tidak boleh kosong
     while(currentWord.Length > 20 || currentWord.Length < 8 || EndWord){
@@ -71,9 +81,11 @@ void registerUser(ListUser *l, LoginState *loginState){
         }
         printf(COLOR_YELLOW "Masukkan kata sandi: \n" COLOR_RESET);
         STARTWORD();
-    }
 
-    wordToCString(currentWord, password);
+        if(!EndWord){
+            wordToCString(currentWord, password);
+        }
+    }
 
     // Buat user baru
     User user;
@@ -123,6 +135,10 @@ void loginUser(ListUser *l, LoginState *loginState){
 
     STARTWORD();
 
+    if(!EndWord){
+        wordToCString(currentWord, username);
+    }
+
     // Maksimal 255 karakter (username), tidak boleh kosong, dan username harus terdaftar (hasil searchUserUsername tidak boleh -1)
     while(currentWord.Length > 255 || EndWord || searchUserUsername(*l, username) == -1){
         if(EndWord){
@@ -134,13 +150,19 @@ void loginUser(ListUser *l, LoginState *loginState){
         }
         printf(COLOR_YELLOW "Masukkan username: \n" COLOR_RESET);
         STARTWORD();
-    }
 
-    wordToCString(currentWord, username);
+        if(!EndWord){
+            wordToCString(currentWord, username);
+        }
+    }
 
     // Input password
     printf(COLOR_YELLOW "Masukkan kata sandi: \n" COLOR_RESET);
     STARTWORD();
+
+    if(!EndWord){
+        wordToCString(currentWord, password);
+    }
 
     // Maksimal 20 karakter (password), minimal 8 karakter, dan tidak boleh kosong
     while(currentWord.Length > 20 || currentWord.Length < 8 || EndWord){
@@ -153,9 +175,11 @@ void loginUser(ListUser *l, LoginState *loginState){
         }
         printf(COLOR_YELLOW "Masukkan kata sandi: \n" COLOR_RESET);
         STARTWORD();
-    }
 
-    wordToCString(currentWord, password);
+        if(!EndWord){
+            wordToCString(currentWord, password);
+        }
+    }
 
     char* pass = findPasswordByUsername(*l, username);
     boolean passValid = (pass != NULL) && (strCompareSensitive(pass, password));
