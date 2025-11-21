@@ -1,4 +1,5 @@
 #include "post.h"
+#include "subgroddit.h"
 
 void CreateListPost(ListPost* list, int capacity) {
     list->buffer = (Post*) malloc(capacity * sizeof(Post));
@@ -40,4 +41,38 @@ Post* FindPostByID(ListPost* list, char* id) {
     } else {
         return NULL; 
     }
+}
+
+isPostID(char *id)
+{
+    if (id[0] != 'P')
+    {
+        return false;
+    }
+    int i = 1;
+    while (id[i] != '\0')
+    {
+        if (id[i] < '0' || id[i] > '9')
+        {
+            return false;
+        }
+        i++;
+    }
+    return (i > 1);
+}
+
+Post *FindPostGlobal(char *id)
+{
+    extern ListSubgroddit allSubgroddits;
+    for (int i = 0; i < allSubgroddits.length; i++)
+    {
+        ListPost *currentPostList = &(allSubgroddits.buffer[i].posts);
+
+        Post *foundPost = FindPostByID(currentPostList, id);
+        if (foundPost != NULL)
+        {
+            return foundPost;
+        }
+    }
+    return NULL;
 }

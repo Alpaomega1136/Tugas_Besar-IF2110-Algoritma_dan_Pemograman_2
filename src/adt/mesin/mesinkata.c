@@ -43,3 +43,32 @@ void CopyWord() {
     }
     currentWord.Length = i;
 }
+
+boolean isWordEqual(Word w1, Word w2)
+{
+    if (w1.Length != w2.Length)
+    {
+        return false;
+    }
+    for (int i = 0; i < w1.Length; i++)
+    {
+        if (w1.TabWord[i] != w2.TabWord[i])
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+Word stringToWord(char *str)
+{
+    Word w;
+    int i = 0;
+    while (str[i] != '\0' && i < NMax)
+    {
+        w.TabWord[i] = str[i];
+        i++;
+    }
+    w.Length = i;
+    return w;
+}

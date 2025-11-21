@@ -59,4 +59,32 @@ void InsertComment(CommentTree* root, Comment data, int parent_id);
           dari node dengan comment_id = parent_id.
 */
 
+Comment *FindCommentGlobal(int id);
+/* I.S. : id terdefinisi
+   F.S. : Mengembalikan pointer ke Comment jika ditemukan di salah satu Post di semua Subgroddit,
+          mengembalikan NULL jika tidak ditemukan.
+*/
+
+int GenerateUniqueCommentID();
+/* I.S. : -
+   F.S. : Mengembalikan ID komentar unik yang belum pernah digunakan sebelumnya.
+*/
+
+void DeleteCommentNode(Address node);
+/* I.S. : node terdefinisi
+   F.S. : Menghapus node komentar beserta semua anak dan saudara di bawahnya.
+          Mengembalikan node yang telah dihapus.
+*/
+
+void DeallocateComment(Address node);
+/* I.S. : node terdefinisi
+   F.S. : Membersihkan memori node dan seluruh anaknya.
+*/
+
+boolean RemoveComment(CommentTree *root, int id);
+/* I.S. : root terdefinisi, id terdefinisi
+   F.S. : Menghapus node dengan comment_id = id dari pohon.
+          Mengembalikan true jika penghapusan berhasil, false jika id tidak ditemukan.
+*/
+
 #endif

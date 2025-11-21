@@ -51,7 +51,7 @@ int WordToInteger(Word w, int number){
         }
     }
     if(isNegative){
-        number = -number;
+        number = -1 * number;
     }   
     return number;
 }

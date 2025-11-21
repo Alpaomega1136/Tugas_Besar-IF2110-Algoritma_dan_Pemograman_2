@@ -49,5 +49,8 @@ void InsertPost(ListPost* list, Post newPost);
 */
 Post* FindPostByID(ListPost* list, char* id);
 
+boolean isPostID(char *id);
+
+Post *FindPostGlobal(char *id);
 
 #endif

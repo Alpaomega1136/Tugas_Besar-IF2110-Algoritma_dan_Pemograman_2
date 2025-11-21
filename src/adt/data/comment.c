@@ -1,4 +1,6 @@
 #include "comment.h"
+#include "subgroddit.h"
+#include "post.h"
 
 /*
  * Mengalokasikan node baru untuk pohon komentar
@@ -91,4 +93,110 @@ void InsertComment(CommentTree* root, Comment data, int parent_id) {
             temp->nextSibling = newNode;
         }
     }
+}
+
+Comment *FindCommentGlobal(int id)
+{
+    extern ListSubgroddit allSubgroddits;
+    for (int i = 0; i < allSubgroddits.length; i++)
+    {
+        ListPost *postList = &(allSubgroddits.buffer[i].posts);
+        for (int j = 0; j < postList->length; j++)
+        {
+            CommentTree commentTree = postList->buffer[j].comments;
+            Address foundNode = FindCommentByID(commentTree, id);
+            if (foundNode != NULL)
+            {
+                return &(foundNode->data);
+            }
+        }
+    }
+    return NULL;
+}
+
+int GenerateUniqueCommentID()
+{
+    static int currentMaxID = 0;
+    currentMaxID++;
+    return currentMaxID;
+}
+
+void DeleteCommentNode(Address node)
+{
+    if (node == NULL)
+    {
+        return NULL;
+    }
+
+    // Hapus semua anak terlebih dahulu
+    Address child = node->firstChild;
+    while (child != NULL)
+    {
+        Address nextChild = child->nextSibling;
+        DeleteCommentNode(child);
+        child = nextChild;
+    }
+
+    // Setelah semua anak dihapus, hapus node itu sendiri
+    free(node);
+}
+
+void DeallocateComment(Address node)
+{
+    if (node == NULL)
+    {
+        return;
+    }
+    // Hapus anak
+    DeleteCommentNode(node->firstChild);
+
+    // Hapus saudara
+    DeallocateComment(node->nextSibling);
+
+    // Hapus node itu sendiri
+    free(node);
+}
+
+static Address DetachComment(Address *pNode, int target_id)
+{
+    // Basis: pohon kosong/ujung rantai
+    if (*pNode == NULL)
+    {
+        return NULL;
+    }
+
+    Address currentNode = *pNode;
+
+    // Jika node saat ini adalah target
+    if (currentNode->data.comment_id == target_id)
+    {
+        // Lepaskan node dari rantai
+        *pNode = currentNode->nextSibling;
+        currentNode->nextSibling = NULL; // Putuskan hubungan dengan saudara
+        return currentNode;
+    }
+
+    // Cari di anak lalu kirim alamat dari pointer firstChild
+    Address detached = DetachComment(&(currentNode->firstChild), target_id);
+    if (detached != NULL)
+        return detached;
+
+    // Lanjut ke saudara lalu kirim alamat dari pointer nextSibling
+    return DetachComment(&(currentNode->nextSibling), target_id);
+}
+
+boolean RemoveComment(CommentTree *root, int id)
+{
+    if (root == NULL || *root == NULL)
+    {
+        return false; // Pohon kosong
+    }
+
+    Address targetNode = DetachComment(root, id);
+    if (targetNode == NULL)
+    {
+        return false; // Node dengan id tidak ditemukan
+    }
+    DeallocateComment(targetNode);
+    return true; // Penghapusan berhasil
 }
