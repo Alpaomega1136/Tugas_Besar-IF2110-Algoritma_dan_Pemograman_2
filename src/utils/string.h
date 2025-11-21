@@ -83,4 +83,8 @@ void intToStr(int num, int digit, char* dest);
  */
 int strLen(char* str);
 
+void emptyStr(char* str, int size);
+
+time_t strToTime(char* str);
+
 #endif
