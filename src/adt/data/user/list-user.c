@@ -43,21 +43,10 @@ int searchUserUsername(ListUser l, char* username){
 }
 
 int searchUserId(ListUser l, char* userId){
-    int i = 0;
-    boolean found = false;
-
-    while(i < NEFF(l) && !found){
-        if(strCompareSensitive(USER_ID(&BUFFER(l)[i]), userId)){
-            found = true;
-        } else {
-            i++;
-        }
-    }
-    
-    if(found){
-        return i;
+    if(extractIDNumber(userId) > 0 && extractIDNumber(userId) <= NEFF(l)){
+        return extractIDNumber(userId) - 1;
     } else {
-        return -1; // userId tidak ditemukan
+        return -1;
     }
 }
 

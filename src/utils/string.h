@@ -83,4 +83,7 @@ void intToStr(int num, int digit, char* dest);
  */
 int strLen(char* str);
 
+/* Mengambil angka dari ID string, mengabaikan prefix huruf */
+int extractIDNumber(char* id);
+
 #endif

@@ -1,7 +1,13 @@
 #include <stdio.h>
 #include "profil.h"
 
-void profile(LoginState *loginState, ListUser *l, GraphSocial *g, ListPost *p, char* usernameTarget){
+void profile(LoginState *loginState, ListUser *l, GraphSocial *g, ListSubgroddit *s, char* usernameTarget){
+
+    // user belum login
+    if(loginState == NULL || !loginState->isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET); 
+        return;
+    }
 
     // Mengecek apakah target user terdaftar atau tidak
     int idx = searchUserUsername(*l, usernameTarget);
@@ -20,39 +26,34 @@ void profile(LoginState *loginState, ListUser *l, GraphSocial *g, ListPost *p, c
     printf(COLOR_YELLOW "Followers: %d\n" COLOR_RESET, USER_FOLLOWERSCOUNT(&ELMT(*l, idx)));
     printf(COLOR_YELLOW "Following: %d\n" COLOR_RESET, USER_FOLLOWINGCOUNT(&ELMT(*l, idx)));
 
-    int followerIdx = -1;
-    if(loginState != NULL && loginState->isLoggedIn){
-        followerIdx = searchUserUsername(*l, loginState->currentUsername);
-    }
-    int followingIdx = idx;
-
-    if(loginState != NULL && loginState->isLoggedIn && strCompareSensitive(loginState->currentUsername, usernameTarget)){
+    if (strCompareSensitive(loginState->currentUsername, usernameTarget)) {
         printf(COLOR_GREEN "\nAnda sedang melihat profil Anda sendiri.\n" COLOR_RESET);
-    } else if(loginState != NULL && loginState->isLoggedIn && IsFollowing(g, followerIdx, followingIdx)){
-        printf(COLOR_GREEN "\nAnda mengikuti pengguna ini.\n" COLOR_RESET);
     } else {
-        printf(COLOR_RED "\nAnda tidak mengikuti pengguna ini.\n" COLOR_RESET);
+        int followerIdx = searchUserUsername(*l, loginState->currentUsername);
+        if (followerIdx != -1 && IsFollowing(g, followerIdx, idx)) {
+            printf(COLOR_GREEN "\nAnda mengikuti pengguna ini.\n" COLOR_RESET);
+        } else {
+            printf(COLOR_RED "\nAnda tidak mengikuti pengguna ini.\n" COLOR_RESET);
+        }
     }
 
     Post latest[3];
     int count = 0;
-    getThreeLatestPosts(p, USER_ID(&ELMT(*l, idx)), latest, &count);
+    getThreeLatestPosts(s, USER_ID(&ELMT(*l, idx)), latest, &count);
 
     if(count == 0){
         if(strCompareSensitive(loginState->currentUsername, usernameTarget)){
             printf(COLOR_RED "\nAnda belum memiliki post\n" COLOR_RESET);
-            printf(COLOR_YELLOW "\n---------------------\n" COLOR_RESET);
-            return;
         } else {
             printf(COLOR_RED "\nPengguna ini belum memiliki post\n" COLOR_RESET);
-            printf(COLOR_YELLOW "\n---------------------\n" COLOR_RESET);
-            return;
         }
+        printf(COLOR_YELLOW "\n---------------------\n" COLOR_RESET);
+        return;
     } else {
         printf(COLOR_YELLOW "Post Terbaru:\n" COLOR_RESET);
         for(int i = 0; i < count; i++){
-            printf(COLOR_YELLOW "%d. [%s] %s (%d↑) posted: %s" COLOR_RESET, i+1, getSubgrodditByID(&globalSubgroddits, 
-                   latest[i].subgroddit_id)->name, latest[i].title, latest[i].upvotes, latest[i].created_at);
+            Subgroddit *sub = getSubgrodditByID(s, latest[i].subgroddit_id);
+            printf(COLOR_YELLOW "%d. [%s] %s (%d↑) posted: %s" COLOR_RESET, i+1, sub->name, latest[i].title, latest[i].upvotes, latest[i].created_at);
         }
 
         printf(COLOR_YELLOW "\n---------------------\n" COLOR_RESET);
@@ -72,30 +73,30 @@ void sortThreeLatest(Post out[3], int count){
     }
 }
 
-void getThreeLatestPosts(ListPost *p, char *userId, Post out[3], int *count){
+void getThreeLatestPosts(ListSubgroddit *s, char *userId, Post out[3], int *count){
 
-    ListPost temp;
-    CreateListPost(&temp); // asumsi 1000 max post
     *count = 0;
 
-    PostAddress current = *p;
-
-    while(current != NIL){
-        if(strCompare(INFO(current).author_id, userId)){
-            if(*count < 3){
-                out[*count] = INFO(current);
-                (*count)++;
-                sortThreeLatest(out, *count);
-            } else {
-                if(timeCompare(INFO(current).created_at, out[2].created_at) == 1){
-                    out[2] = INFO(current);
+    SubgrodditAddress sub = *s;
+    while(sub != NIL){
+        PostAddress cur = INFO(sub).posts;
+        while(cur != NIL){
+            if(strCompare(INFO(cur).author_id, userId)){
+                if(*count < 3){
+                    out[*count] = INFO(cur);
+                    (*count)++;
                     sortThreeLatest(out, *count);
+                } else {
+                    if(timeCompare(INFO(cur).created_at, out[2].created_at) == 1){
+                        out[2] = INFO(cur);
+                        sortThreeLatest(out, *count);
+                    }
                 }
             }
+            cur = NEXT(cur);
         }
-        
-        current = NEXT(current);
-    }    
+        sub = NEXT(sub);
+    }
 }
 
 int timeCompare(char* time1, char* time2){
@@ -121,55 +122,61 @@ void countCommentsInTree(CommentTree root, ListUser *l){
         return;
     }
 
-    for(int i = 0; i < NEFF(*l); i++){
-        if(strCompare(USER_ID(&ELMT(*l, i)), root->data.author_id)){
-            USER_COMMENTCOUNT(&ELMT(*l, i))++;
-        }
+    int idx = searchUserId(*l, root->data.author_id);
+    if(idx != -1){
+        USER_COMMENTCOUNT(&ELMT(*l, idx))++;
     }
 
     countCommentsInTree(root->firstChild, l);
     countCommentsInTree(root->nextSibling, l);
 }
 
-void rebuildPostCount(ListUser *l, ListPost p){
+void rebuildPostCount(ListUser *l, ListSubgroddit *s){
     for(int i = 0; i < NEFF(*l); i++){
         USER_POSTCOUNT(&ELMT(*l, i)) = 0;
     }
 
-    PostAddress current = p;
-    while(current != NIL){
-        char* authorId = INFO(current).author_id;
-        int idx = searchUserId(*l, authorId);
+    SubgrodditAddress sub = *s;
+    while(sub != NIL){
+        PostAddress p = INFO(sub).posts;
+        while(p != NIL){
+            char* authorId = INFO(p).author_id;
+            int idx = searchUserId(*l, authorId);
 
-        if(idx != -1){
-            USER_POSTCOUNT(&ELMT(*l, idx))++;
-        } 
-        
-        current = NEXT(current);
+            if(idx != -1){
+                USER_POSTCOUNT(&ELMT(*l, idx))++;
+            }
+            p = NEXT(p);
+        }
+        sub = NEXT(sub);
     }
 }
 
-void rebuildCommentCount(ListUser *l, ListPost p){
+void rebuildCommentCount(ListUser *l, ListSubgroddit *s){
     for(int i = 0; i < NEFF(*l); i++){
         USER_COMMENTCOUNT(&ELMT(*l, i)) = 0;
     }
 
-    PostAddress current = p;
-    while(current != NIL){
-        countCommentsInTree(INFO(current).comments, l);
-        current = NEXT(current);
+    SubgrodditAddress sub = *s;
+    while(sub != NIL){
+        PostAddress p = INFO(sub).posts;
+        while(p != NIL){
+            countCommentsInTree(INFO(p).comments, l);
+            p = NEXT(p);
+        }
+        sub = NEXT(sub);
     }
 }
 
-void rebuildFollowCount(ListUser *l, GraphSocial g){
+void rebuildFollowCount(ListUser *l, GraphSocial *g){
      for(int i = 0; i < NEFF(*l); i++){
         USER_FOLLOWINGCOUNT(&ELMT(*l, i)) = 0;
         USER_FOLLOWERSCOUNT(&ELMT(*l, i)) = 0;
     }
 
-    for(int i = 0; i < g.userCount; i++){
-        for(int j = 0; j < g.userCount; j++){
-            if(g.matrix[i][j]){
+    for(int i = 0; i < g->userCount; i++){
+        for(int j = 0; j < g->userCount; j++){
+            if(g->matrix[i][j]){
                 USER_FOLLOWINGCOUNT(&ELMT(*l, i))++;
                 USER_FOLLOWERSCOUNT(&ELMT(*l, j))++;
             }
@@ -177,9 +184,9 @@ void rebuildFollowCount(ListUser *l, GraphSocial g){
     }
 }
 
-void rebuildUserProfileCount(ListUser *l, ListPost *p, GraphSocial *g){
+void rebuildUserProfileCount(ListUser *l, ListSubgroddit *s, GraphSocial *g){
     // rebuild post, comment, following, dan followers count 
-    rebuildPostCount(l, *p);
-    rebuildCommentCount(l, *p);
-    rebuildFollowCount(l, *g);
+    rebuildPostCount(l, s);
+    rebuildCommentCount(l, s);
+    rebuildFollowCount(l, g);
 }

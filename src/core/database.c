@@ -43,6 +43,8 @@ void loadAllConfig(char* folderPath) {
     loadVoting(folderPath);     // 6. Butuh user, post, comment
 
     globalSocialGraph.userCount = NEFF(globalUsers); 
+
+    rebuildUserProfileCount(&globalUsers, &globalSubgroddits, &globalSocialGraph);
     
     printf(COLOR_GREEN "Pemuatan berhasil.\n" COLOR_RESET);
 }
@@ -92,6 +94,12 @@ static void loadUser(char* folderPath) {
 
         ADVWORD_FILE();
         newUser.karma = wordToInteger(currentWordFile, 0);
+
+        // Inisialisasi counter
+        USER_POSTCOUNT(&newUser) = 0;
+        USER_COMMENTCOUNT(&newUser) = 0;
+        USER_FOLLOWERSCOUNT(&newUser) = 0;
+        USER_FOLLOWINGCOUNT(&newUser) = 0;
 
         // Pakai ADVWORD_UNTIL_NEWLINE untuk kolom terakhir
         ADVWORD_UNTIL_NEWLINE(); 

@@ -134,7 +134,7 @@ void handleShowSubgroddits(Word* buffer, int word_count) {
     displaySubgrodditNames(&globalSubgroddits);
 }
 
-void handleRegister(Word* buffer, int word_count){
+static void handleRegister(Word* buffer, int word_count){
     delay(1000);
     if(word_count != 1){
         printf(COLOR_RED "Perintah salah. Gunakan: REGISTER.\n" COLOR_RESET);
@@ -144,7 +144,7 @@ void handleRegister(Word* buffer, int word_count){
     registerUser(&globalUsers, &loginState);
 }
 
-void handleLogin(Word* buffer, int word_count){
+static void handleLogin(Word* buffer, int word_count){
     delay(1000);
     if(word_count != 1){
         printf(COLOR_RED "Perintah salah. Gunakan: LOGIN.\n" COLOR_RESET);
@@ -154,13 +154,33 @@ void handleLogin(Word* buffer, int word_count){
     loginUser(&globalUsers, &loginState);
 }
 
-void handleLogout(Word* buffer, int word_count){
+static void handleLogout(Word* buffer, int word_count){
     if(word_count != 1){
         printf(COLOR_RED "Perintah salah. Gunakan: LOGOUT.\n" COLOR_RESET);
         return;
     }
 
     logoutUser(&loginState);
+}
+
+static void handleProfile(Word* buffer, int word_count){
+    delay(1000);
+    if (word_count != 2) {
+        printf(COLOR_RED "Perintah salah. Gunakan: PROFILE [NAMA];\n" COLOR_RESET);
+        return;
+    }
+
+    if (buffer[1].TabWord[0] =='\0') {
+        printf(COLOR_RED "Nama pengguna tidak boleh kosong.\n" COLOR_RESET);
+        return;
+    }
+
+    if (strLen(buffer[1].TabWord) > 255) {
+        printf(COLOR_RED "Nama pengguna hanya dapat memiliki maksimal 255 karakter.\n" COLOR_RESET);
+        return;
+    }
+
+    profile(&loginState, &globalUsers, &globalSocialGraph, &globalSubgroddits, buffer[1].TabWord);
 }
 
 static CommandMapping command_map[] = {
@@ -170,6 +190,7 @@ static CommandMapping command_map[] = {
     {"REGISTER", handleRegister},
     {"LOGIN", handleLogin},
     {"LOGOUT", handleLogout},
+    {"PROFILE", handleProfile},
     // {"POST", handle_post},
     {"CREATE_SUBGRODDIT", handleCreateSubgroddit},
     {"SHOW_SUBGRODDITS", handleShowSubgroddits}

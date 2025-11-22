@@ -10,6 +10,8 @@
 #include "adt/data/subgroddit.h"
 #include "adt/data/voting.h"
 
+#include "core/profil/profil.h"
+
 extern ListUser globalUsers;
 extern GraphSocial globalSocialGraph;
 extern ListSubgroddit globalSubgroddits;

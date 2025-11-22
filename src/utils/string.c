@@ -172,3 +172,17 @@ int strLen(char* str) {
     return n;
 }
 
+int extractIDNumber(char* id){
+    int i = 0;
+
+    while (id[i] != '\0' && (id[i] < '0' || id[i] > '9')) {
+        i++;
+    }
+
+    if (id[i] == '\0') {
+        return -1; 
+    }
+
+    return strToInt(id + i);
+}
+
