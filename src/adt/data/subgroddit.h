@@ -8,6 +8,7 @@
 
 #include "adt/boolean.h"
 #include "adt/data/post.h" 
+#include "core/pengguna/pengguna.h"
 #include <stdlib.h> 
 #include <stdio.h>
 
@@ -70,6 +71,6 @@ void displaySubgrodditIDs(ListSubgroddit* list);
 
 void displaySubgrodditNames(ListSubgroddit* list);
 
-void displayPostsInSubgroddit(Subgroddit* s, ListUser* userList, boolean hot, boolean asc);
+void displayPostsInSubgroddit(Subgroddit* s, ListUser* userList, LoginState *loginState, boolean hot, boolean asc);
 
 #endif

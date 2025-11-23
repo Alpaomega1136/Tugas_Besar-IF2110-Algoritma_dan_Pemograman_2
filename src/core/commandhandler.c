@@ -89,6 +89,12 @@ static void handleLoad(Word* buffer, int word_count) {
 }
 
 void handleCreateSubgroddit(Word* buffer, int word_count) {
+    
+    if(!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
+        return;
+    }
+
     delay(1000);
     if (word_count != 2) {
         printf(COLOR_RED "Perintah salah. Gunakan: CREATE_SUBGRODDIT [NAME];\n" COLOR_RESET);
@@ -120,13 +126,15 @@ void handleCreateSubgroddit(Word* buffer, int word_count) {
     }
 
     if (getSubgrodditByName(&globalSubgroddits, buffer[1].TabWord) != NULL) {
-        printf(COLOR_RED "Subgroddit tersebut sudah ada.\n" COLOR_RESET);
+        printf(COLOR_RED "Subgroddit %s tersebut sudah ada!\n" COLOR_RESET, buffer[1].TabWord);
+        printf(COLOR_RED "Gunakan nama lain untuk Subgroddit baru.\n" COLOR_RESET);
         return;
     }
     
     
     addNewSubgroddit(&globalSubgroddits, buffer[1].TabWord);
-    printf("Subgroddit %s berhasil dibuat!\n", buffer[1].TabWord);
+    printf(COLOR_GREEN "Subgroddit %s berhasil dibuat!\n" COLOR_RESET, buffer[1].TabWord);
+    printf(COLOR_GREEN "Kamu dapat mulai membuat post di dalamnya dengan perintah POST.\n" COLOR_RESET);
     return;
 }
 
@@ -184,6 +192,12 @@ static void handleProfile(Word* buffer, int word_count){
 }
 
 void handleViewSubgroddit(Word* buffer, int word_count){
+
+    if(!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
+        return;
+    }
+
     delay(1000);
     if (word_count != 4) {
         printf(COLOR_RED "Perintah salah. Gunakan: VIEW_SUBGRODDIT [NAME] [MODE] [ORDER];\n" COLOR_RESET);
@@ -195,23 +209,26 @@ void handleViewSubgroddit(Word* buffer, int word_count){
     }
 
     if (!(strCompareSensitive(buffer[2].TabWord, "HOT") || strCompareSensitive(buffer[2].TabWord, "NEW"))) {
-        printf(COLOR_RED "Mode pengurutan hanya ada HOT atau NEW.\n" COLOR_RESET);
+        printf(COLOR_RED "Mode %s tidak dikenali!\n" COLOR_RESET, buffer[2].TabWord);
+        printf(COLOR_RED "Gunakan HOT atau NEW sebagai mode yang valid.\n" COLOR_RESET);
         return;
     }
 
     if (!(strCompareSensitive(buffer[3].TabWord, "INCR") || strCompareSensitive(buffer[3].TabWord, "DECR"))) {
-        printf(COLOR_RED "Pengurutan hanya ada INCR dan DECR.\n" COLOR_RESET);
+        printf(COLOR_RED "Pengurutan %s tidak dikenali!\n" COLOR_RESET, buffer[3].TabWord);
+        printf(COLOR_RED "Gunakan INCR atau DECR sebagai pengurutan yang valid.\n" COLOR_RESET);
         return;
     }
     Subgroddit* s = getSubgrodditByName(&globalSubgroddits, buffer[1].TabWord);
     if (s == NULL) {
-        printf(COLOR_RED "Subgroddit tidak ditemukan.\n" COLOR_RESET);
+        printf(COLOR_RED "Subgroddit %s belum ditemukan.\n" COLOR_RESET, buffer[1].TabWord);
+        printf(COLOR_YELLOW "Gunakan perintah CREATE_SUBGRODDIT untuk membuatnya terlebih dahulu.\n" COLOR_RESET);
         return;
     }
     boolean hot = strCompareSensitive(buffer[2].TabWord, "HOT");
     boolean asc = strCompareSensitive(buffer[3].TabWord, "INCR");
 
-    displayPostsInSubgroddit(s, &globalUsers, hot, asc);
+    displayPostsInSubgroddit(s, &globalUsers, &loginState, hot, asc);
 }
 
 static CommandMapping command_map[] = {

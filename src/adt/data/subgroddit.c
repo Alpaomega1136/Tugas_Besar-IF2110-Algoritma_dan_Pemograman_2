@@ -128,20 +128,40 @@ void displaySubgrodditNames(ListSubgroddit* list) {
     }
 }
 
-void displayPostsInSubgroddit(Subgroddit* s, ListUser* userList, boolean hot, boolean asc) {
+void displayPostsInSubgroddit(Subgroddit* s, ListUser* userList, LoginState *loginState, boolean hot, boolean asc) {
+    
+    if(!loginState->isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
+        return;
+    }
+
+    if(s->posts == NIL){
+        printf(COLOR_YELLOW "Subgroddit %s belum memiliki post.\n" COLOR_RESET, s->name);
+        return;
+    }
+    
     char mode[4];
     if (hot)
         strCopy(mode, "HOT");
     else 
         strCopy(mode, "NEW");
-    printf("==================================================\n");
-    printf("Subgroddit : %s\n", s->name);
-    printf("                                 (Sorted by %s ", mode);
+
+    printf("\n═══════════════════════════════════════════════════════════════════════\n");
+
+    if(hot){
+        printf("🔥");
+    } else {
+        printf("🕓");
+    }
+
+    printf("  Subgroddit: %s (sorted by %s ", s->name, mode);
     if (asc)
         printf("↑)\n");
     else
         printf("↓)\n");
-    printf("==================================================\n");
+
+    printf("═══════════════════════════════════════════════════════════════════════\n");
+
     ListPost sorted;
     if (hot) 
         sorted = sortListPostByDate(&(s->posts), asc);
@@ -149,8 +169,19 @@ void displayPostsInSubgroddit(Subgroddit* s, ListUser* userList, boolean hot, bo
         sorted = sortListPostByUpvotes(&(s->posts), asc);  
     
     ListPost p = sorted;
+    int number = 1; // variabel untuk display nomor (1, 2, 3)
     while (p != NULL) {
-        displayPostHeader(&INFO(p), userList);
+        printf("%d. ", number);
+        if(hot){
+            displayPostHeaderHot(&INFO(p), userList);
+        } else {
+            displayPostHeaderNew(&INFO(p), userList);
+        }
+        number++;
         p = NEXT(p);
     }
+
+    printf("═══════════════════════════════════════════════════════════════════════\n");
+
+    printf("\nGunakan VIEW_POST <ID> untuk melihat detail postingan.\n");
 }

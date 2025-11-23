@@ -68,6 +68,10 @@ ListPost sortListPostByDate(ListPost *list, boolean asc);
 */
 Post* getPostByID(ListPost* list, char* id);
 
-void displayPostHeader(Post* p, ListUser* list);
+/* Menampilkan post dengan pengurutan Hot */
+void displayPostHeaderHot(Post* p, ListUser* list);
+
+/* Menampilkan post dengan pengurutan New */
+void displayPostHeaderNew(Post* p, ListUser* list);
 
 #endif

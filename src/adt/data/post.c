@@ -149,7 +149,12 @@ void displayListPostIDs(ListPost* list) {
     }
 }
 
-void displayPostHeader(Post* p, ListUser* list) {
+void displayPostHeaderHot(Post* p, ListUser* list) {
     int idx = searchUserId(*list, p->author_id);
     printf("[%s] %s (%d↑ / %d↓) - oleh %s\n", p->post_id, p->title, p->upvotes, -p->downvotes, list->buffer[idx].username);
+}
+
+void displayPostHeaderNew(Post* p, ListUser* list) {
+    int idx = searchUserId(*list, p->author_id);
+    printf("[%s] %s (%s) - oleh %s\n", p->post_id, p->title, p->created_at, list->buffer[idx].username);
 }
