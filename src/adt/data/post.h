@@ -3,7 +3,7 @@
 
 #include "adt/boolean.h"
 #include "comment.h" 
-
+#include "user/list-user.h" 
 
 #define NIL NULL
 
@@ -14,7 +14,7 @@
  * milik struct Subgroddit induknya.
  */
 typedef struct {
-    char post_id[4];       /* ID unik post (cth: "P001") */
+    char post_id[5];       /* ID unik post (cth: "P001") */
     char subgroddit_id[10]; 
     char author_id[10]; /* ID pembuat post (cth: "USER001") */
     char title[255];
@@ -48,14 +48,18 @@ PostAddress newPostNode(Post x);
 /* I.S. : list sembarang
    F.S. : Terbentuk ListPost list kosong (NIL)
 */
-void CreateListPost(ListPost* list);
+void createListPost(ListPost* list);
 
 /* I.S. : list terdefinisi, mungkin penuh
    F.S. : newPost ditambahkan ke elemen terakhir list. list->length bertambah 1.
           CommentTree di dalam newPost juga diinisialisasi (oleh implementasi .c).
           (Asumsi list tidak penuh)
 */
-void InsertPost(ListPost* list, Post newPost);
+void insertPost(ListPost* list, Post newPost);
+
+ListPost sortListPostByUpvotes(ListPost *list, boolean asc);
+
+ListPost sortListPostByDate(ListPost *list, boolean asc);
 
 /* I.S. : list terdefinisi, id terdefinisi
    F.S. : Mengembalikan pointer ke Post jika ditemukan,
@@ -64,5 +68,6 @@ void InsertPost(ListPost* list, Post newPost);
 */
 Post* getPostByID(ListPost* list, char* id);
 
+void displayPostHeader(Post* p, ListUser* list);
 
 #endif

@@ -31,7 +31,7 @@ void loadAllConfig(char* folderPath) {
     // Inisialisasi ADT
     createListUser(&globalUsers);
     CreateGraph(&globalSocialGraph, 100);
-    CreateListSubgroddit(&globalSubgroddits);
+    createListSubgroddit(&globalSubgroddits);
     CreateListVote(&globalVotes, 200);
 
     // Panggil Helper 
@@ -95,15 +95,20 @@ static void loadUser(char* folderPath) {
         ADVWORD_FILE();
         newUser.karma = wordToInteger(currentWordFile, 0);
 
+        // Pakai ADVWORD_UNTIL_NEWLINE untuk kolom terakhir
+        ADVWORD_UNTIL_NEWLINE(); 
+        wordToCString(currentWordFile, USER_CREATEDAT(&newUser));
+
+        int len = strLen(USER_CREATEDAT(&newUser));
+        if (len > 0 && USER_CREATEDAT(&newUser)[len-1] == '\r') {
+            USER_CREATEDAT(&newUser)[len-1] = '\0';
+        }
+
         // Inisialisasi counter
         USER_POSTCOUNT(&newUser) = 0;
         USER_COMMENTCOUNT(&newUser) = 0;
         USER_FOLLOWERSCOUNT(&newUser) = 0;
         USER_FOLLOWINGCOUNT(&newUser) = 0;
-
-        // Pakai ADVWORD_UNTIL_NEWLINE untuk kolom terakhir
-        ADVWORD_UNTIL_NEWLINE(); 
-        wordToCString(currentWordFile, USER_CREATEDAT(&newUser));
 
         insertLastUser(&globalUsers, newUser);
         
@@ -147,9 +152,14 @@ static void loadSocial(char* folderPath) {
         char following_id[10];
         wordToCString(currentWordFile, following_id);
 
+        int len = strLen(following_id);
+        if (len > 0 && following_id[len-1] == '\r') {
+            following_id[len-1] = '\0';
+        }
+
         // Ubah ID string ke Indeks integer
-        int followerIndex = findUserIndex(follower_id);
-        int followingIndex = findUserIndex(following_id);
+        int followerIndex = searchUserId(globalUsers, follower_id);
+        int followingIndex = searchUserId(globalUsers, following_id);
 
         if (followerIndex != -1 && followingIndex != -1) {
             AddFollowEdge(&globalSocialGraph, followerIndex, followingIndex);
@@ -180,13 +190,19 @@ static void loadSubgroddit(char* folderPath) {
     while (!EOP_FILE) {
         Subgroddit newSub;
         wordToCString(currentWordFile, newSub.subgroddit_id);
-
+        
         ADVWORD_UNTIL_NEWLINE();
         wordToCString(currentWordFile, newSub.name);
 
-        CreateListPost(&(newSub.posts));
+        // PERBAIKAN: Hapus karakter \r jika ada
+        int len = strLen(newSub.name);
+        if (len > 0 && newSub.name[len-1] == '\r') {
+            newSub.name[len-1] = '\0';
+        }
 
-        InsertSubgroddit(&globalSubgroddits, newSub);
+        createListPost(&(newSub.posts));
+
+        insertSubgroddit(&globalSubgroddits, newSub);
         
         ADVWORD_FILE();
     }
@@ -212,11 +228,10 @@ static void loadPost(char* folderPath) {
 
     while (!EOP_FILE) {
         Post newPost;
-        char sub_id[10];
 
         wordToCString(currentWordFile, newPost.post_id);
         ADVWORD_FILE();
-        wordToCString(currentWordFile, sub_id); // Simpan ID subgroddit
+        wordToCString(currentWordFile, newPost.subgroddit_id); // Simpan ID subgroddit
         ADVWORD_FILE();
         wordToCString(currentWordFile, newPost.author_id);
         ADVWORD_FILE();
@@ -232,9 +247,9 @@ static void loadPost(char* folderPath) {
         CreateCommentTree(&(newPost.comments));
 
         // Cari subgroddit yang sesuai
-        Subgroddit* s = getSubgrodditByID(&globalSubgroddits, sub_id);
+        Subgroddit* s = getSubgrodditByID(&globalSubgroddits, newPost.subgroddit_id);
         if (s != NULL) {
-            InsertPost(&(s->posts), newPost);         
+            insertPost(&(s->posts), newPost);         
         }
         
         ADVWORD_FILE();
@@ -333,10 +348,17 @@ static void loadVoting(char* folderPath) {
         }
         
         ADVWORD_FILE();
-        wordToCString(currentWordFile, newVote.target_id);
 
-        ADVWORD_UNTIL_NEWLINE();
-        if (wordStrCompare(currentWordFile, "UPVOTE")) {
+        // menyalin dulu ke string
+        char voteTypeStr[20];
+        wordToCString(currentWordFile, voteTypeStr);
+
+        int len = strLen(voteTypeStr);
+        if (len > 0 && voteTypeStr[len-1] == '\r') {
+            voteTypeStr[len-1] = '\0';
+        }
+
+        if (strCompare(voteTypeStr, "UPVOTE")) {
             newVote.vote_type = UPVOTE;
         } else {
             newVote.vote_type = DOWNVOTE;

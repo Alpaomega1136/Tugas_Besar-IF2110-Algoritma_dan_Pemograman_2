@@ -50,10 +50,10 @@ void profile(LoginState *loginState, ListUser *l, GraphSocial *g, ListSubgroddit
         printf(COLOR_YELLOW "\n---------------------\n" COLOR_RESET);
         return;
     } else {
-        printf(COLOR_YELLOW "Post Terbaru:\n" COLOR_RESET);
+        printf(COLOR_YELLOW "\nPost Terbaru:\n" COLOR_RESET);
         for(int i = 0; i < count; i++){
             Subgroddit *sub = getSubgrodditByID(s, latest[i].subgroddit_id);
-            printf(COLOR_YELLOW "%d. [%s] %s (%d↑) posted: %s" COLOR_RESET, i+1, sub->name, latest[i].title, latest[i].upvotes, latest[i].created_at);
+            printf(COLOR_YELLOW "%d. [%s] %s (%d↑) posted: %s\n" COLOR_RESET, i+1, sub->name, latest[i].title, latest[i].upvotes, latest[i].created_at);
         }
 
         printf(COLOR_YELLOW "\n---------------------\n" COLOR_RESET);
@@ -75,6 +75,8 @@ void sortThreeLatest(Post out[3], int count){
 
 void getThreeLatestPosts(ListSubgroddit *s, char *userId, Post out[3], int *count){
 
+    ListPost temp;
+    createListPost(&temp); // asumsi 1000 max post
     *count = 0;
 
     SubgrodditAddress sub = *s;
@@ -174,8 +176,8 @@ void rebuildFollowCount(ListUser *l, GraphSocial *g){
         USER_FOLLOWERSCOUNT(&ELMT(*l, i)) = 0;
     }
 
-    for(int i = 0; i < g->userCount; i++){
-        for(int j = 0; j < g->userCount; j++){
+    for(int i = 0; i < NEFF(*l); i++){
+        for(int j = 0; j < NEFF(*l); j++){
             if(g->matrix[i][j]){
                 USER_FOLLOWINGCOUNT(&ELMT(*l, i))++;
                 USER_FOLLOWERSCOUNT(&ELMT(*l, j))++;

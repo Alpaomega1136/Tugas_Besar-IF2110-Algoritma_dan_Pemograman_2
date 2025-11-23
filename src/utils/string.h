@@ -85,5 +85,8 @@ int strLen(char* str);
 
 /* Mengambil angka dari ID string, mengabaikan prefix huruf */
 int extractIDNumber(char* id);
+void emptyStr(char* str, int size);
+
+time_t strToTime(char* str);
 
 #endif

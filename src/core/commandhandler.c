@@ -91,7 +91,7 @@ static void handleLoad(Word* buffer, int word_count) {
 void handleCreateSubgroddit(Word* buffer, int word_count) {
     delay(1000);
     if (word_count != 2) {
-        printf(COLOR_RED "Perintah salah. Gunakan: CREATE_SUBGRODDIT [NAMA];\n" COLOR_RESET);
+        printf(COLOR_RED "Perintah salah. Gunakan: CREATE_SUBGRODDIT [NAME];\n" COLOR_RESET);
         return;
     }
     if (currentUser != NULL) {
@@ -183,6 +183,37 @@ static void handleProfile(Word* buffer, int word_count){
     profile(&loginState, &globalUsers, &globalSocialGraph, &globalSubgroddits, buffer[1].TabWord);
 }
 
+void handleViewSubgroddit(Word* buffer, int word_count){
+    delay(1000);
+    if (word_count != 4) {
+        printf(COLOR_RED "Perintah salah. Gunakan: VIEW_SUBGRODDIT [NAME] [MODE] [ORDER];\n" COLOR_RESET);
+        return;
+    }
+    if (currentUser != NULL) {
+        printf(COLOR_RED "Anda harus keluar terlebih dahulu untuk melakukan perintah ini.\n" COLOR_RESET);
+        return;
+    }
+
+    if (!(strCompareSensitive(buffer[2].TabWord, "HOT") || strCompareSensitive(buffer[2].TabWord, "NEW"))) {
+        printf(COLOR_RED "Mode pengurutan hanya ada HOT atau NEW.\n" COLOR_RESET);
+        return;
+    }
+
+    if (!(strCompareSensitive(buffer[3].TabWord, "INCR") || strCompareSensitive(buffer[3].TabWord, "DECR"))) {
+        printf(COLOR_RED "Pengurutan hanya ada INCR dan DECR.\n" COLOR_RESET);
+        return;
+    }
+    Subgroddit* s = getSubgrodditByName(&globalSubgroddits, buffer[1].TabWord);
+    if (s == NULL) {
+        printf(COLOR_RED "Subgroddit tidak ditemukan.\n" COLOR_RESET);
+        return;
+    }
+    boolean hot = strCompareSensitive(buffer[2].TabWord, "HOT");
+    boolean asc = strCompareSensitive(buffer[3].TabWord, "INCR");
+
+    displayPostsInSubgroddit(s, &globalUsers, hot, asc);
+}
+
 static CommandMapping command_map[] = {
     {"TEST_ANGKA", handleTestAngka},
     {"SAVE", handleSave},
@@ -193,7 +224,8 @@ static CommandMapping command_map[] = {
     {"PROFILE", handleProfile},
     // {"POST", handle_post},
     {"CREATE_SUBGRODDIT", handleCreateSubgroddit},
-    {"SHOW_SUBGRODDITS", handleShowSubgroddits}
+    {"SHOW_SUBGRODDITS", handleShowSubgroddits},
+    {"VIEW_SUBGRODDIT", handleViewSubgroddit}
     // ... 
 };
 
