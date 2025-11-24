@@ -16,7 +16,8 @@ static void ADV_FILE() {
 }
 
 static void IgnoreBlanksFile() {
-    while (currentCharFile == '\n') {
+    // Skip newline/carriage return sisa baris sebelumnya
+    while ((currentCharFile == '\r' || currentCharFile == '\n') && !EOP_FILE) {
         ADV_FILE();
     }
 }
@@ -25,15 +26,39 @@ static void CopyWordFile() {
     int i = 0;
     currentWordFile.Length = 0;
 
-    // Berhenti di ',' (koma) atau '\n' (newline)
-    while (currentCharFile != ',' && currentCharFile != '\n' && !EOP_FILE) {
-        if (i < NMax) {
-            currentWordFile.TabWord[i] = currentCharFile;
-            i++;
+    // Cek apakah kata dimulai dengan tanda kutip " (Quoted String)
+    if (currentCharFile == '"') {
+        ADV_FILE(); // Lewati tanda kutip pembuka
+        
+        // Salin karakter sampai bertemu tanda kutip penutup "
+        while (currentCharFile != '"' && !EOP_FILE) {
+            if (i < NMax) {
+                currentWordFile.TabWord[i] = currentCharFile;
+                i++;
+            }
+            ADV_FILE();
         }
-        ADV_FILE();
+        
+        // Lewati tanda kutip penutup (jika tidak EOP)
+        if (currentCharFile == '"') {
+            ADV_FILE();
+        }
+        // Setelah kutip tutup, karakter berikutnya harusnya delimiter (koma atau newline)
+        // Biarkan ADVWORD_FILE yang menangani delimiter tersebut nanti.
+    } 
+    else {
+        // MODE BIASA: Salin sampai ketemu KOMA (,) atau NEWLINE
+        while (currentCharFile != ',' && currentCharFile != '\n' && currentCharFile != '\r' && !EOP_FILE) {
+            if (i < NMax) {
+                currentWordFile.TabWord[i] = currentCharFile;
+                i++;
+            }
+            ADV_FILE();
+        }
     }
+    
     currentWordFile.Length = i;
+    currentWordFile.TabWord[i] = '\0';
 }
 
 void START_FILE(FILE* stream) {
@@ -41,13 +66,14 @@ void START_FILE(FILE* stream) {
     EOP_FILE = false;
     
     ADV_FILE(); 
-    IgnoreBlanksFile(); 
+    IgnoreBlanksFile(); // Skip newline kosong di awal jika ada
     
-    if (currentCharFile == ',' || currentCharFile == '\n') {
-        EOP_FILE = true; 
-    } else {
-        CopyWordFile();
+    if (EOP_FILE) {
+        return;
     }
+    
+    // PENTING: Baca kata pertama segera setelah file dibuka
+    CopyWordFile();
 }
 
 void ADVWORD_FILE() {
@@ -55,25 +81,32 @@ void ADVWORD_FILE() {
         return;
     }
 
-    if (currentCharFile == ',') {
-        ADV_FILE(); 
-        CopyWordFile();
-    } else if (currentCharFile == '\n') {
-        ADV_FILE(); 
-        CopyWordFile();
+    // Lewati delimiter (koma atau newline) dari pembacaan sebelumnya
+    while ((currentCharFile == ',' || currentCharFile == '\n' || currentCharFile == '\r') && !EOP_FILE) {
+        ADV_FILE();
     }
+
+    // Jika setelah skip delimiter ternyata habis, set EOP dan keluar
+    if (EOP_FILE) {
+        return;
+    }
+
+    // Baca kata berikutnya
+    CopyWordFile();
 }
 
 void ADVWORD_UNTIL_NEWLINE() {
+    // Fungsi ini untuk kompatibilitas kolom terakhir yang tidak di-quote
     if (EOP_FILE) return;
-    if (currentCharFile == ',') {
+    
+    while ((currentCharFile == ',' || currentCharFile == '\n' || currentCharFile == '\r') && !EOP_FILE) {
         ADV_FILE();
     }
 
     int i = 0;
     currentWordFile.Length = 0;
 
-    while (currentCharFile != '\n' && !EOP_FILE) {
+    while (currentCharFile != '\n' && currentCharFile != '\r' && !EOP_FILE) {
         if (i < NMax) {
             currentWordFile.TabWord[i] = currentCharFile;
             i++;

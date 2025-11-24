@@ -15,6 +15,7 @@ static void loadSubgroddit(char* folderPath);
 static void loadPost(char* folderPath);
 static void loadComment(char* folderPath);
 static void loadVoting(char* folderPath);
+
 // --- Prototipe Helper SAVE ---
 static void saveUser(char* folderPath);
 static void saveSocial(char* folderPath);
@@ -24,7 +25,7 @@ static void saveCommentRecursive(FILE* file, CommentTree node, char* post_id, in
 static void saveComment(char* folderPath);
 static void saveVoting(char* folderPath);
 
-// Helper untuk mencari Post berdasarkan ID (di semua subgroddit)
+// Helper mencari Post Global
 Post* findPostGlobal(char* post_id) {
     SubgrodditAddress p = globalSubgroddits;
     Post* post;
@@ -39,25 +40,23 @@ Post* findPostGlobal(char* post_id) {
 }
 
 // ==========================================================
-// FUNGSI LOAD UTAMA
+// FUNGSI UTAMA
 // ==========================================================
 void loadAllConfig(char* folderPath) {
-    // Inisialisasi ADT
     createListUser(&globalUsers);
-    createGraph(100);
+    createGraph(MAX_USERS); 
     createListSubgroddit(&globalSubgroddits);
     CreateListVote(&globalVotes);
 
-    // Panggil Helper 
-    loadUser(folderPath);       // 1. Butuh user untuk semua
-    loadSocial(folderPath);     // 2. Butuh user
-    loadSubgroddit(folderPath); // 3. Butuh sub untuk post
-    loadPost(folderPath);       // 4. Butuh sub & user
-    loadComment(folderPath);    // 5. Butuh post & user
-    loadVoting(folderPath);     // 6. Butuh user, post, comment
+    // Urutan load penting
+    loadUser(folderPath);
+    loadSocial(folderPath);
+    loadSubgroddit(folderPath);
+    loadPost(folderPath);
+    loadComment(folderPath);
+    loadVoting(folderPath);
 
     globalSocialGraph.userCount = NEFF(globalUsers); 
-
     rebuildUserProfileCount(&globalUsers, &globalSubgroddits, &globalSocialGraph);
     
     printf(COLOR_GREEN "Pemuatan berhasil.\n" COLOR_RESET);
@@ -75,7 +74,7 @@ void saveAllConfig(char* folderPath) {
 }
 
 // ==========================================================
-// IMPLEMENTASI HELPER LOAD
+// IMPLEMENTASI LOAD
 // ==========================================================
 
 static void loadUser(char* folderPath) {
@@ -85,40 +84,37 @@ static void loadUser(char* folderPath) {
     
     file = fopen(filePath, "r");
     if (file == NULL) {
-        printf(COLOR_RED "Error: user.csv tidak ditemukan.\n" COLOR_RESET);
+        printf(COLOR_RED "Error: user.csv tidak ditemukan di %s.\n" COLOR_RESET, filePath);
         return;
     }
     
     START_FILE(file);
     printf("  Memuat user.csv...\n");
 
-    // Lewati 5 kolom header
-    for (int i = 0; i < 5; i++) { ADVWORD_FILE(); }
+    // Lewati Header (5 kolom) -> ADV 5 kali
+    for(int i=0; i<5; i++) ADVWORD_FILE();
 
-    // Loop data
     while (!EOP_FILE) {
+        if (currentWordFile.Length == 0) break; 
+
         User newUser;
+        // Kolom 1: ID (sudah ada di currentWordFile setelah loop header selesai dan ADVWORD dipanggil)
+        // TAPI: Karena loop header memanggil ADVWORD 5 kali, currentWordFile SEKARANG berisi DATA PERTAMA (User ID).
         wordToCString(currentWordFile, USER_ID(&newUser));
 
-        ADVWORD_FILE();
+        ADVWORD_FILE(); // Col 2: Username
         wordToCString(currentWordFile, USER_USERNAME(&newUser));
 
-        ADVWORD_FILE();
+        ADVWORD_FILE(); // Col 3: Password (mungkin di-quote)
         wordToCString(currentWordFile, USER_PASSWORD(&newUser));
 
-        ADVWORD_FILE();
+        ADVWORD_FILE(); // Col 4: Karma
         newUser.karma = wordToInteger(currentWordFile, 0);
 
-        // Pakai ADVWORD_UNTIL_NEWLINE untuk kolom terakhir
-        ADVWORD_UNTIL_NEWLINE(); 
+        ADVWORD_FILE(); // Col 5: Created At
         wordToCString(currentWordFile, USER_CREATEDAT(&newUser));
 
-        int len = strLen(USER_CREATEDAT(&newUser));
-        if (len > 0 && USER_CREATEDAT(&newUser)[len-1] == '\r') {
-            USER_CREATEDAT(&newUser)[len-1] = '\0';
-        }
-
-        // Inisialisasi counter
+        // Init counts
         USER_POSTCOUNT(&newUser) = 0;
         USER_COMMENTCOUNT(&newUser) = 0;
         USER_FOLLOWERSCOUNT(&newUser) = 0;
@@ -126,52 +122,34 @@ static void loadUser(char* folderPath) {
 
         insertLastUser(&globalUsers, newUser);
         
-        ADVWORD_FILE();
+        ADVWORD_FILE(); // Pindah ke ID baris berikutnya
     }
     fclose(file);
-}
-
-// Helper untuk mencari indeks user berdasarkan ID string
-static int findUserIndex(char* user_id) {
-    for (int i = 0; i < NEFF(globalUsers); i++) {
-        if (strCompare(USER_ID(&BUFFER(globalUsers)[i]), user_id)) {
-            return i;
-        }
-    }
-    return -1; // Tidak ditemukan
 }
 
 static void loadSocial(char* folderPath) {
     char filePath[200];
     FILE* file;
     conCatPath(filePath, folderPath, "social.csv");
-    
     file = fopen(filePath, "r");
-    if (file == NULL) {
-        printf(COLOR_RED "Error: social.csv tidak ditemukan.\n" COLOR_RESET);
-        return;
-    }
+    if (file == NULL) return;
 
     START_FILE(file);
     printf("  Memuat social.csv...\n");
 
-    // Lewati 2 kolom header
+    // Header: follower_id, following_id (2 kolom)
     ADVWORD_FILE(); ADVWORD_FILE(); 
 
     while (!EOP_FILE) {
-        char follower_id[10];
+        if (currentWordFile.Length == 0) break;
+
+        char follower_id[20];
         wordToCString(currentWordFile, follower_id);
 
-        ADVWORD_UNTIL_NEWLINE();
-        char following_id[10];
+        ADVWORD_FILE();
+        char following_id[20];
         wordToCString(currentWordFile, following_id);
 
-        int len = strLen(following_id);
-        if (len > 0 && following_id[len-1] == '\r') {
-            following_id[len-1] = '\0';
-        }
-
-        // Ubah ID string ke Indeks integer
         int followerIndex = searchUserId(globalUsers, follower_id);
         int followingIndex = searchUserId(globalUsers, following_id);
 
@@ -188,34 +166,25 @@ static void loadSubgroddit(char* folderPath) {
     char filePath[200];
     FILE* file;
     conCatPath(filePath, folderPath, "subgroddit.csv");
-    
     file = fopen(filePath, "r");
-    if (file == NULL) {
-        printf(COLOR_RED "Error: subgroddit.csv tidak ditemukan.\n" COLOR_RESET);
-        return;
-    }
+    if (file == NULL) return;
 
     START_FILE(file);
     printf("  Memuat subgroddit.csv...\n");
 
-    // Lewati 2 kolom header
+    // Header: subgroddit_id, name (2 kolom)
     ADVWORD_FILE(); ADVWORD_FILE();
 
     while (!EOP_FILE) {
+        if (currentWordFile.Length == 0) break;
+
         Subgroddit newSub;
         wordToCString(currentWordFile, newSub.subgroddit_id);
         
-        ADVWORD_UNTIL_NEWLINE();
+        ADVWORD_FILE();
         wordToCString(currentWordFile, newSub.name);
 
-        // PERBAIKAN: Hapus karakter \r jika ada
-        int len = strLen(newSub.name);
-        if (len > 0 && newSub.name[len-1] == '\r') {
-            newSub.name[len-1] = '\0';
-        }
-
         createListPost(&(newSub.posts));
-
         insertSubgroddit(&globalSubgroddits, newSub);
         
         ADVWORD_FILE();
@@ -227,48 +196,44 @@ static void loadPost(char* folderPath) {
     char filePath[200];
     FILE* file;
     conCatPath(filePath, folderPath, "post.csv");
-    
     file = fopen(filePath, "r");
-    if (file == NULL) {
-        printf(COLOR_RED "Error: post.csv tidak ditemukan.\n" COLOR_RESET);
-        return;
-    }
+    if (file == NULL) return;
 
     START_FILE(file);
     printf("  Memuat post.csv...\n");
 
-    // Lewati 8 kolom header
-    for (int i = 0; i < 8; i++) { ADVWORD_FILE(); }
+    // Header: post_id,subgroddit_id,author_id,title,content,created_at,upvotes,downvotes (8 kolom)
+    for(int i=0; i<8; i++) ADVWORD_FILE();
 
     while (!EOP_FILE) {
-        Post newPost;
+        if (currentWordFile.Length == 0) break;
 
+        Post newPost;
         wordToCString(currentWordFile, newPost.post_id);
-        ADVWORD_FILE();
-        wordToCString(currentWordFile, newPost.subgroddit_id); // Simpan ID subgroddit
-        ADVWORD_FILE();
-        wordToCString(currentWordFile, newPost.author_id);
-        ADVWORD_FILE();
+        
+        ADVWORD_FILE(); wordToCString(currentWordFile, newPost.subgroddit_id);
+        ADVWORD_FILE(); wordToCString(currentWordFile, newPost.author_id);
+        
+        ADVWORD_FILE(); // Title (Aman dengan parser baru)
         wordToCString(currentWordFile, newPost.title);
-        ADVWORD_FILE();
+        
+        ADVWORD_FILE(); // Content (Aman dengan parser baru)
         wordToCString(currentWordFile, newPost.content);
-        ADVWORD_FILE();
-        wordToCString(currentWordFile, newPost.created_at);
-        ADVWORD_FILE();
-        newPost.upvotes = wordToInteger(currentWordFile, 0);
-        ADVWORD_UNTIL_NEWLINE();
-        newPost.downvotes = wordToInteger(currentWordFile, 0);
+        
+        ADVWORD_FILE(); wordToCString(currentWordFile, newPost.created_at);
+        
+        ADVWORD_FILE(); newPost.upvotes = wordToInteger(currentWordFile, 0);
+        ADVWORD_FILE(); newPost.downvotes = wordToInteger(currentWordFile, 0);
+        
         newPost.comments = NULL;
         CreateCommentTree(&(newPost.comments));
 
-        // Cari subgroddit yang sesuai
         Subgroddit* s = getSubgrodditByID(&globalSubgroddits, newPost.subgroddit_id);
         if (s != NULL) {
             insertPost(&(s->posts), newPost);         
         }
         
-        ADVWORD_FILE();
-        
+        ADVWORD_FILE(); 
     }
     fclose(file);
 }
@@ -277,45 +242,39 @@ static void loadComment(char* folderPath) {
     char filePath[200];
     FILE* file;
     conCatPath(filePath, folderPath, "comment.csv");
-    
     file = fopen(filePath, "r");
-    if (file == NULL) {
-        printf(COLOR_RED "Error: comment.csv tidak ditemukan.\n" COLOR_RESET);
-        return;
-    }
+    if (file == NULL) return;
 
     START_FILE(file);
     printf("  Memuat comment.csv...\n");
     
-    // Lewati 7 kolom header
-    for (int i = 0; i < 7; i++) { ADVWORD_FILE(); }
+    // Header: comment_id,post_id,author_id,parent_comment_id,content,upvotes,downvotes (7 kolom)
+    for(int i=0; i<7; i++) ADVWORD_FILE();
 
     while (!EOP_FILE) {
+        if (currentWordFile.Length == 0) break;
+
         Comment newComment;
-        char post_id[10];
+        char post_id[20];
         int parent_id;
 
         newComment.comment_id = wordToInteger(currentWordFile, 0);
-        ADVWORD_FILE();
-        wordToCString(currentWordFile, post_id);
-        ADVWORD_FILE();
-        wordToCString(currentWordFile, newComment.author_id);
-        ADVWORD_FILE();
-        parent_id = wordToInteger(currentWordFile, 0);
-        ADVWORD_FILE();
+        ADVWORD_FILE(); wordToCString(currentWordFile, post_id);
+        ADVWORD_FILE(); wordToCString(currentWordFile, newComment.author_id);
+        ADVWORD_FILE(); parent_id = wordToInteger(currentWordFile, 0);
+        
+        ADVWORD_FILE(); // Content (Aman dengan parser baru)
         wordToCString(currentWordFile, newComment.content);
-        ADVWORD_FILE();
-        newComment.upvotes = wordToInteger(currentWordFile, 0);
-        ADVWORD_UNTIL_NEWLINE();
-        newComment.downvotes = wordToInteger(currentWordFile, 0);
+        
+        ADVWORD_FILE(); newComment.upvotes = wordToInteger(currentWordFile, 0);
+        ADVWORD_FILE(); newComment.downvotes = wordToInteger(currentWordFile, 0);
 
-        // Cari Post yang sesuai
         Post* p = findPostGlobal(post_id);
         if (p != NULL) {
             TreeInsertComment(&(p->comments), newComment, parent_id);
         }
         
-        ADVWORD_FILE();
+        ADVWORD_FILE(); 
     }
     fclose(file);
 }
@@ -324,56 +283,41 @@ static void loadVoting(char* folderPath) {
     char filePath[200];
     FILE* file;
     conCatPath(filePath, folderPath, "voting.csv");
-    
     file = fopen(filePath, "r");
-    if (file == NULL) {
-        printf(COLOR_RED "Error: voting.csv tidak ditemukan.\n" COLOR_RESET);
-        return;
-    }
+    if (file == NULL) return;
 
     START_FILE(file);
     printf("  Memuat voting.csv...\n");
 
-    // Lewati 4 kolom header
-    for (int i = 0; i < 4; i++) { ADVWORD_FILE(); }
+    // Header: user_id,target_type,target_id,vote_type (4 kolom)
+    for(int i=0; i<4; i++) ADVWORD_FILE();
 
     while (!EOP_FILE) {
+        if (currentWordFile.Length == 0) break;
+
         Vote newVote;
         wordToCString(currentWordFile, newVote.userID);
         
         ADVWORD_FILE();
-        if (wordStrCompare(currentWordFile, "POST")) {
-            newVote.targetType = VOTE_POST;
-        } else {
-            newVote.targetType = VOTE_COMMENT;
-        }
+        if (wordStrCompare(currentWordFile, "POST")) newVote.targetType = VOTE_POST;
+        else newVote.targetType = VOTE_COMMENT;
         
         ADVWORD_FILE();
+        wordToCString(currentWordFile, newVote.targetID);
 
-        // menyalin dulu ke string
-        char voteTypeStr[20];
-        wordToCString(currentWordFile, voteTypeStr);
-
-        int len = strLen(voteTypeStr);
-        if (len > 0 && voteTypeStr[len-1] == '\r') {
-            voteTypeStr[len-1] = '\0';
-        }
-
-        if (strCompare(voteTypeStr, "UPVOTE")) {
-            newVote.voteType = UPVOTE;
-        } else {
-            newVote.voteType = DOWNVOTE;
-        }
+        ADVWORD_FILE();
+        if (wordStrCompare(currentWordFile, "UPVOTE")) newVote.voteType = UPVOTE;
+        else newVote.voteType = DOWNVOTE;
 
         insertLastVote(newVote);
         
-        ADVWORD_FILE();
+        ADVWORD_FILE(); 
     }
     fclose(file);
 }
 
 // ==========================================================
-// IMPLEMENTASI HELPER SAVE
+// IMPLEMENTASI SAVE (UPDATED - Handling Quotes)
 // ==========================================================
 
 static void saveUser(char* folderPath) {
@@ -383,17 +327,17 @@ static void saveUser(char* folderPath) {
     
     file = fopen(filePath, "w");
     if (file == NULL) {
-        printf(COLOR_RED "Error: Gagal membuat user.csv untuk SAVE.\n" COLOR_RESET);
+        printf(COLOR_RED "Error: Gagal membuat user.csv.\n" COLOR_RESET);
         return;
     }
     
     printf("  Menyimpan user.csv...\n");
     fprintf(file, "user_id,username,password,karma,created_at\n");
     
-    // Loop data dari memori (variabel global)
     for (int i = 0; i < NEFF(globalUsers); i++) {
         User u = globalUsers.buffer[i];
-        fprintf(file, "%s,%s,%s,%d,%s\n",
+        // Password di-quote untuk keamanan koma
+        fprintf(file, "%s,%s,\"%s\",%d,%s\n",
             USER_ID(&u), USER_USERNAME(&u), USER_PASSWORD(&u), USER_KARMA(&u), USER_CREATEDAT(&u)
         );
     }
@@ -406,20 +350,14 @@ static void saveSocial(char* folderPath) {
     conCatPath(filePath, folderPath, "social.csv");
     
     file = fopen(filePath, "w");
-    if (file == NULL) {
-        printf(COLOR_RED "Error: Gagal membuat social.csv untuk SAVE.\n" COLOR_RESET);
-        return;
-    }
+    if (file == NULL) return;
     
     printf("  Menyimpan social.csv...\n");
-    fprintf(file, "follower_id,following_id\n");
+    fprintf(file, "user_id,following_id\n");
     
-    // Loop matriks graph
     for (int i = 0; i < globalSocialGraph.userCount; i++) {
         for (int j = 0; j < globalSocialGraph.userCount; j++) {
-            // Jika user 'i' follow user 'j'
             if (globalSocialGraph.matrix[i][j]) {
-                // Ambil ID string dari indeks
                 char* follower_id = USER_ID(&BUFFER(globalUsers)[i]);
                 char* following_id = USER_ID(&BUFFER(globalUsers)[j]);
                 fprintf(file, "%s,%s\n", follower_id, following_id);
@@ -433,17 +371,11 @@ static void saveSubgroddit(char* folderPath) {
     char filePath[200];
     FILE* file;
     conCatPath(filePath, folderPath, "subgroddit.csv");
-    
     file = fopen(filePath, "w");
-    if (file == NULL) {
-        printf(COLOR_RED "Error: Gagal membuat subgroddit.csv untuk SAVE.\n" COLOR_RESET);
-        return;
-    }
+    if (file == NULL) return;
     
     printf("  Menyimpan subgroddit.csv...\n");
     fprintf(file, "subgroddit_id,name\n");
-    
-
     
     SubgrodditAddress s = globalSubgroddits;
     while (s != NIL) {
@@ -457,24 +389,21 @@ static void savePost(char* folderPath) {
     char filePath[200];
     FILE* file;
     conCatPath(filePath, folderPath, "post.csv");
-    
     file = fopen(filePath, "w");
-    if (file == NULL) {
-        printf(COLOR_RED "Error: Gagal membuat post.csv untuk SAVE.\n" COLOR_RESET);
-        return;
-    }
+    if (file == NULL) return;
     
     printf("  Menyimpan post.csv...\n");
     fprintf(file, "post_id,subgroddit_id,author_id,title,content,created_at,upvotes,downvotes\n");
             
-    // Loop ganda: (setiap subgroddit, lalu setiap post di dalamnya)
     SubgrodditAddress s = globalSubgroddits;
     while (s != NIL) {
         PostAddress p = INFO(s).posts;
         while (p != NIL) {
-            fprintf(file, "%s,%s,%s,%s,%s,%s,%d,%d\n",
-                INFO(p).post_id, INFO(p).subgroddit_id, INFO(p).author_id, INFO(p).title, 
-                INFO(p).content, INFO(p).created_at, INFO(p).upvotes, INFO(p).downvotes
+            // Title dan Content DI-QUOTE ("%s")
+            fprintf(file, "%s,%s,%s,\"%s\",\"%s\",%s,%d,%d\n",
+                INFO(p).post_id, INFO(p).subgroddit_id, INFO(p).author_id, 
+                INFO(p).title, INFO(p).content, INFO(p).created_at, 
+                INFO(p).upvotes, INFO(p).downvotes
             );
             p = NEXT(p);
         }
@@ -483,30 +412,17 @@ static void savePost(char* folderPath) {
     fclose(file);
 }
 
-/* Helper rekursif untuk save_Comment */
 static void saveCommentRecursive(FILE* file, CommentTree node, char* post_id, int parent_id) {
-    if (node == NULL) {
-        return; // Basis
-    }
+    if (node == NULL) return;
 
-    // 1. Proses node saat ini
     Comment c = node->data;
-    fprintf(file, "%d,%s,%s,%d,%s,%d,%d\n",
-        c.comment_id,
-        post_id,
-        c.author_id,
-        parent_id, // 'parent_id' didapat dari pemanggil
-        c.content,
-        c.upvotes,
-        c.downvotes
+    // Content DI-QUOTE ("%s")
+    fprintf(file, "%d,%s,%s,%d,\"%s\",%d,%d\n",
+        c.comment_id, post_id, c.author_id, parent_id, 
+        c.content, c.upvotes, c.downvotes
     );
 
-    // 2. Rekursif ke anak (firstChild)
-    // Parent dari anak adalah node saat ini (c.comment_id)
     saveCommentRecursive(file, node->firstChild, post_id, c.comment_id);
-
-    // 3. Rekursif ke saudara (nextSibling)
-    // Parent dari saudara sama dengan parent dari node ini
     saveCommentRecursive(file, node->nextSibling, post_id, parent_id);
 }
 
@@ -514,17 +430,12 @@ static void saveComment(char* folderPath) {
     char filePath[200];
     FILE* file;
     conCatPath(filePath, folderPath, "comment.csv");
-    
     file = fopen(filePath, "w");
-    if (file == NULL) {
-        printf(COLOR_RED "Error: Gagal membuat comment.csv untuk SAVE.\n" COLOR_RESET);
-        return;
-    }
+    if (file == NULL) return;
     
     printf("  Menyimpan comment.csv...\n");
     fprintf(file, "comment_id,post_id,author_id,parent_comment_id,content,upvotes,downvotes\n");
     
-    // Loop ganda (semua sub, semua post)
     SubgrodditAddress s = globalSubgroddits;
     while (s != NIL) {
         PostAddress p = INFO(s).posts;
@@ -541,28 +452,21 @@ static void saveVoting(char* folderPath) {
     char filePath[200];
     FILE* file;
     conCatPath(filePath, folderPath, "voting.csv");
-    
     file = fopen(filePath, "w");
-    if (file == NULL) {
-        printf(COLOR_RED "Error: Gagal membuat voting.csv untuk SAVE.\n" COLOR_RESET);
-        return;
-    }
+    if (file == NULL) return;
     
     printf("  Menyimpan voting.csv...\n");
     fprintf(file, "user_id,target_type,target_id,vote_type\n");
 
     VoteAddress p = globalVotes.first;
-
     while (p != NULL) {
         Vote v = p->info; 
-        
         char* targetTypeStr = (v.targetType == VOTE_POST) ? "POST" : "COMMENT";
         char* voteTypeStr = (v.voteType == UPVOTE) ? "UPVOTE" : "DOWNVOTE";
         
         fprintf(file, "%s,%s,%s,%s\n",
             v.userID, targetTypeStr, v.targetID, voteTypeStr
         );
-
         p = p->next;
     }
     fclose(file);
