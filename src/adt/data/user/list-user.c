@@ -51,11 +51,11 @@ int searchUserId(ListUser l, char* userId){
     }
 }
 
-char* findPasswordByUsername(ListUser l, char* username){
-    int index = searchUserUsername(l, username);
+char* findPasswordByUsername(ListUser *l, char* username){
+    int index = searchUserUsername(*l, username);
 
     if(index != -1){
-        return USER_PASSWORD(&ELMT(l, index));
+        return USER_PASSWORD(&ELMT(*l, index));
     } else {
         return NULL; // password tidak ditemukan (karena username tidak ditemukan)
     }

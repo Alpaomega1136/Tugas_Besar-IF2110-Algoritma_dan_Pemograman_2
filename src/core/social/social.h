@@ -2,6 +2,7 @@
 #define SOCIAL_H
 
 #include "../../adt/data/graph.h"
+#include "core/pengguna/pengguna.h"
 
 extern ListUser globalUsers;
 extern GraphSocial globalSocialGraph;

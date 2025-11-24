@@ -8,7 +8,7 @@ void handleFollower(Word* buffer, int wordCount){
     }
 
     // Cek apakah ada user yang login (Safety Check)
-    if (currentUser == NULL) {
+    if (loginState.isLoggedIn == false) {
         printf("Anda belum login! Silakan login terlebih dahulu.\n");
         return;
     }
@@ -52,7 +52,7 @@ void handleFollowing(Word* buffer, int wordCount){
     }
 
     // Cek apakah ada user yang login (Safety Check)
-    if (currentUser == NULL) {
+    if (loginState.isLoggedIn == false) {
         printf("Anda belum login! Silakan login terlebih dahulu.\n");
         return;
     }
@@ -96,7 +96,7 @@ void handleFollow(Word* buffer, int wordCount){
     }
 
     // Cek apakah ada user yang login (Safety Check)
-    if (currentUser == NULL) {
+    if (loginState.isLoggedIn == false) {
         printf("Anda belum login! Silakan login terlebih dahulu.\n");
         return;
     }
@@ -112,7 +112,7 @@ void handleFollow(Word* buffer, int wordCount){
     }
 
     char* targetID = target->userId;
-    char* authorID = currentUser->userId;
+    char* authorID = getUserByUsername(&globalUsers, loginState.currentUsername)->userId;
 
     // Cek Self-Follow
     if(strCompareSensitive(targetID, authorID)){
@@ -160,7 +160,7 @@ void handleUnfollow(Word* buffer, int wordCount){
     }
 
     char* targetID = target->userId;
-    char* authorID = currentUser->userId;
+    char* authorID = getUserByUsername(&globalUsers, loginState.currentUsername)->userId;
 
     // Cek Self-Follow
     if(strCompareSensitive(targetID, authorID)){

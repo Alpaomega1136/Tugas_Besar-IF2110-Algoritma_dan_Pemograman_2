@@ -41,7 +41,7 @@ void insertVote(Vote newVote)
     }
 
     // Self-Voting
-    if (strCompareSensitive(authorID, currentUser->userId) == 0) {
+    if (strCompareSensitive(authorID, getUserByUsername(&globalUsers, loginState.currentUsername)->userId) == 0) {
         printf("Tidak bisa vote konten sendiri.\n");
         return;
     }

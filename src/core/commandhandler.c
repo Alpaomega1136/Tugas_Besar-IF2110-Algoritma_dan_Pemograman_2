@@ -10,20 +10,6 @@ extern User* currentUser;
 
 const char* CONFIG_BASE_PATH = "Data";
 
-static void handleTestAngka(Word* buffer, int word_count) {
-    printf(COLOR_CYAN "Mulai tes angka:\n" COLOR_RESET);
-    for (int i = 1; i < word_count; i++) {
-        printf("  Kata ke-%d: ", i);
-        if(isInteger(buffer[i])){
-            printf(COLOR_GREEN "nilai integer -> %d\n" COLOR_RESET, wordToInteger(buffer[i], 0));
-        } else {
-            char tempStr[100];
-            wordToCString(buffer[i], tempStr);
-            printf(COLOR_YELLOW "string -> %s\n" COLOR_RESET, tempStr);
-        }
-    }
-}
-
 static void handleSave(Word* buffer, int word_count) {
     delay(1000);
     if (word_count != 1) {
@@ -356,7 +342,6 @@ void handleUndoPost(Word* buffer, int wordCount){
 
 
 static CommandMapping command_map[] = {
-    {"TEST_ANGKA", handleTestAngka},
     {"SAVE", handleSave},
     {"LOAD", handleLoad},
     {"REGISTER", handleRegister},
