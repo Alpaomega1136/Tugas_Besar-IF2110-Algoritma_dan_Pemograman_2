@@ -56,14 +56,12 @@
   "C_Cpp_Runner.showCompilationTime": false,
   "C_Cpp_Runner.useLinkTimeOptimization": false,
   "C_Cpp_Runner.msvcSecureNoWarnings": false,
+
   "files.associations": {
     "TUI.C": "cpp",
-<<<<<<< Updated upstream
+    "stdio.h": "c",
     "list-user.h": "c",
     "database.h": "c",
     "comment.h": "c"
-=======
-    "list-user.h": "c"
->>>>>>> Stashed changes
   }
 }
