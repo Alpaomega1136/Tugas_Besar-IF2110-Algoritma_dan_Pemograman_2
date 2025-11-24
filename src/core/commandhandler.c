@@ -135,6 +135,11 @@ void handleCreateSubgroddit(Word* buffer, int word_count) {
 }
 
 void handleShowSubgroddits(Word* buffer, int word_count) {
+    if(!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
+        return;
+    }
+
     displaySubgrodditNames(&globalSubgroddits);
 }
 
@@ -224,6 +229,13 @@ void handleViewSubgroddit(Word* buffer, int word_count){
 }
 
 void handleUpComment(Word* buffer, int wordCount){
+
+    if(!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
+        return;
+    }
+
+    // Cek jumlah masukan user
     boolean a = true;
     // validasiAwal(wordCount, &a); // Pastikan fungsi ini ada atau gunakan logika manual
     if (!a) return;
@@ -245,6 +257,12 @@ void handleUpComment(Word* buffer, int wordCount){
 }
 
 void handleDownComment(Word* buffer, int wordCount){
+
+    if(!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
+        return;
+    }
+
     boolean a = true;
     // validasiAwal(wordCount, &a);
     if (!a) return;
@@ -265,6 +283,12 @@ void handleDownComment(Word* buffer, int wordCount){
 }
 
 void handleUndoComment(Word* buffer, int wordCount){
+
+    if(!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
+        return;
+    }
+
     boolean a = true;
     // validasiAwal(wordCount, &a);
     if (!a) return;
@@ -276,6 +300,13 @@ void handleUndoComment(Word* buffer, int wordCount){
 }
 
 void handleUpPost(Word* buffer, int wordCount){
+
+    if(!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
+        return;
+    }
+
+    // Cek jumlah masukan user
     boolean a = true;
     // validasiAwal(wordCount, &a);
     if (!a) return;
@@ -299,6 +330,13 @@ void handleUpPost(Word* buffer, int wordCount){
 }
 
 void handleDownPost(Word* buffer, int wordCount){
+
+    if(!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
+        return;
+    }
+
+    // Cek jumlah masukan user
     boolean a = true;
     // validasiAwal(wordCount, &a);
     if (!a) return;
@@ -321,6 +359,12 @@ void handleDownPost(Word* buffer, int wordCount){
 }
 
 void handleUndoPost(Word* buffer, int wordCount){
+
+    if(!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
+        return;
+    }
+    
     boolean a = true;
     // validasiAwal(wordCount, &a);
     if (!a) return;
@@ -340,31 +384,35 @@ static CommandMapping command_map[] = {
     {"PROFILE", handleProfile},
     {"LOGOUT", handleLogout},
     
-    // Post Voting
+    // Post Voting (Implementasi di vote.c)
     {"UPVOTE_POST", handleUpPost},
     {"DOWNVOTE_POST", handleDownPost},
     {"UNDO_VOTE_POST", handleUndoPost},
 
-    // Comment Voting
+    // Comment Voting (Implementasi di vote.c)
     {"UPVOTE_COMMENT", handleUpComment},
     {"DOWNVOTE_COMMENT", handleDownComment},
     {"UNDO_VOTE_COMMENT", handleUndoComment},
 
-    // --- TAMBAHKAN BAGIAN INI ---
+    // Post Management (Implementasi di post_core.c)
     {"POST", handlePost},
     {"VIEW_POST", handleViewPost},
     {"DELETE_POST", handleDeletePost},
 
-    // --- DAFTARKAN COMMENT ---
+    // Comment Management (Implementasi di comment.c)
     {"COMMENT", handleComment},
     {"DELETE_COMMENT", handleDeleteComment},
 
+    // Social (Implementasi di social.c)
     {"FOLLOW", handleFollow},
     {"UNFOLLOW", handleUnfollow},
     {"FOLLOWERS", handleFollower},
     {"FOLLOWING", handleFollowing},
+    
+    // Subgroddit
     {"CREATE_SUBGRODDIT", handleCreateSubgroddit},
-    {"SHOW_SUBGRODDITS", handleShowSubgroddits}
+    {"SHOW_SUBGRODDITS", handleShowSubgroddits},
+    {"VIEW_SUBGRODDIT", handleViewSubgroddit}
 };
 
 

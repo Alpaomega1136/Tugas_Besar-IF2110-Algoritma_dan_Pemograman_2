@@ -5,6 +5,19 @@
 
 LoginState loginState;
 
+void readLineWords(char* dest) {
+
+    STARTWORD();
+    if (EndWord) {
+        return;
+    }
+
+    while (!EndWord) {
+        wordToCString(currentWord, dest);
+        ADVWORD();
+    }
+}
+
 void formatCurrentTime(char* dest){
     time_t now = time(NULL);
     struct tm* timeInfo = localtime(&now);
@@ -37,53 +50,37 @@ void registerUser(ListUser *l, LoginState *loginState){
     char username[256];
     char password[21];
 
-    printf(COLOR_YELLOW "Masukkan username: \n" COLOR_RESET);
-
-    STARTWORD();
-
-    if(!EndWord){
-        wordToCString(currentWord, username);
-    }
-
-    // Maksimal 255 karakter (username), tidak boleh kosong, dan username wajib unik
-    while(currentWord.Length > 255 || EndWord || searchUserUsername(*l, username) != -1){
-        if(EndWord){
-            printf(COLOR_RED "Error: Username tidak boleh kosong\n" COLOR_RESET);
-        } else if(currentWord.Length > 255) {
-            printf(COLOR_RED "Error: Username terlalu panjang (maksimal 255 karakter), silahkan coba ulangi.\n" COLOR_RESET);
-        } else {
-            printf(COLOR_RED "Maaf, username %s sudah terdaftar :(. Harap pilih username yang lain\n" COLOR_RESET, username);
-        }
+    /* Input username */
+    while (true) {
         printf(COLOR_YELLOW "Masukkan username: \n" COLOR_RESET);
-        STARTWORD();
+        readLineWords(username);
 
-        if(!EndWord){
-            wordToCString(currentWord, username);
-        }
-    }
-
-    // Input password
-    printf(COLOR_YELLOW "Masukkan kata sandi: \n" COLOR_RESET);
-    STARTWORD();
-
-    if(!EndWord){
-        wordToCString(currentWord, password);
-    }
-
-    // Maksimal 20 karakter (password), minimal 8 karakter, dan tidak boleh kosong
-    while(currentWord.Length > 20 || currentWord.Length < 8 || EndWord){
-        if(currentWord.Length > 20){
-            printf(COLOR_RED "Error: Password terlalu panjang (maksimal 20 karakter), silahkan coba ulangi.\n" COLOR_RESET);
-        } else if(currentWord.Length < 8){
-            printf(COLOR_RED "Error: Password terlalu pendek (minimal 8 karakter), silahkan coba ulangi.\n" COLOR_RESET);
+        // username tidak boleh kosong, maksimal 255 karakter, dan wajib unik
+        if (strLen(username) == 0) {
+            printf(COLOR_RED "Error: username tidak boleh kosong.\n" COLOR_RESET);
+        } else if (strLen(username) > 255) {
+            printf(COLOR_RED "Error: username terlalu panjang (maks 255).\n" COLOR_RESET);
+        } else if (searchUserUsername(*l, username) != -1) {
+            printf(COLOR_RED "Error: username '%s' sudah terdaftar.\n" COLOR_RESET, username);
         } else {
-            printf(COLOR_RED "Error: Password tidak boleh kosong\n" COLOR_RESET);
+            break;
         }
-        printf(COLOR_YELLOW "Masukkan kata sandi: \n" COLOR_RESET);
-        STARTWORD();
+    }
 
-        if(!EndWord){
-            wordToCString(currentWord, password);
+    /* Input password */
+    while (true) {
+        printf(COLOR_YELLOW "Masukkan password: \n" COLOR_RESET);
+        readLineWords(password);
+
+        // password tidak boleh kosong, minimal 8, dan maksimal 20 karakter
+        if (strLen(password) == 0) {
+            printf(COLOR_RED "Error: password tidak boleh kosong.\n" COLOR_RESET);
+        } else if (strLen(password) < 8) {
+            printf(COLOR_RED "Error: password terlalu pendek (min 8).\n" COLOR_RESET);
+        } else if (strLen(password) > 20) {
+            printf(COLOR_RED "Error: password terlalu panjang (maks 20).\n" COLOR_RESET);
+        } else {
+            break;
         }
     }
 
@@ -131,53 +128,37 @@ void loginUser(ListUser *l, LoginState *loginState){
     char username[256];
     char password[21];
 
-    printf(COLOR_YELLOW "Masukkan username: \n" COLOR_RESET);
-
-    STARTWORD();
-
-    if(!EndWord){
-        wordToCString(currentWord, username);
-    }
-
-    // Maksimal 255 karakter (username), tidak boleh kosong, dan username harus terdaftar (hasil searchUserUsername tidak boleh -1)
-    while(currentWord.Length > 255 || EndWord || searchUserUsername(*l, username) == -1){
-        if(EndWord){
-            printf(COLOR_RED "Error: Username tidak boleh kosong\n" COLOR_RESET);
-        } else if(currentWord.Length > 255) {
-            printf(COLOR_RED "Error: Username terlalu panjang (maksimal 255 karakter), silahkan coba ulangi.\n" COLOR_RESET);
-        } else {
-            printf(COLOR_RED "Maaf, username %s belum terdaftar :(. Harap masukkan username yang sudah terdaftar\n" COLOR_RESET, username);
-        }
+    /* Input username */
+    while (true) {
         printf(COLOR_YELLOW "Masukkan username: \n" COLOR_RESET);
-        STARTWORD();
+        readLineWords(username);
 
-        if(!EndWord){
-            wordToCString(currentWord, username);
-        }
-    }
-
-    // Input password
-    printf(COLOR_YELLOW "Masukkan kata sandi: \n" COLOR_RESET);
-    STARTWORD();
-
-    if(!EndWord){
-        wordToCString(currentWord, password);
-    }
-
-    // Maksimal 20 karakter (password), minimal 8 karakter, dan tidak boleh kosong
-    while(currentWord.Length > 20 || currentWord.Length < 8 || EndWord){
-        if(currentWord.Length > 20){
-            printf(COLOR_RED "Error: Password terlalu panjang (maksimal 20 karakter), silahkan coba ulangi.\n" COLOR_RESET);
-        } else if(currentWord.Length < 8){
-            printf(COLOR_RED "Error: Password terlalu pendek (minimal 8 karakter), silahkan coba ulangi.\n" COLOR_RESET);
+        // username tidak boleh kosong, maksimal 255 karakter, dan wajib terdaftar
+        if (strLen(username) == 0) {
+            printf(COLOR_RED "Error: username tidak boleh kosong.\n" COLOR_RESET);
+        } else if (strLen(username) > 255) {
+            printf(COLOR_RED "Error: username terlalu panjang (maks 255).\n" COLOR_RESET);
+        } else if (searchUserUsername(*l, username) == -1) {
+            printf(COLOR_RED "Error: username '%s' sudah terdaftar.\n" COLOR_RESET, username);
         } else {
-            printf(COLOR_RED "Error: Password tidak boleh kosong\n" COLOR_RESET);
+            break;
         }
-        printf(COLOR_YELLOW "Masukkan kata sandi: \n" COLOR_RESET);
-        STARTWORD();
+    }
 
-        if(!EndWord){
-            wordToCString(currentWord, password);
+    /* Input password */
+    while (true) {
+        printf(COLOR_YELLOW "Masukkan password: \n" COLOR_RESET);
+        readLineWords(password);
+
+        // password tidak boleh kosong, minimal 8, dan maksimal 20 karakter
+        if (strLen(password) == 0) {
+            printf(COLOR_RED "Error: password tidak boleh kosong.\n" COLOR_RESET);
+        } else if (strLen(password) < 8) {
+            printf(COLOR_RED "Error: password terlalu pendek (min 8).\n" COLOR_RESET);
+        } else if (strLen(password) > 20) {
+            printf(COLOR_RED "Error: password terlalu panjang (maks 20).\n" COLOR_RESET);
+        } else {
+            break;
         }
     }
 
