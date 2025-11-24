@@ -147,12 +147,20 @@ void conCatPath(char* dest,const char* path1, char* path2) {
 int strToInt(char* str) {
     int num = 0;
     int i = 0;
-    while (str[i] != '\0') {
-        num = num*10 + (str[i] - 48);
+    int sign = 1; // Default positif
+
+    // Cek tanda negatif
+    if (str[0] == '-') {
+        sign = -1;
         i++;
     }
 
-    return num;
+    while (str[i] != '\0') {
+        num = num * 10 + (str[i] - '0'); // Menggunakan '0' lebih aman daripada 48
+        i++;
+    }
+
+    return num * sign;
 }
 
 void intToStr(int num, int digit, char* dest) {

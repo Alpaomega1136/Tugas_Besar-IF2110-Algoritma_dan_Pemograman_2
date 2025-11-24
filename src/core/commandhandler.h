@@ -12,6 +12,7 @@
 #include "core/social/social.h"
 #include "core/vote/vote.h"
 #include "core/comment/comment.h"
+#include "core/post/post.h"
 
 typedef void (*CommandHandlerFunc)(Word* buffer, int word_count);
 
