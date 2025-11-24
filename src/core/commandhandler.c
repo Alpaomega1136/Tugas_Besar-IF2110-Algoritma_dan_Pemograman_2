@@ -91,10 +91,6 @@ void handleCreateSubgroddit(Word* buffer, int word_count) {
         printf(COLOR_RED "Perintah salah. Gunakan: CREATE_SUBGRODDIT [NAME];\n" COLOR_RESET);
         return;
     }
-    if (currentUser != NULL) {
-        printf(COLOR_RED "Anda harus keluar terlebih dahulu untuk melakukan perintah ini.\n" COLOR_RESET);
-        return;
-    }
     
     if (buffer[1].TabWord[0] =='\0') {
         printf(COLOR_RED "Nama Subgroddit tidak boleh kosong.\n" COLOR_RESET);
@@ -130,6 +126,11 @@ void handleCreateSubgroddit(Word* buffer, int word_count) {
 }
 
 void handleShowSubgroddits(Word* buffer, int word_count) {
+    if(!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
+        return;
+    }
+
     displaySubgrodditNames(&globalSubgroddits);
 }
 
@@ -194,10 +195,6 @@ void handleViewSubgroddit(Word* buffer, int word_count){
         printf(COLOR_RED "Perintah salah. Gunakan: VIEW_SUBGRODDIT [NAME] [MODE] [ORDER];\n" COLOR_RESET);
         return;
     }
-    if (currentUser != NULL) {
-        printf(COLOR_RED "Anda harus keluar terlebih dahulu untuk melakukan perintah ini.\n" COLOR_RESET);
-        return;
-    }
 
     if (!(strCompareSensitive(buffer[2].TabWord, "HOT") || strCompareSensitive(buffer[2].TabWord, "NEW"))) {
         printf(COLOR_RED "Mode %s tidak dikenali!\n" COLOR_RESET, buffer[2].TabWord);
@@ -222,6 +219,12 @@ void handleViewSubgroddit(Word* buffer, int word_count){
     displayPostsInSubgroddit(s, &globalUsers, &loginState, hot, asc);
 }
 void handleUpComment(Word* buffer, int wordCount){
+
+    if(!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
+        return;
+    }
+
     // Cek jumlah masukan user
     boolean a = true;
     validasiAwal(wordCount, &a);
@@ -247,6 +250,12 @@ void handleUpComment(Word* buffer, int wordCount){
 }
 
 void handleDownComment(Word* buffer, int wordCount){
+
+    if(!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
+        return;
+    }
+
     boolean a = true;
     validasiAwal(wordCount, &a);
     if (!a) return;
@@ -271,6 +280,12 @@ void handleDownComment(Word* buffer, int wordCount){
 }
 
 void handleUndoComment(Word* buffer, int wordCount){
+
+    if(!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
+        return;
+    }
+
     boolean a = true;
     validasiAwal(wordCount, &a);
     if (!a) return;
@@ -282,6 +297,12 @@ void handleUndoComment(Word* buffer, int wordCount){
 }
 
 void handleUpPost(Word* buffer, int wordCount){
+
+    if(!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
+        return;
+    }
+
     // Cek jumlah masukan user
     boolean a = true;
     validasiAwal(wordCount, &a);
@@ -306,6 +327,12 @@ void handleUpPost(Word* buffer, int wordCount){
 }
 
 void handleDownPost(Word* buffer, int wordCount){
+
+    if(!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
+        return;
+    }
+
     // Cek jumlah masukan user
     boolean a = true;
     validasiAwal(wordCount, &a);
@@ -330,6 +357,12 @@ void handleDownPost(Word* buffer, int wordCount){
 }
 
 void handleUndoPost(Word* buffer, int wordCount){
+
+    if(!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
+        return;
+    }
+    
     boolean a = true;
     validasiAwal(wordCount, &a);
     if (!a) return;
@@ -357,7 +390,8 @@ static CommandMapping command_map[] = {
     {"FOLLOWERS", handleFollower},
     {"FOLLOWING", handleFollowing},
     {"CREATE_SUBGRODDIT", handleCreateSubgroddit},
-    {"SHOW_SUBGRODDITS", handleShowSubgroddits}
+    {"SHOW_SUBGRODDITS", handleShowSubgroddits},
+    {"VIEW_SUBGRODDIT", handleViewSubgroddit}
     // ... 
 };
 
