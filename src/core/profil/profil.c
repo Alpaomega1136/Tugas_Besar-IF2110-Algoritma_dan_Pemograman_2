@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "profil.h"
+#include "core/database.h"
 
 void profile(LoginState *loginState, ListUser *l, GraphSocial *g, ListSubgroddit *s, char* usernameTarget){
 

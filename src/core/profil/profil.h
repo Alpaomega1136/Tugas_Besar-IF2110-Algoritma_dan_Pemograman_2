@@ -3,13 +3,12 @@
 
 #include "adt/boolean.h"
 #include "adt/data/user/list-user.h"
-#include "adt/data/social.h"
+#include "adt/data/graph.h"
 #include "adt/data/post.h"
-#include "adt/data/comment.h"
+#include "adt/data/commenting.h"
 #include "utils/string.h"
 #include "utils/TextUserInterface.h"
 #include "core/pengguna/pengguna.h"
-#include "core/database.h"
 
 /*
  * Menjalankan perintah profile

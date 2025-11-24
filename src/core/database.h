@@ -6,15 +6,17 @@
 #include <stdio.h> 
 // ADT yang digunakan
 #include "adt/data/user/list-user.h"
-#include "adt/data/social.h"
+#include "adt/data/graph.h"
 #include "adt/data/subgroddit.h"
 #include "adt/data/voting.h"
+#include "adt/data/commenting.h"
 
 #include "core/profil/profil.h"
 
 extern ListUser globalUsers;
 extern GraphSocial globalSocialGraph;
 extern ListSubgroddit globalSubgroddits;
+extern CommentTree globalComments;
 extern ListVote globalVotes;
 extern User* currentUser; 
 

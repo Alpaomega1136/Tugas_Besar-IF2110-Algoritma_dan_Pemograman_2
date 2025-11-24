@@ -129,17 +129,17 @@ ListPost sortListPostByDate(ListPost *list, boolean asc) {
 }
 
 
-Post* getPostByID(ListPost* list, char* id) {
-    if ((*list) == NIL) {
-        return NULL;
-    }
-    else if (comparePostID(INFO(*list), id)) {
-        return &INFO(*list);
-    }
-    else {
-        return getPostByID(&NEXT(*list), id);
-    }
-}
+// Post* getPostByID(ListPost* list, char* id) {
+//     if ((*list) == NIL) {
+//         return NULL;
+//     }
+//     else if (comparePostID(INFO(*list), id)) {
+//         return &INFO(*list);
+//     }
+//     else {
+//         return getPostByID(&NEXT(*list), id);
+//     }
+// }
 
 void displayListPostIDs(ListPost* list) {
     PostAddress p = *list;
@@ -157,4 +157,51 @@ void displayPostHeaderHot(Post* p, ListUser* list) {
 void displayPostHeaderNew(Post* p, ListUser* list) {
     int idx = searchUserId(*list, p->author_id);
     printf("[%s] %s (%s) - oleh %s\n", p->post_id, p->title, p->created_at, list->buffer[idx].username);
+}
+
+// helper untuk getPostByID
+Post *searchPostInList(ListPost list, char *id)
+{
+    if (list == NIL)
+    {
+        return NULL;
+    }
+    if (strCompare(id, INFO(list).post_id))
+    {
+        return &INFO(list);
+    }
+    return searchPostInList(NEXT(list), id);
+}
+
+Post *getPostByID(ListPost* list, char *id)
+{
+    PostAddress p = *list;
+    while (p != NIL) {
+        if (strCompare(INFO(p).post_id, id)) {
+            return &INFO(p);
+        }
+        p = NEXT(p);
+    }
+    return NULL;
+}
+
+// boolean findPostByID(char *id){
+//     return (getPostByID(id) != NULL);
+// }
+
+boolean isPostID(char *id){
+    if (id[0] != 'P')
+    {
+        return false;
+    }
+    int i = 1;
+    while (id[i] != '\0')
+    {
+        if (id[i] < '0' || id[i] > '9')
+        {
+            return false;
+        }
+        i++;
+    }
+    return (i > 1);
 }

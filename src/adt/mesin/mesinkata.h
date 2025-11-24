@@ -46,4 +46,9 @@ void CopyWord();
           currentChar adalah karakter sesudah karakter terakhir yang diakuisisi.
           Jika panjang kata melebihi NMax, maka sisa kata "dipotong" */
 
+boolean isWordEqual(Word w1, Word w2);
+/* Mengembalikan true jika w1 sama dengan w2 */
+
+Word stringToWord(char *str);
+/* Mengubah string menjadi Word */
 #endif

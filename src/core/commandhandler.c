@@ -2,9 +2,14 @@
 #include "utils/string.h"
 #include "database.h"
 
+extern ListUser globalUsers;
+extern GraphSocial globalSocialGraph;
+extern ListSubgroddit globalSubgroddits;
+extern ListVote globalVotes;
+extern User* currentUser; 
+
 const char* CONFIG_BASE_PATH = "Data";
 
-// Contoh fungsi
 static void handleTestAngka(Word* buffer, int word_count) {
     printf(COLOR_CYAN "Mulai tes angka:\n" COLOR_RESET);
     for (int i = 1; i < word_count; i++) {
@@ -230,19 +235,142 @@ void handleViewSubgroddit(Word* buffer, int word_count){
 
     displayPostsInSubgroddit(s, &globalUsers, &loginState, hot, asc);
 }
+void handleUpComment(Word* buffer, int wordCount){
+    // Cek jumlah masukan user
+    boolean a = true;
+    validasiAwal(wordCount, &a);
+    if (!a) return;
+
+    char targetID[10]; 
+    wordToCString(buffer[1], targetID);
+    int ID = strToInt(targetID);
+
+    // Validasi ID
+    if (!findCommentByID(ID)) {
+        printf("Comment dengan ID '%d' tidak ditemukan.\n", ID);
+        return;
+    }
+
+    Vote V;
+    strCopy(V.userID, currentUser->userId);
+    strCopy(V.targetID, targetID);
+    V.targetType = VOTE_COMMENT;
+    V.voteType = UPVOTE;
+
+    insertVote(V);
+}
+
+void handleDownComment(Word* buffer, int wordCount){
+    boolean a = true;
+    validasiAwal(wordCount, &a);
+    if (!a) return;
+
+    char targetID[10]; 
+    wordToCString(buffer[1], targetID);
+    int ID = strToInt(targetID);
+
+    // Validasi ID
+    if (!findCommentByID(ID)) {
+        printf("Comment dengan ID '%d' tidak ditemukan.\n", ID);
+        return;
+    }
+
+    Vote V;
+    strCopy(V.userID, currentUser->userId);
+    strCopy(V.targetID, targetID);
+    V.targetType = VOTE_COMMENT;
+    V.voteType = DOWNVOTE;
+
+    insertVote(V);
+}
+
+void handleUndoComment(Word* buffer, int wordCount){
+    boolean a = true;
+    validasiAwal(wordCount, &a);
+    if (!a) return;
+
+    char targetID[10]; 
+    wordToCString(buffer[1], targetID);
+    VoteTargetType type = VOTE_COMMENT;
+    undoVote(type, targetID);
+}
+
+void handleUpPost(Word* buffer, int wordCount){
+    // Cek jumlah masukan user
+    boolean a = true;
+    validasiAwal(wordCount, &a);
+    if (!a) return;
+
+    char targetID[10]; 
+    wordToCString(buffer[1], targetID);
+
+    // Validasi ID
+    if (!findPostByID(targetID)) {
+        printf("Post dengan ID '%s' tidak ditemukan.\n", targetID);
+        return;
+    }
+
+    Vote V;
+    strCopy(V.userID, currentUser->userId);
+    strCopy(V.targetID, targetID);
+    V.targetType = VOTE_POST;
+    V.voteType = UPVOTE;
+
+    insertVote(V);
+}
+
+void handleDownPost(Word* buffer, int wordCount){
+    // Cek jumlah masukan user
+    boolean a = true;
+    validasiAwal(wordCount, &a);
+    if (!a) return;
+
+    char targetID[10]; 
+    wordToCString(buffer[1], targetID);
+
+    // Validasi ID
+    if (!findPostByID(targetID)) {
+        printf("Post dengan ID '%s' tidak ditemukan.\n", targetID);
+        return;
+    }
+
+    Vote V;
+    strCopy(V.userID, currentUser->userId);
+    strCopy(V.targetID, targetID);
+    V.targetType = VOTE_POST;
+    V.voteType = DOWNVOTE;
+
+    insertVote(V);
+}
+
+void handleUndoPost(Word* buffer, int wordCount){
+    boolean a = true;
+    validasiAwal(wordCount, &a);
+    if (!a) return;
+
+    char targetID[10]; 
+    wordToCString(buffer[1], targetID);
+    VoteTargetType type = VOTE_POST;
+    undoVote(type, targetID);
+}
+
 
 static CommandMapping command_map[] = {
     {"TEST_ANGKA", handleTestAngka},
     {"SAVE", handleSave},
     {"LOAD", handleLoad},
-    {"REGISTER", handleRegister},
-    {"LOGIN", handleLogin},
-    {"LOGOUT", handleLogout},
-    {"PROFILE", handleProfile},
+    // {"REGISTER", handle_register},
+    // {"LOGIN", handle_login},
     // {"POST", handle_post},
+    {"UPVOTE_COMMENT", handleUpPost},
+    {"DOWNVOTE_COMMENT", handleDownPost},
+    {"UNDO_VOTE_COMMENT", handleUndoPost},
+    {"FOLLOW", handleFollow},
+    {"UNFOLLOW", handleUnfollow},
+    {"FOLLOWERS", handleFollower},
+    {"FOLLOWING", handleFollowing},
     {"CREATE_SUBGRODDIT", handleCreateSubgroddit},
-    {"SHOW_SUBGRODDITS", handleShowSubgroddits},
-    {"VIEW_SUBGRODDIT", handleViewSubgroddit}
+    {"SHOW_SUBGRODDITS", handleShowSubgroddits}
     // ... 
 };
 

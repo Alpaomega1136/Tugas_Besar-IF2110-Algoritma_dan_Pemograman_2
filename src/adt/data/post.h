@@ -1,8 +1,8 @@
 #ifndef __POST_H__
 #define __POST_H__
 
-#include "adt/boolean.h"
-#include "comment.h" 
+#include "../boolean.h"
+#include "commenting.h" 
 #include "user/list-user.h" 
 
 #define NIL NULL
@@ -66,12 +66,19 @@ ListPost sortListPostByDate(ListPost *list, boolean asc);
           mengembalikan NULL jika tidak ditemukan.
           Sangat penting untuk proses LOAD comment.csv.
 */
-Post* getPostByID(ListPost* list, char* id);
 
 /* Menampilkan post dengan pengurutan Hot */
 void displayPostHeaderHot(Post* p, ListUser* list);
 
 /* Menampilkan post dengan pengurutan New */
 void displayPostHeaderNew(Post* p, ListUser* list);
+
+Post *searchPostInList(ListPost list, char *id);
+
+Post *getPostByID(ListPost* list, char* id);
+
+// boolean findPostByID(char* id);
+
+boolean isPostID(char *id);
 
 #endif

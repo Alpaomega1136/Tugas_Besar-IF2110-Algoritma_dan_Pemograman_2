@@ -65,7 +65,6 @@ boolean strCompare(char str1 [], char str2[]);
  */
 void conCatPath(char* dest, const char* path1, char* path2);
 
-
 /*
  * Mengubah string str menjadi int
  * (Asumsi str hanya terdiri oleh bilangan)
@@ -85,8 +84,5 @@ int strLen(char* str);
 
 /* Mengambil angka dari ID string, mengabaikan prefix huruf */
 int extractIDNumber(char* id);
-void emptyStr(char* str, int size);
-
-time_t strToTime(char* str);
 
 #endif

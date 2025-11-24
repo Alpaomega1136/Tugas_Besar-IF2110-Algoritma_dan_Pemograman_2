@@ -1,12 +1,5 @@
 #include "database.h"
 
-// --- Definisi Variabel Global ---
-ListUser globalUsers;
-GraphSocial globalSocialGraph;
-ListSubgroddit globalSubgroddits;
-ListVote globalVotes;
-User* currentUser = NULL;
-
 // --- Prototipe Helper LOAD ---
 static void loadUser(char* folderPath);
 static void loadSocial(char* folderPath);
@@ -30,9 +23,9 @@ static void saveVoting(char* folderPath);
 void loadAllConfig(char* folderPath) {
     // Inisialisasi ADT
     createListUser(&globalUsers);
-    CreateGraph(&globalSocialGraph, 100);
+    createGraph(100);
     createListSubgroddit(&globalSubgroddits);
-    CreateListVote(&globalVotes, 200);
+    CreateListVote(&globalVotes);
 
     // Panggil Helper 
     loadUser(folderPath);       // 1. Butuh user untuk semua
@@ -57,7 +50,7 @@ void saveAllConfig(char* folderPath) {
     saveComment(folderPath);
     saveVoting(folderPath);
 
-    printf(COLOR_GREEN "Penyimpanan telah berhasil.\n" COLOR_RESET, folderPath);
+    printf(COLOR_GREEN "Penyimpanan telah berhasil di %s.\n" COLOR_RESET, folderPath);
 }
 
 // ==========================================================
@@ -162,7 +155,7 @@ static void loadSocial(char* folderPath) {
         int followingIndex = searchUserId(globalUsers, following_id);
 
         if (followerIndex != -1 && followingIndex != -1) {
-            AddFollowEdge(&globalSocialGraph, followerIndex, followingIndex);
+            addEdge(followerIndex, followingIndex);
         }
         
         ADVWORD_FILE(); 
@@ -244,6 +237,7 @@ static void loadPost(char* folderPath) {
         newPost.upvotes = wordToInteger(currentWordFile, 0);
         ADVWORD_UNTIL_NEWLINE();
         newPost.downvotes = wordToInteger(currentWordFile, 0);
+        newPost.comments = NULL;
         CreateCommentTree(&(newPost.comments));
 
         // Cari subgroddit yang sesuai
@@ -263,7 +257,7 @@ static Post* findPostGlobal(char* post_id) {
     SubgrodditAddress p = globalSubgroddits;
     Post* post;
     while(p != NIL) {
-        post = getPostByID(&INFO(p).posts, post_id);
+        post = getPostByID(post, post_id);
         if (post != NIL) {
             return post;
         }
@@ -338,13 +332,13 @@ static void loadVoting(char* folderPath) {
 
     while (!EOP_FILE) {
         Vote newVote;
-        wordToCString(currentWordFile, newVote.user_id);
+        wordToCString(currentWordFile, newVote.userID);
         
         ADVWORD_FILE();
         if (wordStrCompare(currentWordFile, "POST")) {
-            newVote.target_type = VOTE_POST;
+            newVote.targetType = VOTE_POST;
         } else {
-            newVote.target_type = VOTE_COMMENT;
+            newVote.targetType = VOTE_COMMENT;
         }
         
         ADVWORD_FILE();
@@ -359,12 +353,12 @@ static void loadVoting(char* folderPath) {
         }
 
         if (strCompare(voteTypeStr, "UPVOTE")) {
-            newVote.vote_type = UPVOTE;
+            newVote.voteType = UPVOTE;
         } else {
-            newVote.vote_type = DOWNVOTE;
+            newVote.voteType = DOWNVOTE;
         }
 
-        InsertVote(&globalVotes, newVote);
+        insertLastVote(newVote);
         
         ADVWORD_FILE();
     }
@@ -550,16 +544,19 @@ static void saveVoting(char* folderPath) {
     printf("  Menyimpan voting.csv...\n");
     fprintf(file, "user_id,target_type,target_id,vote_type\n");
 
-    for (int i = 0; i < globalVotes.length; i++) {
-        Vote v = globalVotes.buffer[i];
+    VoteAddress p = globalVotes.first;
+
+    while (p != NULL) {
+        Vote v = p->info; 
         
-        // Konversi enum kembali ke string
-        char* targetTypeStr = (v.target_type == VOTE_POST) ? "POST" : "COMMENT";
-        char* voteTypeStr = (v.vote_type == UPVOTE) ? "UPVOTE" : "DOWNVOTE";
+        char* targetTypeStr = (v.targetType == VOTE_POST) ? "POST" : "COMMENT";
+        char* voteTypeStr = (v.voteType == UPVOTE) ? "UPVOTE" : "DOWNVOTE";
         
         fprintf(file, "%s,%s,%s,%s\n",
-            v.user_id, targetTypeStr, v.target_id, voteTypeStr
+            v.userID, targetTypeStr, v.targetID, voteTypeStr
         );
+
+        p = p->next;
     }
     fclose(file);
 }
