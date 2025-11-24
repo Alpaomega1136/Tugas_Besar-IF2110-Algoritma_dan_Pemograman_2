@@ -1,9 +1,10 @@
 #include "database.h"
 
-// --- Definisi Variabel Global ---
+/* Variabel Global */
 ListUser globalUsers;
 GraphSocial globalSocialGraph;
 ListSubgroddit globalSubgroddits;
+CommentTree globalComments;
 ListVote globalVotes;
 User* currentUser = NULL;
 
@@ -23,6 +24,19 @@ static void saveCommentRecursive(FILE* file, CommentTree node, char* post_id, in
 static void saveComment(char* folderPath);
 static void saveVoting(char* folderPath);
 
+// Helper untuk mencari Post berdasarkan ID (di semua subgroddit)
+Post* findPostGlobal(char* post_id) {
+    SubgrodditAddress p = globalSubgroddits;
+    Post* post;
+    while(p != NIL) {
+        post = getPostByID(&(INFO(p).posts), post_id);
+        if (post != NIL) {
+            return post;
+        }
+        p = NEXT(p);
+    }
+    return NIL;
+}
 
 // ==========================================================
 // FUNGSI LOAD UTAMA
@@ -30,9 +44,9 @@ static void saveVoting(char* folderPath);
 void loadAllConfig(char* folderPath) {
     // Inisialisasi ADT
     createListUser(&globalUsers);
-    CreateGraph(&globalSocialGraph, 100);
-    CreateListSubgroddit(&globalSubgroddits);
-    CreateListVote(&globalVotes, 200);
+    createGraph(100);
+    createListSubgroddit(&globalSubgroddits);
+    CreateListVote(&globalVotes);
 
     // Panggil Helper 
     loadUser(folderPath);       // 1. Butuh user untuk semua
@@ -43,6 +57,8 @@ void loadAllConfig(char* folderPath) {
     loadVoting(folderPath);     // 6. Butuh user, post, comment
 
     globalSocialGraph.userCount = NEFF(globalUsers); 
+
+    rebuildUserProfileCount(&globalUsers, &globalSubgroddits, &globalSocialGraph);
     
     printf(COLOR_GREEN "Pemuatan berhasil.\n" COLOR_RESET);
 }
@@ -55,7 +71,7 @@ void saveAllConfig(char* folderPath) {
     saveComment(folderPath);
     saveVoting(folderPath);
 
-    printf(COLOR_GREEN "Penyimpanan telah berhasil.\n" COLOR_RESET, folderPath);
+    printf(COLOR_GREEN "Penyimpanan telah berhasil di %s.\n" COLOR_RESET, folderPath);
 }
 
 // ==========================================================
@@ -96,6 +112,17 @@ static void loadUser(char* folderPath) {
         // Pakai ADVWORD_UNTIL_NEWLINE untuk kolom terakhir
         ADVWORD_UNTIL_NEWLINE(); 
         wordToCString(currentWordFile, USER_CREATEDAT(&newUser));
+
+        int len = strLen(USER_CREATEDAT(&newUser));
+        if (len > 0 && USER_CREATEDAT(&newUser)[len-1] == '\r') {
+            USER_CREATEDAT(&newUser)[len-1] = '\0';
+        }
+
+        // Inisialisasi counter
+        USER_POSTCOUNT(&newUser) = 0;
+        USER_COMMENTCOUNT(&newUser) = 0;
+        USER_FOLLOWERSCOUNT(&newUser) = 0;
+        USER_FOLLOWINGCOUNT(&newUser) = 0;
 
         insertLastUser(&globalUsers, newUser);
         
@@ -139,12 +166,17 @@ static void loadSocial(char* folderPath) {
         char following_id[10];
         wordToCString(currentWordFile, following_id);
 
+        int len = strLen(following_id);
+        if (len > 0 && following_id[len-1] == '\r') {
+            following_id[len-1] = '\0';
+        }
+
         // Ubah ID string ke Indeks integer
-        int followerIndex = findUserIndex(follower_id);
-        int followingIndex = findUserIndex(following_id);
+        int followerIndex = searchUserId(globalUsers, follower_id);
+        int followingIndex = searchUserId(globalUsers, following_id);
 
         if (followerIndex != -1 && followingIndex != -1) {
-            AddFollowEdge(&globalSocialGraph, followerIndex, followingIndex);
+            addEdge(followerIndex, followingIndex);
         }
         
         ADVWORD_FILE(); 
@@ -172,13 +204,19 @@ static void loadSubgroddit(char* folderPath) {
     while (!EOP_FILE) {
         Subgroddit newSub;
         wordToCString(currentWordFile, newSub.subgroddit_id);
-
+        
         ADVWORD_UNTIL_NEWLINE();
         wordToCString(currentWordFile, newSub.name);
 
-        CreateListPost(&(newSub.posts));
+        // PERBAIKAN: Hapus karakter \r jika ada
+        int len = strLen(newSub.name);
+        if (len > 0 && newSub.name[len-1] == '\r') {
+            newSub.name[len-1] = '\0';
+        }
 
-        InsertSubgroddit(&globalSubgroddits, newSub);
+        createListPost(&(newSub.posts));
+
+        insertSubgroddit(&globalSubgroddits, newSub);
         
         ADVWORD_FILE();
     }
@@ -204,11 +242,10 @@ static void loadPost(char* folderPath) {
 
     while (!EOP_FILE) {
         Post newPost;
-        char sub_id[10];
 
         wordToCString(currentWordFile, newPost.post_id);
         ADVWORD_FILE();
-        wordToCString(currentWordFile, sub_id); // Simpan ID subgroddit
+        wordToCString(currentWordFile, newPost.subgroddit_id); // Simpan ID subgroddit
         ADVWORD_FILE();
         wordToCString(currentWordFile, newPost.author_id);
         ADVWORD_FILE();
@@ -221,32 +258,19 @@ static void loadPost(char* folderPath) {
         newPost.upvotes = wordToInteger(currentWordFile, 0);
         ADVWORD_UNTIL_NEWLINE();
         newPost.downvotes = wordToInteger(currentWordFile, 0);
+        newPost.comments = NULL;
         CreateCommentTree(&(newPost.comments));
 
         // Cari subgroddit yang sesuai
-        Subgroddit* s = getSubgrodditByID(&globalSubgroddits, sub_id);
+        Subgroddit* s = getSubgrodditByID(&globalSubgroddits, newPost.subgroddit_id);
         if (s != NULL) {
-            InsertPost(&(s->posts), newPost);         
+            insertPost(&(s->posts), newPost);         
         }
         
         ADVWORD_FILE();
         
     }
     fclose(file);
-}
-
-// Helper untuk mencari Post berdasarkan ID (di semua subgroddit)
-static Post* findPostGlobal(char* post_id) {
-    SubgrodditAddress p = globalSubgroddits;
-    Post* post;
-    while(p != NIL) {
-        post = getPostByID(&INFO(p).posts, post_id);
-        if (post != NIL) {
-            return post;
-        }
-        p = NEXT(p);
-    }
-    return NIL;
 }
 
 static void loadComment(char* folderPath) {
@@ -288,7 +312,7 @@ static void loadComment(char* folderPath) {
         // Cari Post yang sesuai
         Post* p = findPostGlobal(post_id);
         if (p != NULL) {
-            InsertComment(&(p->comments), newComment, parent_id);
+            TreeInsertComment(&(p->comments), newComment, parent_id);
         }
         
         ADVWORD_FILE();
@@ -315,26 +339,33 @@ static void loadVoting(char* folderPath) {
 
     while (!EOP_FILE) {
         Vote newVote;
-        wordToCString(currentWordFile, newVote.user_id);
+        wordToCString(currentWordFile, newVote.userID);
         
         ADVWORD_FILE();
         if (wordStrCompare(currentWordFile, "POST")) {
-            newVote.target_type = VOTE_POST;
+            newVote.targetType = VOTE_POST;
         } else {
-            newVote.target_type = VOTE_COMMENT;
+            newVote.targetType = VOTE_COMMENT;
         }
         
         ADVWORD_FILE();
-        wordToCString(currentWordFile, newVote.target_id);
 
-        ADVWORD_UNTIL_NEWLINE();
-        if (wordStrCompare(currentWordFile, "UPVOTE")) {
-            newVote.vote_type = UPVOTE;
-        } else {
-            newVote.vote_type = DOWNVOTE;
+        // menyalin dulu ke string
+        char voteTypeStr[20];
+        wordToCString(currentWordFile, voteTypeStr);
+
+        int len = strLen(voteTypeStr);
+        if (len > 0 && voteTypeStr[len-1] == '\r') {
+            voteTypeStr[len-1] = '\0';
         }
 
-        InsertVote(&globalVotes, newVote);
+        if (strCompare(voteTypeStr, "UPVOTE")) {
+            newVote.voteType = UPVOTE;
+        } else {
+            newVote.voteType = DOWNVOTE;
+        }
+
+        insertLastVote(newVote);
         
         ADVWORD_FILE();
     }
@@ -520,16 +551,19 @@ static void saveVoting(char* folderPath) {
     printf("  Menyimpan voting.csv...\n");
     fprintf(file, "user_id,target_type,target_id,vote_type\n");
 
-    for (int i = 0; i < globalVotes.length; i++) {
-        Vote v = globalVotes.buffer[i];
+    VoteAddress p = globalVotes.first;
+
+    while (p != NULL) {
+        Vote v = p->info; 
         
-        // Konversi enum kembali ke string
-        char* targetTypeStr = (v.target_type == VOTE_POST) ? "POST" : "COMMENT";
-        char* voteTypeStr = (v.vote_type == UPVOTE) ? "UPVOTE" : "DOWNVOTE";
+        char* targetTypeStr = (v.targetType == VOTE_POST) ? "POST" : "COMMENT";
+        char* voteTypeStr = (v.voteType == UPVOTE) ? "UPVOTE" : "DOWNVOTE";
         
         fprintf(file, "%s,%s,%s,%s\n",
-            v.user_id, targetTypeStr, v.target_id, voteTypeStr
+            v.userID, targetTypeStr, v.targetID, voteTypeStr
         );
+
+        p = p->next;
     }
     fclose(file);
 }

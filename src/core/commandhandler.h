@@ -8,6 +8,10 @@
 #include "utils/TextUserInterface.h"
 #include "database.h"
 #include "core/pengguna/pengguna.h"
+#include "core/profil/profil.h"
+#include "core/social/social.h"
+#include "core/vote/vote.h"
+#include "core/comment/comment.h"
 
 typedef void (*CommandHandlerFunc)(Word* buffer, int word_count);
 

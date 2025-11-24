@@ -181,13 +181,19 @@ void loginUser(ListUser *l, LoginState *loginState){
         }
     }
 
-    char* pass = findPasswordByUsername(*l, username);
+    char* pass = findPasswordByUsername(l, username);
     boolean passValid = (pass != NULL) && (strCompareSensitive(pass, password));
 
     if(passValid){
         printf(COLOR_GREEN "Login berhasil, selamat datang di Groddit!\n" COLOR_RESET);
         loginState->isLoggedIn = true;
         strCopy(loginState->currentUsername, username);
+
+        int idx = searchUserUsername(*l, username);
+        if (idx != -1) {
+            currentUser = &ELMT(*l, idx);
+        }
+
         return;
     } else {
         printf(COLOR_RED "Login gagal, password salah\n" COLOR_RESET);
@@ -203,6 +209,9 @@ void logoutUser(LoginState *loginState){
         printf(COLOR_GREEN "Anda berhasil logout. Sampai jumpa di pertemuan berikutnya!\n" COLOR_RESET);
         loginState->isLoggedIn = false;
         loginState->currentUsername[0] = '\0';
+
+        currentUser = NULL;
+
         return;
     }
 }

@@ -56,8 +56,12 @@
   "C_Cpp_Runner.showCompilationTime": false,
   "C_Cpp_Runner.useLinkTimeOptimization": false,
   "C_Cpp_Runner.msvcSecureNoWarnings": false,
+
   "files.associations": {
     "TUI.C": "cpp",
-    "stdio.h": "c"
+    "stdio.h": "c",
+    "list-user.h": "c",
+    "database.h": "c",
+    "comment.h": "c"
   }
 }
