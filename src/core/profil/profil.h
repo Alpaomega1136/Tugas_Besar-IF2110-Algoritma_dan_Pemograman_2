@@ -6,6 +6,7 @@
 #include "adt/data/graph.h"
 #include "adt/data/post.h"
 #include "adt/data/commenting.h"
+#include "adt/data/subgroddit.h"
 #include "utils/string.h"
 #include "utils/TextUserInterface.h"
 #include "core/pengguna/pengguna.h"

@@ -160,8 +160,7 @@ void displayPostHeaderNew(Post* p, ListUser* list) {
 }
 
 // helper untuk getPostByID
-Post *searchPostInList(ListPost list, char *id)
-{
+Post *searchPostInList(ListPost list, char *id){
     if (list == NIL)
     {
         return NULL;
@@ -173,8 +172,7 @@ Post *searchPostInList(ListPost list, char *id)
     return searchPostInList(NEXT(list), id);
 }
 
-Post *getPostByID(ListPost* list, char *id)
-{
+Post *getPostByID(ListPost* list, char *id){
     PostAddress p = *list;
     while (p != NIL) {
         if (strCompare(INFO(p).post_id, id)) {
@@ -184,10 +182,6 @@ Post *getPostByID(ListPost* list, char *id)
     }
     return NULL;
 }
-
-// boolean findPostByID(char *id){
-//     return (getPostByID(id) != NULL);
-// }
 
 boolean isPostID(char *id){
     if (id[0] != 'P')

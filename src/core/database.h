@@ -20,6 +20,8 @@ extern CommentTree globalComments;
 extern ListVote globalVotes;
 extern User* currentUser; 
 
+Post* findPostGlobal(char* post_id);
+
 void loadAllConfig(char* folderPath);
 
 void saveAllConfig(char* folderPath);

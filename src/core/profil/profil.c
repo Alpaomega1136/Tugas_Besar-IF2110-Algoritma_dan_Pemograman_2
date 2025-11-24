@@ -31,7 +31,7 @@ void profile(LoginState *loginState, ListUser *l, GraphSocial *g, ListSubgroddit
         printf(COLOR_GREEN "\nAnda sedang melihat profil Anda sendiri.\n" COLOR_RESET);
     } else {
         int followerIdx = searchUserUsername(*l, loginState->currentUsername);
-        if (followerIdx != -1 && IsFollowing(g, followerIdx, idx)) {
+        if (followerIdx != -1 && isFollowing(followerIdx, idx)) {
             printf(COLOR_GREEN "\nAnda mengikuti pengguna ini.\n" COLOR_RESET);
         } else {
             printf(COLOR_RED "\nAnda tidak mengikuti pengguna ini.\n" COLOR_RESET);

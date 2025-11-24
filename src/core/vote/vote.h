@@ -4,6 +4,9 @@
 #include "../../adt/data/voting.h"
 #include "../../adt/data/commenting.h"
 #include "../../adt/data/post.h"
+#include "utils/string.h"
+#include "core/database.h"
+#include "core/comment/comment.h"
 
 /* Menambah atau mengubah vote (Logic Utama) */
 void insertVote(Vote newVote);

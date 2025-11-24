@@ -1,5 +1,13 @@
 #include "database.h"
 
+/* Variabel Global */
+ListUser globalUsers;
+GraphSocial globalSocialGraph;
+ListSubgroddit globalSubgroddits;
+CommentTree globalComments;
+ListVote globalVotes;
+User* currentUser = NULL;
+
 // --- Prototipe Helper LOAD ---
 static void loadUser(char* folderPath);
 static void loadSocial(char* folderPath);
@@ -16,6 +24,19 @@ static void saveCommentRecursive(FILE* file, CommentTree node, char* post_id, in
 static void saveComment(char* folderPath);
 static void saveVoting(char* folderPath);
 
+// Helper untuk mencari Post berdasarkan ID (di semua subgroddit)
+Post* findPostGlobal(char* post_id) {
+    SubgrodditAddress p = globalSubgroddits;
+    Post* post;
+    while(p != NIL) {
+        post = getPostByID(&(INFO(p).posts), post_id);
+        if (post != NIL) {
+            return post;
+        }
+        p = NEXT(p);
+    }
+    return NIL;
+}
 
 // ==========================================================
 // FUNGSI LOAD UTAMA
@@ -252,20 +273,6 @@ static void loadPost(char* folderPath) {
     fclose(file);
 }
 
-// Helper untuk mencari Post berdasarkan ID (di semua subgroddit)
-static Post* findPostGlobal(char* post_id) {
-    SubgrodditAddress p = globalSubgroddits;
-    Post* post;
-    while(p != NIL) {
-        post = getPostByID(post, post_id);
-        if (post != NIL) {
-            return post;
-        }
-        p = NEXT(p);
-    }
-    return NIL;
-}
-
 static void loadComment(char* folderPath) {
     char filePath[200];
     FILE* file;
@@ -305,7 +312,7 @@ static void loadComment(char* folderPath) {
         // Cari Post yang sesuai
         Post* p = findPostGlobal(post_id);
         if (p != NULL) {
-            InsertComment(&(p->comments), newComment, parent_id);
+            TreeInsertComment(&(p->comments), newComment, parent_id);
         }
         
         ADVWORD_FILE();

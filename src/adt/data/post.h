@@ -4,6 +4,7 @@
 #include "../boolean.h"
 #include "commenting.h" 
 #include "user/list-user.h" 
+#include "time.h"
 
 #define NIL NULL
 
@@ -76,8 +77,6 @@ void displayPostHeaderNew(Post* p, ListUser* list);
 Post *searchPostInList(ListPost list, char *id);
 
 Post *getPostByID(ListPost* list, char* id);
-
-// boolean findPostByID(char* id);
 
 boolean isPostID(char *id);
 

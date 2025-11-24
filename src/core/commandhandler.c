@@ -305,7 +305,7 @@ void handleUpPost(Word* buffer, int wordCount){
     wordToCString(buffer[1], targetID);
 
     // Validasi ID
-    if (!findPostByID(targetID)) {
+    if ((targetID)) {
         printf("Post dengan ID '%s' tidak ditemukan.\n", targetID);
         return;
     }
@@ -329,7 +329,7 @@ void handleDownPost(Word* buffer, int wordCount){
     wordToCString(buffer[1], targetID);
 
     // Validasi ID
-    if (!findPostByID(targetID)) {
+    if (!findPostGlobal(targetID)) {
         printf("Post dengan ID '%s' tidak ditemukan.\n", targetID);
         return;
     }
@@ -359,8 +359,10 @@ static CommandMapping command_map[] = {
     {"TEST_ANGKA", handleTestAngka},
     {"SAVE", handleSave},
     {"LOAD", handleLoad},
-    // {"REGISTER", handle_register},
-    // {"LOGIN", handle_login},
+    {"REGISTER", handleRegister},
+    {"LOGIN", handleLogin},
+    {"PROFILE", handleProfile},
+    {"LOGOUT", handleLogout},
     // {"POST", handle_post},
     {"UPVOTE_COMMENT", handleUpPost},
     {"DOWNVOTE_COMMENT", handleDownPost},

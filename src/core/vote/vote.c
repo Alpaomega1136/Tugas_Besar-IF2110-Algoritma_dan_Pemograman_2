@@ -1,5 +1,18 @@
 #include "vote.h"
 
+void validasiAwal(int wordCount, boolean* a);
+
+// Helper lokal untuk mencari post global
+static Post* findPostGlobalVote(char* post_id) {
+    SubgrodditAddress s = globalSubgroddits;
+    while (s != NIL) {
+        Post* p = getPostByID(&(INFO(s).posts), post_id);
+        if (p != NULL) return p;
+        s = NEXT(s);
+    }
+    return NULL;
+}
+
 void insertVote(Vote newVote) 
 {
     Post* post = NULL;
@@ -9,13 +22,20 @@ void insertVote(Vote newVote)
 
     // Validasi Target vs Voter
     if (newVote.targetType == VOTE_POST) {
-        post = getPostByID(newVote.targetID);
-        if(!post) printf("Post tidak ditemukan.\n"); return;
+        post = findPostGlobalVote(newVote.targetID);
+        if(!post) {
+            printf("Post tidak ditemukan.\n"); 
+            return;
+        }
         authorID = post->author_id;
         type = "Post";
     } else {
-        comment = getCommentByID(&globalComments, newVote.targetID);
-        if(!comment) printf("Komentar tidak ditemukan.\n"); return;
+        int commentID = strToInt(newVote.targetID);
+        comment = getCommentByID(commentID);
+        if(!comment) {
+            printf("Komentar tidak ditemukan.\n"); 
+            return;
+        }
         authorID = comment->author_id;
         type = "Comment";
     }
@@ -27,7 +47,7 @@ void insertVote(Vote newVote)
     }
 
     // Existing Vote
-    VoteAddress existingNode = getVoteNode(currentUser, newVote.targetType, newVote.targetID);
+    VoteAddress existingNode = getVoteNode(currentUser->userId, newVote.targetType, newVote.targetID);
 
     if (existingNode == NULL) {
         // Vote Baru 
@@ -60,7 +80,7 @@ void undoVote(VoteTargetType targetType, const char* targetID)
 {
     Vote oldVote;
     /* Hapus Vote dari List */
-    if (!deleteVote(currentUser, targetType, targetID, &oldVote)) {
+    if (!deleteVote(currentUser->userId, targetType, targetID, &oldVote)) {
         printf("Belum ada vote untuk dibatalkan.\n");
         return;
     }
@@ -70,133 +90,14 @@ void undoVote(VoteTargetType targetType, const char* targetID)
     Comment* comment = NULL;
     
     if (oldVote.targetType == VOTE_POST) {
-        post = getPostByID(oldVote.targetID);
+        post = findPostGlobalVote((char*)oldVote.targetID);
     } else { 
-        comment = getCommentByID(&globalComments, oldVote.targetID);
+        comment = getCommentByID(strToInt((char*)oldVote.targetID));
     }
 
     if (oldVote.voteType == UPVOTE) applyVoteChanges(post, comment, -1, -1, 0);
     else applyVoteChanges(post, comment, 1, 0, -1);
     printf("Berhasil batalkan VOTE [%s]\n\n", targetID);
-}
-
-void handleUpComment(Word* buffer, int wordCount){
-    // Cek jumlah masukan user
-    boolean a = true;
-    validasiAwal(wordCount, &a);
-    if (!a) return;
-
-    char targetID[10]; 
-    wordToCString(buffer[1], targetID);
-    int ID = strToInt(targetID);
-
-    // Validasi ID
-    if (!findCommentByID(ID)) {
-        printf("Comment dengan ID '%d' tidak ditemukan.\n", ID);
-        return;
-    }
-
-    Vote V;
-    strCopy(V.userID, currentUser->userId);
-    strCopy(V.targetID, targetID);
-    V.targetType = VOTE_COMMENT;
-    V.voteType = UPVOTE;
-
-    insertVote(V);
-}
-
-void handleDownComment(Word* buffer, int wordCount){
-    boolean a = true;
-    validasiAwal(wordCount, &a);
-    if (!a) return;
-
-    char targetID[10]; 
-    wordToCString(buffer[1], targetID);
-    int ID = strToInt(targetID);
-
-    // Validasi ID
-    if (!findCommentByID(ID)) {
-        printf("Comment dengan ID '%d' tidak ditemukan.\n", ID);
-        return;
-    }
-
-    Vote V;
-    strCopy(V.userID, currentUser->userId);
-    strCopy(V.targetID, targetID);
-    V.targetType = VOTE_COMMENT;
-    V.voteType = DOWNVOTE;
-
-    insertVote(V);
-}
-
-void handleUndoComment(Word* buffer, int wordCount){
-    boolean a = true;
-    validasiAwal(wordCount, &a);
-    if (!a) return;
-
-    char targetID[10]; 
-    wordToCString(buffer[1], targetID);
-    VoteTargetType type = VOTE_COMMENT;
-    undoVote(type, targetID);
-}
-
-void handleUpPost(Word* buffer, int wordCount){
-    // Cek jumlah masukan user
-    boolean a = true;
-    validasiAwal(wordCount, &a);
-    if (!a) return;
-
-    char targetID[10]; 
-    wordToCString(buffer[1], targetID);
-
-    // Validasi ID
-    if (!findPostByID(targetID)) {
-        printf("Post dengan ID '%s' tidak ditemukan.\n", targetID);
-        return;
-    }
-
-    Vote V;
-    strCopy(V.userID, currentUser->userId);
-    strCopy(V.targetID, targetID);
-    V.targetType = VOTE_POST;
-    V.voteType = UPVOTE;
-
-    insertVote(V);
-}
-
-void handleDownPost(Word* buffer, int wordCount){
-    // Cek jumlah masukan user
-    boolean a = true;
-    validasiAwal(wordCount, &a);
-    if (!a) return;
-
-    char targetID[10]; 
-    wordToCString(buffer[1], targetID);
-
-    // Validasi ID
-    if (!findPostByID(targetID)) {
-        printf("Post dengan ID '%s' tidak ditemukan.\n", targetID);
-        return;
-    }
-
-    Vote V;
-    strCopy(V.userID, currentUser->userId);
-    strCopy(V.targetID, targetID);
-    V.targetType = VOTE_POST;
-    V.voteType = DOWNVOTE;
-
-    insertVote(V);
-}
-
-void handleUndoPost(Word* buffer, int wordCount){
-    boolean a = true;
-    validasiAwal(wordCount, &a);
-    if (!a) return;
-
-    char targetID[10]; 
-    wordToCString(buffer[1], targetID);
-    VoteTargetType type = VOTE_POST;
-    undoVote(type, targetID);
 }
 
 void validasiAwal(int wordCount, boolean* a){
