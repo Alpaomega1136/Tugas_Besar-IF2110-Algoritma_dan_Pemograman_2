@@ -76,7 +76,7 @@ User* getUserByIndeks(ListUser* listUser, int indeks){
 
 User* getUserByUsername(ListUser* listUser, char* username){
     for (int i = 0; i < listUser->nEff; i++) {
-        if (strCompareSensitive(listUser->buffer[i].userId, username) == 0) {
+        if (strCompareSensitive(listUser->buffer[i].username, username)) {
             return &listUser->buffer[i];
         }
     }
