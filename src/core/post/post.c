@@ -87,12 +87,12 @@ void handlePost(Word* buffer, int word_count) {
     }
 
     // 3. Input Judul
-    printf("Masukkan judul post:\n" COLOR_YELLOW ">> " COLOR_RESET);
+    printf("\nMasukkan judul post:\n" COLOR_YELLOW ">> " COLOR_RESET);
     char title[255];
     readInputString(title, 254);
 
     // 4. Input Konten
-    printf("Masukkan konten post:\n" COLOR_YELLOW ">> " COLOR_RESET);
+    printf("\nMasukkan konten post:\n" COLOR_YELLOW ">> " COLOR_RESET);
     char content[1000];
     readInputString(content, 999);
 
@@ -210,7 +210,8 @@ void handleDeletePost(Word* buffer, int word_count) {
         return;
     }
 
-    printf(COLOR_YELLOW "Apakah Anda yakin ingin menghapus post [%s]? (Y/N): " COLOR_RESET, targetID);
+    printf(COLOR_YELLOW "Apakah Anda yakin ingin menghapus post [%s]? (Y/N)\n" COLOR_RESET, targetID);
+    printf(COLOR_YELLOW ">> " COLOR_RESET);
     STARTWORD();
     char confirm[5];
     wordToCString(currentWord, confirm);
