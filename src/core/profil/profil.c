@@ -13,7 +13,7 @@ void profile(LoginState *loginState, ListUser *l, GraphSocial *g, ListSubgroddit
     // Mengecek apakah target user terdaftar atau tidak
     int idx = searchUserUsername(*l, usernameTarget);
     if(idx == -1){
-        printf(COLOR_RED "Tidak ada pengguna dengan username %s. Harap periksa masukan Anda\n!" COLOR_RESET, usernameTarget); 
+        printf(COLOR_RED "Tidak ada pengguna dengan username %s. Harap periksa masukan Anda!\n" COLOR_RESET, usernameTarget); 
         return;
     }
 

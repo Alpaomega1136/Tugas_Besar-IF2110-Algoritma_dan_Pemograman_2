@@ -52,8 +52,13 @@ void registerUser(ListUser *l, LoginState *loginState){
 
     /* Input username */
     while (true) {
-        printf(COLOR_YELLOW "Masukkan username: \n" COLOR_RESET);
+        printf(COLOR_YELLOW "Masukkan username: (ketik 'quit' untuk berhenti)\n" COLOR_RESET);
         readLineWords(username);
+
+        // stop memasukkan username 
+        if(strCompare(username, "quit")){
+            return;
+        }
 
         // username tidak boleh kosong, maksimal 255 karakter, dan wajib unik
         if (strLen(username) == 0) {
@@ -130,8 +135,13 @@ void loginUser(ListUser *l, LoginState *loginState){
 
     /* Input username */
     while (true) {
-        printf(COLOR_YELLOW "Masukkan username: \n" COLOR_RESET);
+        printf(COLOR_YELLOW "Masukkan username: (ketik 'quit' untuk berhenti)\n" COLOR_RESET);
         readLineWords(username);
+
+        // stop memasukkan username 
+        if(strCompare(username, "quit")){
+            return;
+        }
 
         // username tidak boleh kosong, maksimal 255 karakter, dan wajib terdaftar
         if (strLen(username) == 0) {
@@ -139,7 +149,7 @@ void loginUser(ListUser *l, LoginState *loginState){
         } else if (strLen(username) > 255) {
             printf(COLOR_RED "Error: username terlalu panjang (maks 255).\n" COLOR_RESET);
         } else if (searchUserUsername(*l, username) == -1) {
-            printf(COLOR_RED "Error: username '%s' sudah terdaftar.\n" COLOR_RESET, username);
+            printf(COLOR_RED "Error: username '%s' belum terdaftar.\n" COLOR_RESET, username);
         } else {
             break;
         }
