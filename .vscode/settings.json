@@ -58,6 +58,9 @@
   "C_Cpp_Runner.msvcSecureNoWarnings": false,
   "files.associations": {
     "TUI.C": "cpp",
-    "list-user.h": "c"
+    "stdio.h": "c",
+    "list-user.h": "c",
+    "database.h": "c",
+    "comment.h": "c"
   }
 }

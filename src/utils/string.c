@@ -147,12 +147,20 @@ void conCatPath(char* dest,const char* path1, char* path2) {
 int strToInt(char* str) {
     int num = 0;
     int i = 0;
-    while (str[i] != '\0') {
-        num = num*10 + (str[i] - 48);
+    int sign = 1; // Default positif
+
+    // Cek tanda negatif
+    if (str[0] == '-') {
+        sign = -1;
         i++;
     }
 
-    return num;
+    while (str[i] != '\0') {
+        num = num * 10 + (str[i] - '0'); // Menggunakan '0' lebih aman daripada 48
+        i++;
+    }
+
+    return num * sign;
 }
 
 void intToStr(int num, int digit, char* dest) {
@@ -184,4 +192,44 @@ int extractIDNumber(char* id){
     }
 
     return strToInt(id + i);
+}
+
+void emptyStr(char* str, int size) {
+    for (int i = 0; i <= size; i++) {
+        str[i] = 0;
+    }
+}
+
+time_t strToTime(char* str) {
+    struct tm t = {0};
+    char buffer[5];
+    int i = 0;
+    int k = 0;
+    for (int i = 0; i < 4; i++) {
+        buffer[i] = str[i];
+    }
+    buffer[4] = '\0';
+    t.tm_year = strToInt(buffer) - 1900;
+    for (int i = 0; i < 2; i++) {
+        buffer[i] = str[i + 5];
+    }
+    buffer[2] = '\0';
+    t.tm_mon = strToInt(buffer) - 1;
+    for (int i = 0; i < 2; i++) {
+        buffer[i] = str[i + 8];
+    }
+    buffer[2] = '\0';
+    t.tm_mday = strToInt(buffer);
+    for (int i = 0; i < 2; i++) {
+        buffer[i] = str[i + 11];
+    }
+    buffer[2] = '\0';
+    t.tm_hour = strToInt(buffer);
+    for (int i = 0; i < 2; i++) {
+        buffer[i] = str[i + 14];
+    }
+    buffer[2] = '\0';
+    t.tm_min = strToInt(buffer);
+    time_t timstamp = mktime(&t);
+    return timstamp;
 }

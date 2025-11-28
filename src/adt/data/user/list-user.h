@@ -3,8 +3,8 @@
 
 #include "adt/boolean.h"
 #include "user.h"
-#include "../../../utils/string.h"
-#include "../../../utils/TextUserInterface.h"
+#include "utils/string.h"
+#include "utils/TextUserInterface.h"
 
 #define MAX_CAPACITY 1024
 
@@ -37,13 +37,16 @@ boolean isFullListUser(ListUser l);
  * I.S. : list terdefinisi, mungkin penuh
  * F.S. : newUser ditambahkan ke list. Jika kapasita penuh, akan ditampilkan pesan bahwa list sudah penuh.
  */
-void insertLastUser(ListUser* l, User newUser);
+void insertLastUser(ListUser *l, User newUser);
 
 /* Mencari index dari user dengan username tertentu (case-sensitive) */
 int searchUserUsername(ListUser l, char* username);
 
+/* Mencari userid dari list */
+int searchUserId(ListUser l, char* userId);
+
 /* Mencari password dari user dengan username tertentu */
-char* findPasswordByUsername(ListUser l, char* username);
+char* findPasswordByUsername(ListUser *l, char* username);
 
 /* Mencari user dengan diketahui ID */
 User* getUserByID(ListUser* listUser, const char* userID);

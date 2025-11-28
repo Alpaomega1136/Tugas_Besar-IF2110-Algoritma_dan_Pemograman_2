@@ -44,9 +44,11 @@ int main() {
         }
     }
     loadAllConfig(fullPath);
+    initLoginState(&loginState);
 
     // Program Menu Utama
     boolean running = true;
+    print_minion_art("Data/ascii-art.txt");
     while(running){
         delay(1000);
         printf("\n"COLOR_YELLOW">> "COLOR_RESET);

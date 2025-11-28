@@ -4,8 +4,7 @@
 #include "adt/boolean.h"
 #include <stdlib.h>
 
-typedef struct
-{
+typedef struct{
    int comment_id;
    char author_id[10];
    char content[280];

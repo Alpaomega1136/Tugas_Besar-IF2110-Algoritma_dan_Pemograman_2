@@ -1,13 +1,11 @@
 #include "commenting.h"
 #include <stdio.h>
 
-void CreateCommentTree(CommentTree *root)
-{
+void CreateCommentTree(CommentTree *root){
     *root = NULL;
 }
 
-Address AlokasiCommentNode(Comment data)
-{
+Address AlokasiCommentNode(Comment data){
     Address p = (Address)malloc(sizeof(NodeTree));
     if (p != NULL)
     {
@@ -19,8 +17,7 @@ Address AlokasiCommentNode(Comment data)
 }
 
 // Hapus node ini dan turunannya, tidak menghapus saudara
-void DeallocateCommentNode(Address node)
-{
+void DeallocateCommentNode(Address node){
     if (node == NULL)
         return;
 
@@ -36,8 +33,7 @@ void DeallocateCommentNode(Address node)
     free(node);
 }
 
-Address TreeSearchNode(CommentTree root, int id)
-{
+Address TreeSearchNode(CommentTree root, int id){
     if (root == NULL)
         return NULL;
 
@@ -51,8 +47,7 @@ Address TreeSearchNode(CommentTree root, int id)
     return TreeSearchNode(root->nextSibling, id);
 }
 
-void TreeInsertComment(CommentTree *root, Comment data, int parent_id)
-{
+void TreeInsertComment(CommentTree *root, Comment data, int parent_id){
     Address newNode = AlokasiCommentNode(data);
     if (newNode == NULL)
         return;
@@ -100,8 +95,7 @@ void TreeInsertComment(CommentTree *root, Comment data, int parent_id)
 }
 
 // helper untuk melepas node dari pohon
-static Address DetachComment(Address *pNode, int target_id)
-{
+static Address DetachComment(Address *pNode, int target_id){
     if (*pNode == NULL)
         return NULL;
 
@@ -121,8 +115,7 @@ static Address DetachComment(Address *pNode, int target_id)
     return DetachComment(&(currentNode->nextSibling), target_id);
 }
 
-boolean TreeRemoveComment(CommentTree *root, int delete_id)
-{
+boolean TreeRemoveComment(CommentTree *root, int delete_id){
     if (root == NULL || *root == NULL)
         return false;
 

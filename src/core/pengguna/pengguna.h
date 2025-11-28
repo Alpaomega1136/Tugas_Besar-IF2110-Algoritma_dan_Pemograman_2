@@ -14,6 +14,13 @@ typedef struct
     char currentUsername[256];
 } LoginState;
 
+extern LoginState loginState;
+
+/*
+ * Menerima input hingga ada titik koma(;) dan menyalinnya ke dest (mengabaikan /n dan spasi)
+ */
+void readLineWords(char* dest);
+
 /*
  * Mengonversi waktu saat ini ke format "YYYY-MM-DD HH:MM:SS"
  * I.S. : dest sembarang
@@ -59,7 +66,7 @@ char* getCurrentUser(LoginState *loginState);
           Jika tidak cocok, program akan menampilkan pesan bahwa login gagal. 
           Jika user telah login, program akan menampilkan pesan bahwa user telah login.
  */
-void loginUser(ListUser l, LoginState *loginState);
+void loginUser(ListUser *l, LoginState *loginState);
 
 /*
  * I.S. : Program dalam keadaan user sudah ataupun belum login.

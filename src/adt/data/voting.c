@@ -2,14 +2,11 @@
 #include <stdlib.h>
 #include "string.h"
 #include "voting.h"
-
-extern ListUser globalUsers;
-extern ListPost globalPost;
-extern ListVote globalVotes;
-extern User* currentUser;
+#include "core/database.h"
 
 void CreateListVote(ListVote* lv) {
-    globalVotes.first = NULL;
+    lv->first = NULL;
+    lv->last = NULL;
 }
 
 VoteAddress alokasiVote(Vote v) {
@@ -47,8 +44,8 @@ VoteAddress getVoteNode(const char* userID, VoteTargetType targetType, const cha
     while (p != NULL) {
         Vote* v = &p->info;
         if (v->targetType == targetType && 
-            strCompareSensitive(v->userID, userID) == 0 &&
-            strCompareSensitive(v->targetID, targetID) == 0) 
+            strCompareSensitive(v->userID, (char*)userID) &&
+            strCompareSensitive(v->targetID, (char*)targetID)) 
         {
             return p;
         }
@@ -64,8 +61,8 @@ boolean deleteVote(const char* userID, VoteTargetType targetType, const char* ta
     while (p != NULL) {
         Vote* v = &p->info;
         if (v->targetType == targetType && 
-            strCompareSensitive(v->userID, userID) == 0 &&
-            strCompareSensitive(v->targetID, targetID) == 0) 
+            strCompareSensitive(v->userID, (char*)userID)  &&
+            strCompareSensitive(v->targetID, (char*)targetID)) 
         {
             *deletedVote = p->info; /* Salin data sebelum dihapus */
             

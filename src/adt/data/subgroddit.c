@@ -11,13 +11,21 @@ SubgrodditAddress newSubgrodditNode(Subgroddit x) {
     return p;
 }
 
+boolean compareSubGrodditID(Subgroddit s, char* id) {
+    for(int i = 0; i < 4; i++) {
+        if (s.subgroddit_id[i] != id[i])
+            return false;
+    }
+    return true;
+}
 
 
-void CreateListSubgroddit(ListSubgroddit* list) {
+
+void createListSubgroddit(ListSubgroddit* list) {
     (*list) = NIL;
 }
 
-void InsertSubgroddit(ListSubgroddit* list, Subgroddit newSub) {
+void insertSubgroddit(ListSubgroddit* list, Subgroddit newSub) {
     SubgrodditAddress p = *list;
     if (p == NIL) {
         (*list) = newSubgrodditNode(newSub);
@@ -30,11 +38,23 @@ void InsertSubgroddit(ListSubgroddit* list, Subgroddit newSub) {
     }
 }
 
+ListSubgroddit copyListSubgroddit(ListSubgroddit* s) {
+    ListSubgroddit* newS;
+    createListSubgroddit(newS);
+    SubgrodditAddress p = *s;
+    while(p != NULL) {
+        insertSubgroddit(newS, INFO(p));
+    }
+    return *newS;
+}
+
+
+
 Subgroddit* getSubgrodditByID(ListSubgroddit* list, char* id) {
     if ((*list) == NIL) {
         return NULL;
     }
-    else if (strCompare(id, INFO(*list).subgroddit_id)) {
+    else if (compareSubGrodditID(INFO(*list), id)) {
         return &INFO(*list);
     }
     else {
@@ -46,7 +66,7 @@ Subgroddit* getSubgrodditByName(ListSubgroddit* list, char* name) {
     if ((*list) == NIL) {
         return NULL;
     }
-    else if (strCompare(name, INFO(*list).name)) {
+    else if (strCompareSensitive(INFO(*list).name, name)) {
         return &INFO(*list);
     }
     else {
@@ -54,10 +74,10 @@ Subgroddit* getSubgrodditByName(ListSubgroddit* list, char* name) {
     }
 }
 
-char* createNewSubgrodditID(ListSubgroddit* list) {
+void createNewSubgrodditID(ListSubgroddit* list, Subgroddit* s) {
     SubgrodditAddress p = (*list);
     if (p == NIL) {
-        return "S001";
+        strCopy(s->subgroddit_id, "S001");
     }
     else {
         while(NEXT(p) != NIL) {
@@ -68,31 +88,30 @@ char* createNewSubgrodditID(ListSubgroddit* list) {
             ID[i] = INFO(p).subgroddit_id[i + 1];
         }
         int updatedID = strToInt(ID) + 1;
-        char* newID;
+        emptyStr(s->subgroddit_id, 4);
         intToStr(updatedID, 3, ID);
-        newID[0] = INFO(p).subgroddit_id[0];
+        s->subgroddit_id[0] = INFO(p).subgroddit_id[0];
         for (int i = 0; i < 3; i++) {
-            newID[i + 1] = ID[i];
+            s->subgroddit_id[i + 1] = ID[i];
         }
-        return newID;
     }
 }
 
 void addNewSubgroddit(ListSubgroddit* list, char* name) {
     Subgroddit newSub;
-    strCopy(newSub.subgroddit_id, createNewSubgrodditID(list));
-    //strCopy(newSub.subgroddit_id, "S009");
+    createNewSubgrodditID(list, &newSub);
     strCopy(newSub.name, name);
-    
-    CreateListPost(&(newSub.posts));
-    InsertSubgroddit(list, newSub);
+    createListPost(&(newSub.posts));
+    insertSubgroddit(list, newSub);
 }
 
 void displaySubgrodditIDs(ListSubgroddit* list) {
     SubgrodditAddress p = (*list);
     while(p != NULL) {
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < 4; i++) {
             printf("%c", INFO(p).subgroddit_id[i]);
+
+        }
         printf("\n");
         p = NEXT(p);
 
@@ -102,7 +121,67 @@ void displaySubgrodditIDs(ListSubgroddit* list) {
 void displaySubgrodditNames(ListSubgroddit* list) {
     SubgrodditAddress p = (*list);
     while(p != NULL) {
-        printf("%s\n", INFO(p).name);
+        printf("[");
+        printf("%s", INFO(p).subgroddit_id);
+        printf("] %s\n", INFO(p).name);
         p = NEXT(p);
     }
+}
+
+void displayPostsInSubgroddit(Subgroddit* s, ListUser* userList, LoginState *loginState, boolean hot, boolean asc) {
+    
+    if(!loginState->isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
+        return;
+    }
+
+    if(s->posts == NIL){
+        printf(COLOR_YELLOW "Subgroddit %s belum memiliki post.\n" COLOR_RESET, s->name);
+        return;
+    }
+    
+    char mode[4];
+    if (hot)
+        strCopy(mode, "HOT");
+    else 
+        strCopy(mode, "NEW");
+
+    printf("\n═══════════════════════════════════════════════════════════════════════\n");
+
+    if(hot){
+        printf("🔥");
+    } else {
+        printf("🕓");
+    }
+
+    printf("  Subgroddit: %s (sorted by %s ", s->name, mode);
+    if (asc)
+        printf("↑)\n");
+    else
+        printf("↓)\n");
+
+    printf("═══════════════════════════════════════════════════════════════════════\n");
+
+    ListPost sorted;
+    if (hot) 
+        sorted = sortListPostByDate(&(s->posts), asc);
+    else
+        sorted = sortListPostByUpvotes(&(s->posts), asc);  
+    
+    ListPost p = sorted;
+    int number = 1; // variabel untuk display nomor (1, 2, 3)
+    while (p != NULL) {
+        printf("%d. ", number);
+        if(hot){
+            displayPostHeaderHot(&INFO(p), userList);
+        } else {
+            displayPostHeaderNew(&INFO(p), userList);
+        }
+        number++;
+        p = NEXT(p);
+    }
+
+    printf("═══════════════════════════════════════════════════════════════════════\n");
+
+    printf("\nGunakan VIEW_POST <ID> untuk melihat detail postingan.\n");
 }

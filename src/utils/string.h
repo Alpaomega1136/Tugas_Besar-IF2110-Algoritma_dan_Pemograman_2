@@ -71,7 +71,6 @@ void conCatPath(char* dest, const char* path1, char* path2);
  */
 int strToInt(char* str);
 
-
 /*
  * Mengubah suatu nilai integer num dengan digit banyak bilangan menjadi sebuah string
  */
@@ -84,5 +83,11 @@ int strLen(char* str);
 
 /* Mengambil angka dari ID string, mengabaikan prefix huruf */
 int extractIDNumber(char* id);
+
+/* Membuat string diisi angka 0 */
+void emptyStr(char* str, int size);
+
+/* Mengubah string ke waktu */
+time_t strToTime(char* str);
 
 #endif

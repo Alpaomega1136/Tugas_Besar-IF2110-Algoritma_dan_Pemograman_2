@@ -2,27 +2,13 @@
 #include "utils/string.h"
 #include "database.h"
 
-const char* CONFIG_BASE_PATH = "Data";
-
 extern ListUser globalUsers;
 extern GraphSocial globalSocialGraph;
 extern ListSubgroddit globalSubgroddits;
 extern ListVote globalVotes;
 extern User* currentUser; 
 
-static void handleTestAngka(Word* buffer, int word_count) {
-    printf(COLOR_CYAN "Mulai tes angka:\n" COLOR_RESET);
-    for (int i = 1; i < word_count; i++) {
-        printf("  Kata ke-%d: ", i);
-        if(isInteger(buffer[i])){
-            printf(COLOR_GREEN "nilai integer -> %d\n" COLOR_RESET, wordToInteger(buffer[i], 0));
-        } else {
-            char tempStr[100];
-            wordToCString(buffer[i], tempStr);
-            printf(COLOR_YELLOW "string -> %s\n" COLOR_RESET, tempStr);
-        }
-    }
-}
+const char* CONFIG_BASE_PATH = "Data";
 
 static void handleSave(Word* buffer, int word_count) {
     delay(1000);
@@ -48,6 +34,14 @@ static void handleSave(Word* buffer, int word_count) {
     if (stat(fullPath, &st) == -1) {
         printf("\nBelum terdapat %s. Akan dilakukan pembuatan %s terlebih dahulu.", folderName, folderName);
         printf("Mohon tunggu"); slowPrint(". . .", 100);
+        
+        // mkdir didefinisikan di sys/stat.h
+        #ifdef _WIN32
+            mkdir(fullPath);
+        #else 
+            mkdir(fullPath, 0777); 
+        #endif
+
         slowPrint("1 . . .", 500);saveAllConfig(fullPath);slowPrint("2 . . .", 500);slowPrint("3 . . .", 500);
         printf("%s sudah berhasil dibuat.\n", folderName);
     }
@@ -86,7 +80,8 @@ static void handleLoad(Word* buffer, int word_count) {
         printf(COLOR_RED "Tidak ada folder yang dimaksud!\n" COLOR_RESET);
         return;
     }
-    printf("\nAnda akan melakukan pemutaan dari %s.\n", folderName);
+    
+    printf("\nAnda akan melakukan pemuatan dari %s.\n", folderName);
     printf("Mohon tunggu"); slowPrint(". . .", 100);
     slowPrint("1 . . .", 500);loadAllConfig(fullPath);slowPrint("2 . . .", 500);slowPrint("3 . . .", 500); 
     printf("Pemuatan selesai!\n");
@@ -94,13 +89,15 @@ static void handleLoad(Word* buffer, int word_count) {
 }
 
 void handleCreateSubgroddit(Word* buffer, int word_count) {
-    delay(1000);
-    if (word_count != 2) {
-        printf(COLOR_RED "Perintah salah. Gunakan: CREATE_SUBGRODDIT [NAMA];\n" COLOR_RESET);
+    
+    if(!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
         return;
     }
-    if (currentUser != NULL) {
-        printf(COLOR_RED "Anda harus keluar terlebih dahulu untuk melakukan perintah ini.\n" COLOR_RESET);
+
+    delay(1000);
+    if (word_count != 2) {
+        printf(COLOR_RED "Perintah salah. Gunakan: CREATE_SUBGRODDIT [NAME];\n" COLOR_RESET);
         return;
     }
     
@@ -125,33 +122,299 @@ void handleCreateSubgroddit(Word* buffer, int word_count) {
     }
 
     if (getSubgrodditByName(&globalSubgroddits, buffer[1].TabWord) != NULL) {
-        printf(COLOR_RED "Subgroddit tersebut sudah ada.\n" COLOR_RESET);
+        printf(COLOR_RED "Subgroddit %s tersebut sudah ada!\n" COLOR_RESET, buffer[1].TabWord);
+        printf(COLOR_RED "Gunakan nama lain untuk Subgroddit baru.\n" COLOR_RESET);
         return;
     }
     
     
     addNewSubgroddit(&globalSubgroddits, buffer[1].TabWord);
-    printf("Subgroddit %s berhasil dibuat!\n", buffer[1].TabWord);
+    printf(COLOR_GREEN "Subgroddit %s berhasil dibuat!\n" COLOR_RESET, buffer[1].TabWord);
+    printf(COLOR_GREEN "Kamu dapat mulai membuat post di dalamnya dengan perintah POST.\n" COLOR_RESET);
     return;
 }
 
 void handleShowSubgroddits(Word* buffer, int word_count) {
+    if(!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
+        return;
+    }
+
     displaySubgrodditNames(&globalSubgroddits);
 }
 
+static void handleRegister(Word* buffer, int word_count){
+    delay(1000);
+    if(word_count != 1){
+        printf(COLOR_RED "Perintah salah. Gunakan: REGISTER.\n" COLOR_RESET);
+        return;
+    }
+
+    registerUser(&globalUsers, &loginState);
+}
+
+static void handleLogin(Word* buffer, int word_count){
+    delay(1000);
+    if(word_count != 1){
+        printf(COLOR_RED "Perintah salah. Gunakan: LOGIN.\n" COLOR_RESET);
+        return;
+    }
+
+    loginUser(&globalUsers, &loginState);
+}
+
+static void handleLogout(Word* buffer, int word_count){
+    if(word_count != 1){
+        printf(COLOR_RED "Perintah salah. Gunakan: LOGOUT.\n" COLOR_RESET);
+        return;
+    }
+
+    logoutUser(&loginState);
+}
+
+static void handleProfile(Word* buffer, int word_count){
+    delay(1000);
+    if (word_count != 2) {
+        printf(COLOR_RED "Perintah salah. Gunakan: PROFILE [NAMA];\n" COLOR_RESET);
+        return;
+    }
+
+    if (buffer[1].TabWord[0] =='\0') {
+        printf(COLOR_RED "Nama pengguna tidak boleh kosong.\n" COLOR_RESET);
+        return;
+    }
+
+    if (strLen(buffer[1].TabWord) > 255) {
+        printf(COLOR_RED "Nama pengguna hanya dapat memiliki maksimal 255 karakter.\n" COLOR_RESET);
+        return;
+    }
+
+    profile(&loginState, &globalUsers, &globalSocialGraph, &globalSubgroddits, buffer[1].TabWord);
+}
+
+void handleViewSubgroddit(Word* buffer, int word_count){
+
+    if(!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
+        return;
+    }
+
+    delay(1000);
+    if (word_count != 4) {
+        printf(COLOR_RED "Perintah salah. Gunakan: VIEW_SUBGRODDIT [NAME] [MODE] [ORDER];\n" COLOR_RESET);
+        return;
+    }
+
+    if (!(strCompareSensitive(buffer[2].TabWord, "HOT") || strCompareSensitive(buffer[2].TabWord, "NEW"))) {
+        printf(COLOR_RED "Mode %s tidak dikenali!\n" COLOR_RESET, buffer[2].TabWord);
+        printf(COLOR_RED "Gunakan HOT atau NEW sebagai mode yang valid.\n" COLOR_RESET);
+        return;
+    }
+
+    if (!(strCompareSensitive(buffer[3].TabWord, "INCR") || strCompareSensitive(buffer[3].TabWord, "DECR"))) {
+        printf(COLOR_RED "Pengurutan %s tidak dikenali!\n" COLOR_RESET, buffer[3].TabWord);
+        printf(COLOR_RED "Gunakan INCR atau DECR sebagai pengurutan yang valid.\n" COLOR_RESET);
+        return;
+    }
+    Subgroddit* s = getSubgrodditByName(&globalSubgroddits, buffer[1].TabWord);
+    if (s == NULL) {
+        printf(COLOR_RED "Subgroddit %s belum ditemukan.\n" COLOR_RESET, buffer[1].TabWord);
+        printf(COLOR_YELLOW "Gunakan perintah CREATE_SUBGRODDIT untuk membuatnya terlebih dahulu.\n" COLOR_RESET);
+        return;
+    }
+    boolean hot = strCompareSensitive(buffer[2].TabWord, "HOT");
+    boolean asc = strCompareSensitive(buffer[3].TabWord, "INCR");
+
+    displayPostsInSubgroddit(s, &globalUsers, &loginState, hot, asc);
+}
+
+void handleUpComment(Word* buffer, int wordCount){
+
+    if(!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
+        return;
+    }
+
+    // Cek jumlah masukan user
+    boolean a = true;
+    // validasiAwal(wordCount, &a); // Pastikan fungsi ini ada atau gunakan logika manual
+    if (!a) return;
+
+    char targetID[10]; 
+    wordToCString(buffer[1], targetID);
+    int ID = strToInt(targetID);
+
+    // Implementasikan pencarian ID Comment yang valid jika belum ada
+    // if (!findCommentByID(ID)) { ... }
+
+    Vote V;
+    strCopy(V.userID, currentUser->userId); // Pastikan field struct User benar
+    strCopy(V.targetID, targetID);
+    V.targetType = VOTE_COMMENT;
+    V.voteType = UPVOTE;
+
+    insertVote(V); // Tambahkan parameter list jika perlu: insertVote(&globalVotes, V);
+}
+
+void handleDownComment(Word* buffer, int wordCount){
+
+    if(!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
+        return;
+    }
+
+    boolean a = true;
+    // validasiAwal(wordCount, &a);
+    if (!a) return;
+
+    char targetID[10]; 
+    wordToCString(buffer[1], targetID);
+    int ID = strToInt(targetID);
+
+    // if (!findCommentByID(ID)) { ... }
+
+    Vote V;
+    strCopy(V.userID, currentUser->userId);
+    strCopy(V.targetID, targetID);
+    V.targetType = VOTE_COMMENT;
+    V.voteType = DOWNVOTE;
+
+    insertVote(V);
+}
+
+void handleUndoComment(Word* buffer, int wordCount){
+
+    if(!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
+        return;
+    }
+
+    boolean a = true;
+    // validasiAwal(wordCount, &a);
+    if (!a) return;
+
+    char targetID[10]; 
+    wordToCString(buffer[1], targetID);
+    VoteTargetType type = VOTE_COMMENT;
+    undoVote(type, targetID);
+}
+
+void handleUpPost(Word* buffer, int wordCount){
+
+    if(!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
+        return;
+    }
+
+    // Cek jumlah masukan user
+    boolean a = true;
+    // validasiAwal(wordCount, &a);
+    if (!a) return;
+
+    char targetID[10]; 
+    wordToCString(buffer[1], targetID);
+
+    // Perbaikan Logika Validasi
+    if (!findPostGlobal(targetID)) {
+        printf("Post dengan ID '%s' tidak ditemukan.\n", targetID);
+        return;
+    }
+
+    Vote V;
+    strCopy(V.userID, currentUser->userId);
+    strCopy(V.targetID, targetID);
+    V.targetType = VOTE_POST;
+    V.voteType = UPVOTE;
+
+    insertVote(V);
+}
+
+void handleDownPost(Word* buffer, int wordCount){
+
+    if(!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
+        return;
+    }
+
+    // Cek jumlah masukan user
+    boolean a = true;
+    // validasiAwal(wordCount, &a);
+    if (!a) return;
+
+    char targetID[10]; 
+    wordToCString(buffer[1], targetID);
+
+    if (!findPostGlobal(targetID)) {
+        printf("Post dengan ID '%s' tidak ditemukan.\n", targetID);
+        return;
+    }
+
+    Vote V;
+    strCopy(V.userID, currentUser->userId);
+    strCopy(V.targetID, targetID);
+    V.targetType = VOTE_POST;
+    V.voteType = DOWNVOTE;
+
+    insertVote(V);
+}
+
+void handleUndoPost(Word* buffer, int wordCount){
+
+    if(!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
+        return;
+    }
+    
+    boolean a = true;
+    // validasiAwal(wordCount, &a);
+    if (!a) return;
+
+    char targetID[10]; 
+    wordToCString(buffer[1], targetID);
+    VoteTargetType type = VOTE_POST;
+    undoVote(type, targetID);
+}
+
+
 static CommandMapping command_map[] = {
-    {"TEST_ANGKA", handleTestAngka},
     {"SAVE", handleSave},
     {"LOAD", handleLoad},
-    {"COMMENT", handle_comment},
-    {"DELETE_COMMENT", handle_delete_comment},
-    {"CREATE_SUBGRODDIT", handleCreateSubgroddit},
-    {"SHOW_SUBGRODDITS", handleShowSubgroddits},
+    {"REGISTER", handleRegister},
+    {"LOGIN", handleLogin},
+    {"PROFILE", handleProfile},
+    {"LOGOUT", handleLogout},
+    
+    // Post Voting (Implementasi di vote.c)
+    {"UPVOTE_POST", handleUpPost},
+    {"DOWNVOTE_POST", handleDownPost},
+    {"UNDO_VOTE_POST", handleUndoPost},
+
+    // Comment Voting (Implementasi di vote.c)
+    {"UPVOTE_COMMENT", handleUpComment},
+    {"DOWNVOTE_COMMENT", handleDownComment},
+    {"UNDO_VOTE_COMMENT", handleUndoComment},
+
+    // Post Management (Implementasi di post_core.c)
+    {"POST", handlePost},
+    {"VIEW_POST", handleViewPost},
+    {"DELETE_POST", handleDeletePost},
+
+    // Comment Management (Implementasi di comment.c)
+    {"COMMENT", handleComment},
+    {"DELETE_COMMENT", handleDeleteComment},
+
+    // Social (Implementasi di social.c)
     {"FOLLOW", handleFollow},
     {"UNFOLLOW", handleUnfollow},
     {"FOLLOWERS", handleFollower},
-    {"FOLLOWING", handleFollowing}
+    {"FOLLOWING", handleFollowing},
+    
+    // Subgroddit
+    {"CREATE_SUBGRODDIT", handleCreateSubgroddit},
+    {"SHOW_SUBGRODDITS", handleShowSubgroddits},
+    {"VIEW_SUBGRODDIT", handleViewSubgroddit}
 };
+
 
 static const int num_commands = sizeof(command_map) / sizeof(CommandMapping);
 

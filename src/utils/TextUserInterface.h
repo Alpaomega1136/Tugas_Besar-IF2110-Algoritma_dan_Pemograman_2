@@ -46,4 +46,12 @@ void slowPrint(char* text, long delay_ms);
  */
 void delay(long milliseconds);
 
+int is_braille(unsigned char c);
+
+/*
+ * Mencetak ASCII art minion dari file dengan pewarnaan.
+ * filename: nama file yang berisi ASCII art
+ */
+void print_minion_art(char* filename);
+
 #endif

@@ -6,8 +6,6 @@
 #include "graph.h"
 #include "subgroddit.h"
 #include "post.h"
-#include "voting.h"
-
 
 /* === Definisi Tipe Data === */
 
