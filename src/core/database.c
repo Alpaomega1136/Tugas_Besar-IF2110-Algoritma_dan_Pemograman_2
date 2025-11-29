@@ -8,7 +8,7 @@ CommentTree globalComments;
 ListVote globalVotes;
 User* currentUser = NULL;
 
-// --- Prototipe Helper LOAD ---
+// --- Fungsi LOAD masing masing .csv ---
 static void loadUser(char* folderPath);
 static void loadSocial(char* folderPath);
 static void loadSubgroddit(char* folderPath);
@@ -16,7 +16,7 @@ static void loadPost(char* folderPath);
 static void loadComment(char* folderPath);
 static void loadVoting(char* folderPath);
 
-// --- Prototipe Helper SAVE ---
+// --- Fungsi SAVE masing masing .csv ---
 static void saveUser(char* folderPath);
 static void saveSocial(char* folderPath);
 static void saveSubgroddit(char* folderPath);
@@ -39,16 +39,72 @@ Post* findPostGlobal(char* post_id) {
     return NIL;
 }
 
+/*
+======================================================================
+            Fitur Keamanan File (Encryption & Decryption)
+======================================================================
+*/
+
+// Helper membuka file (Otomatis dekripsi ke temp jika security ON)
+FILE* openConfigFile(char* folderPath, char* fileName) {
+    char filePath[300];
+    conCatPath(filePath, folderPath, fileName);
+
+    if (isEncryptionEnabled) {
+        // Buat nama file temp: temp_user.csv
+        char tempPath[300];
+        char tempName[100];
+        
+        // Manual concat "temp_" + fileName
+        int i = 0; char prefix[] = "temp_";
+        while(prefix[i] != '\0') { tempName[i] = prefix[i]; i++; }
+        int j = 0;
+        while(fileName[j] != '\0') { tempName[i++] = fileName[j++]; }
+        tempName[i] = '\0';
+
+        conCatPath(tempPath, folderPath, tempName);
+
+        // Dekripsi: Source (Encrypted) -> Dest (Temp Plain)
+        encryptDecryptFile(filePath, tempPath);
+        
+        return fopen(tempPath, "r");
+    } else {
+        return fopen(filePath, "r");
+    }
+}
+
+// Helper menutup file (Hapus temp jika security ON)
+void closeConfigFile(FILE* file, char* folderPath, char* fileName) {
+    if (file != NULL) fclose(file);
+
+    if (isEncryptionEnabled) {
+        char tempPath[300];
+        char tempName[100];
+        
+        // Reconstruct nama temp
+        int i = 0; char prefix[] = "temp_";
+        while(prefix[i] != '\0') { tempName[i] = prefix[i]; i++; }
+        int j = 0;
+        while(fileName[j] != '\0') { tempName[i++] = fileName[j++]; }
+        tempName[i] = '\0';
+        
+        conCatPath(tempPath, folderPath, tempName);
+        remove(tempPath); // Hapus file temp
+    }
+}
+
 // ==========================================================
 // FUNGSI UTAMA
 // ==========================================================
 void loadAllConfig(char* folderPath) {
+    // Cek Penanda Keamanan security.conf
+    loadSecurityConfig(folderPath);
+
     createListUser(&globalUsers);
     createGraph(MAX_USERS); 
     createListSubgroddit(&globalSubgroddits);
     CreateListVote(&globalVotes);
 
-    // Urutan load penting
     loadUser(folderPath);
     loadSocial(folderPath);
     loadSubgroddit(folderPath);
@@ -58,11 +114,10 @@ void loadAllConfig(char* folderPath) {
 
     globalSocialGraph.userCount = NEFF(globalUsers); 
     rebuildUserProfileCount(&globalUsers, &globalSubgroddits, &globalSocialGraph);
-    
-    printf(COLOR_GREEN "Pemuatan berhasil.\n" COLOR_RESET);
 }
 
 void saveAllConfig(char* folderPath) {
+    // 1. Simpan data (Plain Text terlebih dahulu)
     saveUser(folderPath);
     saveSocial(folderPath);
     saveSubgroddit(folderPath);
@@ -70,7 +125,20 @@ void saveAllConfig(char* folderPath) {
     saveComment(folderPath);
     saveVoting(folderPath);
 
-    printf(COLOR_GREEN "Penyimpanan telah berhasil di %s.\n" COLOR_RESET, folderPath);
+    // 2. Tulis file konfigurasi keamanan (Menangani HASHING dan ENCRYPTION)
+    // Fungsi ini akan otomatis menghapus security.conf jika keduanya OFF
+    writeSecurityConfig(folderPath);
+
+    // 3. Lakukan Enkripsi HANYA jika fitur enkripsi aktif
+    if (isEncryptionEnabled) {
+        char filePath[300];
+        char* files[] = {"user.csv", "social.csv", "subgroddit.csv", "post.csv", "comment.csv", "voting.csv"};
+        
+        for(int i=0; i<6; i++){
+            conCatPath(filePath, folderPath, files[i]);
+            encryptDecryptFile(filePath, filePath); // Overwrite dengan data terenkripsi
+        }
+    }
 }
 
 // ==========================================================
@@ -79,17 +147,13 @@ void saveAllConfig(char* folderPath) {
 
 static void loadUser(char* folderPath) {
     char filePath[200];
-    FILE* file;
-    conCatPath(filePath, folderPath, "user.csv");
-    
-    file = fopen(filePath, "r");
+    FILE* file = openConfigFile(folderPath, "user.csv");
     if (file == NULL) {
         printf(COLOR_RED "Error: user.csv tidak ditemukan di %s.\n" COLOR_RESET, filePath);
         return;
     }
     
     START_FILE(file);
-    printf("  Memuat user.csv...\n");
 
     // Lewati Header (5 kolom) -> ADV 5 kali
     for(int i=0; i<5; i++) ADVWORD_FILE();
@@ -124,18 +188,18 @@ static void loadUser(char* folderPath) {
         
         ADVWORD_FILE(); // Pindah ke ID baris berikutnya
     }
-    fclose(file);
+    closeConfigFile(file, folderPath, "user.csv");
 }
 
 static void loadSocial(char* folderPath) {
     char filePath[200];
-    FILE* file;
-    conCatPath(filePath, folderPath, "social.csv");
-    file = fopen(filePath, "r");
-    if (file == NULL) return;
+    FILE* file = openConfigFile(folderPath, "social.csv");
+    if (file == NULL){
+        printf(COLOR_RED "Error: social.csv tidak ditemukan di %s.\n" COLOR_RESET, filePath);
+        return;
+    }
 
     START_FILE(file);
-    printf("  Memuat social.csv...\n");
 
     // Header: follower_id, following_id (2 kolom)
     ADVWORD_FILE(); ADVWORD_FILE(); 
@@ -159,18 +223,18 @@ static void loadSocial(char* folderPath) {
         
         ADVWORD_FILE(); 
     }
-    fclose(file);
+    closeConfigFile(file, folderPath, "social.csv");
 }
 
 static void loadSubgroddit(char* folderPath) {
     char filePath[200];
-    FILE* file;
-    conCatPath(filePath, folderPath, "subgroddit.csv");
-    file = fopen(filePath, "r");
-    if (file == NULL) return;
+    FILE* file = openConfigFile(folderPath, "subgroddit.csv");
+    if (file == NULL){
+        printf(COLOR_RED "Error: subgroddit.csv tidak ditemukan di %s.\n" COLOR_RESET, filePath);
+        return;
+    }
 
     START_FILE(file);
-    printf("  Memuat subgroddit.csv...\n");
 
     // Header: subgroddit_id, name (2 kolom)
     ADVWORD_FILE(); ADVWORD_FILE();
@@ -189,18 +253,18 @@ static void loadSubgroddit(char* folderPath) {
         
         ADVWORD_FILE();
     }
-    fclose(file);
+    closeConfigFile(file, folderPath, "subgroddit.csv");
 }
 
 static void loadPost(char* folderPath) {
     char filePath[200];
-    FILE* file;
-    conCatPath(filePath, folderPath, "post.csv");
-    file = fopen(filePath, "r");
-    if (file == NULL) return;
+    FILE* file = openConfigFile(folderPath, "post.csv");
+    if (file == NULL){
+        printf(COLOR_RED "Error: post.csv tidak ditemukan di %s.\n" COLOR_RESET, filePath);
+        return;
+    }
 
     START_FILE(file);
-    printf("  Memuat post.csv...\n");
 
     // Header: post_id,subgroddit_id,author_id,title,content,created_at,upvotes,downvotes (8 kolom)
     for(int i=0; i<8; i++) ADVWORD_FILE();
@@ -235,18 +299,18 @@ static void loadPost(char* folderPath) {
         
         ADVWORD_FILE(); 
     }
-    fclose(file);
+    closeConfigFile(file, folderPath, "post.csv");
 }
 
 static void loadComment(char* folderPath) {
     char filePath[200];
-    FILE* file;
-    conCatPath(filePath, folderPath, "comment.csv");
-    file = fopen(filePath, "r");
-    if (file == NULL) return;
+    FILE* file = openConfigFile(folderPath, "comment.csv");
+    if (file == NULL){
+        printf(COLOR_RED "Error: comment.csv tidak ditemukan di %s.\n" COLOR_RESET, filePath);
+        return;
+    }
 
     START_FILE(file);
-    printf("  Memuat comment.csv...\n");
     
     // Header: comment_id,post_id,author_id,parent_comment_id,content,upvotes,downvotes (7 kolom)
     for(int i=0; i<7; i++) ADVWORD_FILE();
@@ -276,18 +340,18 @@ static void loadComment(char* folderPath) {
         
         ADVWORD_FILE(); 
     }
-    fclose(file);
+    closeConfigFile(file, folderPath, "comment.csv");
 }
 
 static void loadVoting(char* folderPath) {
     char filePath[200];
-    FILE* file;
-    conCatPath(filePath, folderPath, "voting.csv");
-    file = fopen(filePath, "r");
-    if (file == NULL) return;
+    FILE* file = openConfigFile(folderPath, "voting.csv");
+    if (file == NULL){
+        printf(COLOR_RED "Error: voting.csv tidak ditemukan di %s.\n" COLOR_RESET, filePath);
+        return;
+    }
 
     START_FILE(file);
-    printf("  Memuat voting.csv...\n");
 
     // Header: user_id,target_type,target_id,vote_type (4 kolom)
     for(int i=0; i<4; i++) ADVWORD_FILE();
@@ -313,7 +377,7 @@ static void loadVoting(char* folderPath) {
         
         ADVWORD_FILE(); 
     }
-    fclose(file);
+    closeConfigFile(file, folderPath, "voting.csv");
 }
 
 // ==========================================================
@@ -331,7 +395,6 @@ static void saveUser(char* folderPath) {
         return;
     }
     
-    printf("  Menyimpan user.csv...\n");
     fprintf(file, "user_id,username,password,karma,created_at\n");
     
     for (int i = 0; i < NEFF(globalUsers); i++) {
@@ -352,7 +415,6 @@ static void saveSocial(char* folderPath) {
     file = fopen(filePath, "w");
     if (file == NULL) return;
     
-    printf("  Menyimpan social.csv...\n");
     fprintf(file, "user_id,following_id\n");
     
     for (int i = 0; i < globalSocialGraph.userCount; i++) {
@@ -374,7 +436,6 @@ static void saveSubgroddit(char* folderPath) {
     file = fopen(filePath, "w");
     if (file == NULL) return;
     
-    printf("  Menyimpan subgroddit.csv...\n");
     fprintf(file, "subgroddit_id,name\n");
     
     SubgrodditAddress s = globalSubgroddits;
@@ -392,7 +453,6 @@ static void savePost(char* folderPath) {
     file = fopen(filePath, "w");
     if (file == NULL) return;
     
-    printf("  Menyimpan post.csv...\n");
     fprintf(file, "post_id,subgroddit_id,author_id,title,content,created_at,upvotes,downvotes\n");
             
     SubgrodditAddress s = globalSubgroddits;
@@ -433,7 +493,6 @@ static void saveComment(char* folderPath) {
     file = fopen(filePath, "w");
     if (file == NULL) return;
     
-    printf("  Menyimpan comment.csv...\n");
     fprintf(file, "comment_id,post_id,author_id,parent_comment_id,content,upvotes,downvotes\n");
     
     SubgrodditAddress s = globalSubgroddits;
@@ -455,7 +514,6 @@ static void saveVoting(char* folderPath) {
     file = fopen(filePath, "w");
     if (file == NULL) return;
     
-    printf("  Menyimpan voting.csv...\n");
     fprintf(file, "user_id,target_type,target_id,vote_type\n");
 
     VoteAddress p = globalVotes.first;
@@ -471,3 +529,4 @@ static void saveVoting(char* folderPath) {
     }
     fclose(file);
 }
+

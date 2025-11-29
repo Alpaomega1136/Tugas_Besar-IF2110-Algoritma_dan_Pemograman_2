@@ -1,6 +1,4 @@
 #include "commandhandler.h"
-#include "utils/string.h"
-#include "database.h"
 
 extern ListUser globalUsers;
 extern GraphSocial globalSocialGraph;
@@ -239,6 +237,10 @@ void handleUpComment(Word* buffer, int wordCount){
     boolean a = true;
     // validasiAwal(wordCount, &a); // Pastikan fungsi ini ada atau gunakan logika manual
     if (!a) return;
+    if (wordCount < 3) {
+        printf(COLOR_RED "Format salah. Gunakan: UPVOTE_COMMENT <POST_ID> <COMMENT_ID>;\n" COLOR_RESET);
+        return;
+    }
 
     char targetID[10]; 
     wordToCString(buffer[1], targetID);
@@ -266,6 +268,10 @@ void handleDownComment(Word* buffer, int wordCount){
     boolean a = true;
     // validasiAwal(wordCount, &a);
     if (!a) return;
+    if (wordCount < 3) {
+        printf(COLOR_RED "Format salah. Gunakan: DOWNVOTE_COMMENT <POST_ID> <COMMENT_ID>;\n" COLOR_RESET);
+        return;
+    }
 
     char targetID[10]; 
     wordToCString(buffer[1], targetID);
@@ -292,6 +298,10 @@ void handleUndoComment(Word* buffer, int wordCount){
     boolean a = true;
     // validasiAwal(wordCount, &a);
     if (!a) return;
+    if (wordCount < 3) {
+        printf(COLOR_RED "Format salah. Gunakan: UNDO_VOTE_COMMENT <POST_ID> <COMMENT_ID>;\n" COLOR_RESET);
+        return;
+    }
 
     char targetID[10]; 
     wordToCString(buffer[1], targetID);
@@ -375,10 +385,44 @@ void handleUndoPost(Word* buffer, int wordCount){
     undoVote(type, targetID);
 }
 
+void handleSecurity(Word* buffer, int wordCount) {
+    if (wordCount != 3) {
+        printf(COLOR_RED "Format salah. Gunakan: SECURITY <HASH/FILE/ALL> <ON/OFF>\n" COLOR_RESET);
+        return;
+    }
+
+    boolean status = false;
+    if (strCompareSensitive(buffer[2].TabWord, "ON")) {
+        status = true;
+    } else if (strCompareSensitive(buffer[2].TabWord, "OFF")) {
+        status = false;
+    } else {
+        printf(COLOR_RED "Status harus ON atau OFF.\n" COLOR_RESET);
+        return;
+    }
+
+    if (strCompareSensitive(buffer[1].TabWord, "HASH")) {
+        setHashing(status);
+        printf("Fitur Hashing Password: %s\n", status ? "ON" : "OFF");
+    } else if (strCompareSensitive(buffer[1].TabWord, "FILE")) {
+        setEncryption(status);
+        printf("Fitur Enkripsi File: %s\n", status ? "ON" : "OFF");
+    } else if (strCompareSensitive(buffer[1].TabWord, "ALL")) {
+        setHashing(status);
+        setEncryption(status);
+        printf("Semua Fitur Keamanan: %s\n", status ? "ON" : "OFF");
+    } else {
+        printf("Tipe keamanan tidak dikenali. Gunakan HASH, FILE, atau ALL.\n");
+    }
+}
+
 
 static CommandMapping command_map[] = {
     {"SAVE", handleSave},
     {"LOAD", handleLoad},
+    {"SECURITY", handleSecurity},
+
+    // Fitur Pengguna
     {"REGISTER", handleRegister},
     {"LOGIN", handleLogin},
     {"PROFILE", handleProfile},

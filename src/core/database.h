@@ -10,7 +10,7 @@
 #include "adt/data/subgroddit.h"
 #include "adt/data/voting.h"
 #include "adt/data/commenting.h"
-
+#include "utils/security.h"
 #include "core/profil/profil.h"
 
 extern ListUser globalUsers;
