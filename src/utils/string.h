@@ -1,5 +1,7 @@
 #ifndef __STRING_H__
 #define __STRING_H__
+#include <stdlib.h>
+#include <stdio.h>
 #include "adt/boolean.h"
 #include "adt/mesin/mesinkata.h"
 #include "TextUserInterface.h"
