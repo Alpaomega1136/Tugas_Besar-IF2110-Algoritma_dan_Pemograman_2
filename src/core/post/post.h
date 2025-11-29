@@ -9,6 +9,7 @@
 #include "core/pengguna/pengguna.h"
 #include "utils/string.h"
 #include "utils/TextUserInterface.h"
+#include "utils/content-mod.h"
 #include "core/comment/comment.h"
 
 /* * Menangani perintah POST

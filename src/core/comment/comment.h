@@ -4,6 +4,7 @@
 #include "adt/data/commenting.h"
 #include "adt/mesin/mesinkata.h"
 #include "adt/data/user/list-user.h" // Butuh User
+#include "utils/content-mod.h"
 
 /* --- Fungsi Data (Helper) --- */
 Comment* getCommentByID(int id);

@@ -97,6 +97,30 @@ void handlePost(Word* buffer, int word_count) {
     char content[1000];
     readInputString(content, 999);
 
+    char badWordTitle[100];
+    char badWordContent[100];
+    boolean titleSafe = isContentSafe(title, badWordTitle);
+    boolean contentSafe = isContentSafe(content, badWordContent);
+
+    if(!titleSafe || !contentSafe){
+        printf(COLOR_RED "\nPost gagal dibuat karena mengandung kata terlarang: \"");
+
+        if(!titleSafe){
+            printf("%s", badWordTitle);
+        }
+
+        // kalau judul ama konten ada blacklist kata, kasih koma
+        if(!titleSafe && !contentSafe){
+            printf(", ");
+        }
+        
+        if(!contentSafe){
+            printf("%s", badWordContent);
+        }
+        printf("\".\n" COLOR_RESET);
+        return;
+    }
+
     // 5. Buat Data Post Baru
     Post newPost;
     generateNextPostID(newPost.post_id); // Generate ID: P001, dst
