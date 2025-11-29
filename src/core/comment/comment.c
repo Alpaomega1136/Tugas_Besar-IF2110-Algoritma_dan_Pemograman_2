@@ -17,7 +17,7 @@ extern ListUser globalUsers; // Ditambahkan untuk printCommentTree
 // Helper internal untuk validasi login
 static boolean validate_login() {
     if (!isLoggedIn(&loginState)) {
-        printf("Anda harus login terlebih dahulu.\n");
+        printf(COLOR_RED "Anda harus login terlebih dahulu.\n" COLOR_RESET);
         return false;
     }
     return true;
@@ -109,7 +109,7 @@ void handleComment(Word *buffer, int word_count) {
 
     // 2. Validasi Format
     if (word_count < 3) {
-        printf("Format salah. Gunakan: COMMENT <post_id> <comment_id>;\n");
+        printf(COLOR_RED "Format salah. Gunakan: COMMENT <post_id> <comment_id>;\n" COLOR_RESET);
         return;
     }
 
@@ -119,7 +119,7 @@ void handleComment(Word *buffer, int word_count) {
     // 3. Validasi Post ID
     Post *targetPost = findPostGlobal(post_id_str);
     if (targetPost == NULL) {
-        printf("Post dengan ID %s tidak ditemukan.\n", post_id_str);
+        printf(COLOR_RED "Post dengan ID %s tidak ditemukan.\n" COLOR_RESET, post_id_str);
         return;
     }
 
@@ -139,13 +139,13 @@ void handleComment(Word *buffer, int word_count) {
     if (parent_comment_id != -1) {
         Address parentNode = TreeSearchNode(targetPost->comments, parent_comment_id);
         if (parentNode == NULL) {
-            printf("Parent komentar ID %d tidak ditemukan di post ini.\n", parent_comment_id);
+            printf(COLOR_RED "Parent komentar ID %d tidak ditemukan di post ini.\n" COLOR_RESET, parent_comment_id);
             return;
         }
     }
 
     // 5. Input Konten (MENGGUNAKAN readInputString AGAR BISA SPASI)
-    printf("Masukkan isi komentar: ");
+    printf(COLOR_YELLOW "Masukkan isi komentar: " COLOR_RESET);
     // Kita bersihkan buffer sisa newline/spasi jika ada sebelum mulai baca
     // (Terkadang diperlukan tergantung implementasi mesin kata sebelumnya)
     
@@ -153,7 +153,7 @@ void handleComment(Word *buffer, int word_count) {
     readInputString(content, 279);
 
     if (strLen(content) == 0) {
-        printf("Komentar tidak boleh kosong.\n");
+        printf(COLOR_RED "Komentar tidak boleh kosong.\n" COLOR_RESET);
         return;
     }
 
@@ -171,9 +171,9 @@ void handleComment(Word *buffer, int word_count) {
     incrementCommentCount(currentUser);
 
     if (parent_comment_id == -1)
-        printf("Komentar berhasil ditambahkan ke Post %s (ID: %d).\n", post_id_str, newComment.comment_id);
+        printf(COLOR_GREEN "Komentar berhasil ditambahkan ke post %s (ID: %d).\n" COLOR_RESET, post_id_str, newComment.comment_id);
     else
-        printf("Balasan berhasil ditambahkan ke komentar #%d (ID Baru: %d).\n", parent_comment_id, newComment.comment_id);
+        printf(COLOR_GREEN "Balasan berhasil ditambahkan ke komentar #%d (ID Baru: %d).\n" COLOR_RESET, parent_comment_id, newComment.comment_id);
 }
 
 void handleDeleteComment(Word *buffer, int word_count) {
@@ -181,7 +181,7 @@ void handleDeleteComment(Word *buffer, int word_count) {
     if (!validate_login()) return;
 
     if (word_count < 3) {
-        printf("Format salah. Gunakan: DELETE_COMMENT <post_id> <comment_id>;\n");
+        printf(COLOR_RED "Format salah. Gunakan: DELETE_COMMENT <post_id> <comment_id>;\n" COLOR_RESET);
         return;
     }
 
@@ -200,29 +200,29 @@ void handleDeleteComment(Word *buffer, int word_count) {
     // 2. Cari Post
     Post *targetPost = findPostGlobal(post_id_str);
     if (targetPost == NULL) {
-        printf("Post tidak ditemukan.\n");
+        printf(COLOR_RED "Post tidak ditemukan.\n" COLOR_RESET);
         return;
     }
 
     // 3. Cari Node Komentar
     Address targetNode = TreeSearchNode(targetPost->comments, target_id);
     if (targetNode == NULL) {
-        printf("Komentar tidak ditemukan di post ini.\n");
+        printf(COLOR_RED "Komentar tidak ditemukan di post ini.\n" COLOR_RESET);
         return;
     }
 
     // 4. Cek Kepemilikan
     if (!strCompare(targetNode->data.author_id, currentUser->userId)) {
-        printf("Anda hanya bisa menghapus komentar milik sendiri.\n");
+        printf(COLOR_RED "Anda hanya bisa menghapus komentar milik sendiri.\n" COLOR_RESET);
         return;
     }
 
     // 5. Hapus
     if (TreeRemoveComment(&(targetPost->comments), target_id)) {
-        printf("Komentar #%d berhasil dihapus.\n", target_id);
+        printf(COLOR_GREEN "Komentar #%d dan semua reply di bawahnya berhasil dihapus.\n" COLOR_RESET, target_id);
         decrementCommentCount(currentUser);
     } else {
-        printf("Gagal menghapus komentar.\n");
+        printf(COLOR_RED "Gagal menghapus komentar.\n" COLOR_RESET);
     }
 }
 
@@ -236,11 +236,11 @@ void printCommentTree(CommentTree node, int indent_level, int* counter) {
     for (int i = 0; i < indent_level; i++) printf("   ");
     if (indent_level > 0) printf("└── ");
 
-    printf("[%d] (%s) %s\n", node->data.comment_id, authorName, node->data.content);
+    printf(COLOR_YELLOW "[%d] (%s) %s\n" COLOR_RESET, node->data.comment_id, authorName, node->data.content);
     
     for (int i = 0; i < indent_level; i++) printf("   ");
     if (indent_level > 0) printf("    ");
-    printf("\x1b[32m↑ %d\x1b[0m  \x1b[31m↓ %d\x1b[0m\n", node->data.upvotes, abs(node->data.downvotes));
+    printf(COLOR_YELLOW "\x1b[32m↑ %d\x1b[0m  \x1b[31m↓ %d\x1b[0m\n" COLOR_RESET, node->data.upvotes, abs(node->data.downvotes));
 
     (*counter)++;
     printCommentTree(node->firstChild, indent_level + 1, counter);

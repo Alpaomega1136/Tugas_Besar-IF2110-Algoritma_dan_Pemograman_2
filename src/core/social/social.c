@@ -1,13 +1,14 @@
 #include "social.h"
 
 void handleFollower(Word* buffer, int wordCount){
-    if(wordCount < 2){
-        printf("Masukkan username yang ingin dilihat followers-nya\n"); 
+    delay(1000);
+    if (!isLoggedIn(&loginState)) {
+        printf(COLOR_RED "Anda belum login! Silakan login terlebih dahulu.\n" COLOR_RESET);
         return;
     }
 
-    if (!isLoggedIn(&loginState)) {
-        printf(COLOR_RED "Anda belum login! Silakan login terlebih dahulu.\n" COLOR_RESET);
+    if(wordCount != 2){
+        printf(COLOR_RED "Perintah salah. Gunakan: FOLLOWERS [USERNAME]\n" COLOR_RESET);
         return;
     }
 
@@ -27,26 +28,26 @@ void handleFollower(Word* buffer, int wordCount){
     int jumlahFollower = getFollowers(indeksTarget, daftarPengikut);
 
     if(jumlahFollower == 0){
-        printf("%s belum punya followers, kasihan ya :(\n", targetUsername);
+        printf(COLOR_RED "%s belum punya followers, kasihan ya :(\n" COLOR_RESET, targetUsername);
     } else {
-        printf("Berikut adalah pengikut %s:\n", targetUsername);
+        printf(COLOR_BLUE "Berikut adalah pengikut %s:\n" COLOR_RESET, targetUsername);
         for (int i = 0; i < jumlahFollower; i++) {
             int indexUserLain = daftarPengikut[i];
             User* u = &globalUsers.buffer[indexUserLain]; 
-            printf("%d. %s\n", (i+1), u->username);
+            printf(COLOR_CYAN "%d. %s\n" COLOR_RESET, (i+1), u->username);
         }
     }
-    printf("\n");
 }
 
 void handleFollowing(Word* buffer, int wordCount){
-    if(wordCount < 2){
-        printf("Masukkan username yang ingin dilihat following-nya\n"); 
+    delay(1000);
+    if (!isLoggedIn(&loginState)) {
+        printf(COLOR_RED "Anda belum login! Silakan login terlebih dahulu.\n" COLOR_RESET);
         return;
     }
 
-    if (!isLoggedIn(&loginState)) {
-        printf(COLOR_RED "Anda belum login! Silakan login terlebih dahulu.\n" COLOR_RESET);
+    if(wordCount != 2){
+        printf(COLOR_RED "Perintah salah. Gunakan: FOLLOWING [USERNAME]\n" COLOR_RESET);
         return;
     }
 
@@ -64,26 +65,26 @@ void handleFollowing(Word* buffer, int wordCount){
     int jumlahFollowing = getFollowing(indeksTarget, daftarMengikuti);
 
     if(jumlahFollowing == 0){
-        printf("%s belum mengikuti siapapun\n", targetUsername);
+        printf(COLOR_RED "%s belum mengikuti siapapun\n" COLOR_RESET, targetUsername);
     } else {
-        printf("%s mengikuti:\n", targetUsername);
+        printf(COLOR_BLUE "%s mengikuti:\n" COLOR_RESET, targetUsername);
         for (int i = 0; i < jumlahFollowing; i++) {
             int indexUserLain = daftarMengikuti[i];
             User* u = &globalUsers.buffer[indexUserLain];            
-            printf("%d. %s\n", (i+1), u->username);
+            printf(COLOR_CYAN "%d. %s\n" COLOR_RESET, (i+1), u->username);
         }
     }
-    printf("\n");
 }
 
 void handleFollow(Word* buffer, int wordCount){
-    if(wordCount < 2){
-        printf("Masukkan username yang ingin di-follow\n"); 
+    delay(1000);
+    if (!isLoggedIn(&loginState)) {
+        printf(COLOR_RED "Anda belum login! Silakan login terlebih dahulu.\n" COLOR_RESET);
         return;
     }
 
-    if (!isLoggedIn(&loginState)) {
-        printf(COLOR_RED "Anda belum login! Silakan login terlebih dahulu.\n" COLOR_RESET);
+    if(wordCount != 2){
+        printf(COLOR_RED "Perintah salah. Gunakan: FOLLOW [USERNAME]\n" COLOR_RESET);
         return;
     }
     
@@ -98,7 +99,7 @@ void handleFollow(Word* buffer, int wordCount){
 
     // Gunakan pointer currentUser global secara langsung
     if(strCompareSensitive(target->userId, currentUser->userId)){
-        printf(COLOR_RED "Tidak dapat follow diri sendiri.\n" COLOR_RESET); 
+        printf(COLOR_RED "Mohon maaf, Anda tidak dapat follow diri sendiri.\n" COLOR_RESET); 
         return;
     }
 
@@ -106,24 +107,24 @@ void handleFollow(Word* buffer, int wordCount){
     int indeksAuthor = extractIDNumber(currentUser->userId) - 1;
 
     if(isFollowing(indeksAuthor, indeksTarget)){
-        printf(COLOR_RED "Kamu sudah follow akun ini.\n" COLOR_RESET); 
+        printf(COLOR_RED "Anda sudah mengikuti %s.\n" COLOR_RESET, targetUsername); 
     } else {
         addEdge(indeksAuthor, indeksTarget);
         incrementFollowingCount(currentUser);
         incrementFollowersCount(target);
-        printf(COLOR_GREEN "Berhasil follow %s\n" COLOR_RESET, targetUsername);
+        printf(COLOR_GREEN "Anda berhasil mengikuti %s.\n" COLOR_RESET, targetUsername);
     }
-    printf("\n");
 }
 
 void handleUnfollow(Word* buffer, int wordCount){
-    if(wordCount < 2){
-        printf("Masukkan username yang ingin di-unfollow\n"); 
+    delay(1000);
+    if (!isLoggedIn(&loginState)) {
+        printf(COLOR_RED "Anda belum login! Silakan login terlebih dahulu.\n" COLOR_RESET);
         return;
     }
 
-    if (!isLoggedIn(&loginState)) {
-        printf(COLOR_RED "Anda belum login! Silakan login terlebih dahulu.\n" COLOR_RESET);
+    if(wordCount != 2){
+        printf(COLOR_RED "Perintah salah. Gunakan: UNFOLLOW [USERNAME]\n" COLOR_RESET);
         return;
     }
     
@@ -137,7 +138,7 @@ void handleUnfollow(Word* buffer, int wordCount){
     }
 
     if(strCompareSensitive(target->userId, currentUser->userId)){
-        printf(COLOR_RED "Tidak dapat unfollow diri sendiri.\n" COLOR_RESET); 
+        printf(COLOR_RED "Mohon maaf, Anda tidak dapat unfollow diri sendiri.\n" COLOR_RESET); 
         return;
     }
 
@@ -145,12 +146,11 @@ void handleUnfollow(Word* buffer, int wordCount){
     int indeksAuthor = extractIDNumber(currentUser->userId) - 1;
 
     if(!isFollowing(indeksAuthor, indeksTarget)){
-        printf(COLOR_RED "Kamu belum follow akun ini.\n" COLOR_RESET); 
+        printf(COLOR_RED "Anda belum mengikuti %s.\n" COLOR_RESET, targetUsername); 
     } else {
         removeEdge(indeksAuthor, indeksTarget);
         decrementFollowingCount(currentUser);
         decrementFollowersCount(target);
-        printf(COLOR_GREEN "Berhasil unfollow %s\n" COLOR_RESET, targetUsername);
+        printf(COLOR_GREEN "Anda berhasil berhenti mengikuti %s.\n" COLOR_RESET, targetUsername);
     }
-    printf("\n");
 }
