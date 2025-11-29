@@ -1,6 +1,8 @@
 #include "../data/user/list-user.h"
 #include "core/pengguna/pengguna.h"
 
+User* currentUser = NULL;
+
 // display user profile
 void displayUser(User u) {
     printf("\n--- Detail User ---\n");
@@ -74,7 +76,7 @@ int main(){
         User foundUser = ELMT(l, foundIndex);
         
         // Operasi Selektor pada List
-        char* password = findPasswordByUsername(l, targetUsername);
+        char* password = findPasswordByUsername(&l, targetUsername);
         printf("Password: %s\n", password);
 
         // Contoh modifikasi user yang ada di list
@@ -105,8 +107,9 @@ int main(){
     return 0;
 }
 
-/* Cara menjalankan
+/* Cara menjalankan (masuk terlebih dahulu ke src)
  * gcc -o test_user adt/testing/testing-user.c core/pengguna/pengguna.c adt/data/user/user.c adt/data/user/list-user.c adt/mesin/mesinkata.c adt/mesin/mesinkarakter.c adt/mesin/mesinfile.c utils/string.c utils/TextUserInterface.c -I. -Iadt -Icore -Iutils -Iadt/data -Iadt/data/user -Iadt/mesin -Icore/pengguna
+ * kemudian, jalankan ./test_user
  * 
  * Hasilnya :
 List kosong : ya
@@ -118,7 +121,7 @@ ID: USER001
 Username: testuser1
 Password: tes@user1
 Karma: 0
-Created At: 2025-11-18 15:46:24
+Created At: 2025-11-29 07:44:54
 Post Count: 0
 Comment Count: 0
 Followers: 0
@@ -131,7 +134,7 @@ ID: USER001
 Username: testuser1
 Password: tes@user1
 Karma: 50
-Created At: 2025-11-18 15:46:24
+Created At: 2025-11-29 07:44:54
 Post Count: 1
 Comment Count: 0
 Followers: 2
@@ -145,7 +148,7 @@ User 'testuser2' berhasil ditambahkan. Neff sekarang: 2
 ----------------------------------------
 Mencari User dengan username 'testuser2'...
 User ditemukan di indeks ke-1.
-Password: (null)
+Password: tes@user2
 Comment Count user 'testuser2' di list berhasil di-increment.
 Comment Count baru: 1
 ----------------------------------------

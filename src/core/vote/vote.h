@@ -9,10 +9,10 @@
 #include "core/comment/comment.h"
 
 /* Menambah atau mengubah vote (Logic Utama) */
-void insertVote(Vote newVote);
+void insertVote(Vote newVote, const char* postID);
 
 /* Membatalkan vote (Logic Utama) */
-void undoVote(VoteTargetType targetType, const char* targetID);
+void undoVote(VoteTargetType targetType, const char* targetID, const char* postID);
 
 void handleUpComment(Word* buffer, int wordCount);
 

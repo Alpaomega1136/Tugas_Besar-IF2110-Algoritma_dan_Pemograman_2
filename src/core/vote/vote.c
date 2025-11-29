@@ -13,7 +13,7 @@ static Post* findPostGlobalVote(char* post_id) {
     return NULL;
 }
 
-void insertVote(Vote newVote) 
+void insertVote(Vote newVote, const char* postID) 
 {
     Post* post = NULL;
     Comment* comment = NULL;
@@ -24,25 +24,26 @@ void insertVote(Vote newVote)
     if (newVote.targetType == VOTE_POST) {
         post = findPostGlobalVote(newVote.targetID);
         if(!post) {
-            printf(COLOR_RED "Post tidak ditemukan.\n" COLOR_RESET); 
+            printf(COLOR_RED "Post dengan ID %s tidak ditemukan!\n" COLOR_RESET, newVote.targetID); 
             return;
         }
         authorID = post->author_id;
-        type = "Post";
+        type = "post";
     } else {
         int commentID = strToInt(newVote.targetID);
         comment = getCommentByID(commentID);
         if(!comment) {
-            printf(COLOR_RED "Komentar tidak ditemukan.\n" COLOR_RESET); 
+            printf(COLOR_RED "Komentar #%d tidak ditemukan pada post [%s]!\n" COLOR_RESET, commentID, postID); 
             return;
         }
         authorID = comment->author_id;
-        type = "Comment";
+        type = "komentar";
     }
 
     // Self-Voting
     if (strCompareSensitive(authorID, currentUser->userId)) {
-        printf(COLOR_RED "Anda tidak dapat memberikan vote pada post Anda sendiri!\n" COLOR_RED);
+        char* voteType = (newVote.targetType == VOTE_POST) ? "post" : "komentar";
+        printf(COLOR_RED "Anda tidak dapat memberikan vote pada %s Anda sendiri!\n" COLOR_RESET, voteType);
         return;
     }
 
@@ -53,36 +54,62 @@ void insertVote(Vote newVote)
         // Vote Baru 
         insertLastVote(newVote);
         if (newVote.voteType == UPVOTE){
-            applyVoteChanges(post, comment, 1, 1, 0); 
-            printf(COLOR_GREEN "Anda berhasil memberikan upvote pada %s [%s]\n" COLOR_RESET, type, newVote.targetID);}
-        else{
-            applyVoteChanges(post, comment, -1, 0, 1); 
-            printf(COLOR_GREEN "Anda berhasil memberikan downvote pada %s [%s]\n\n" COLOR_RESET, type, newVote.targetID);}
+            applyVoteChanges((newVote.targetType == VOTE_POST) ? post : NULL, comment, 1, 1, 0); 
+            if(newVote.targetType == VOTE_POST){
+                printf(COLOR_GREEN "Anda berhasil memberikan upvote pada %s [%s].\n" COLOR_RESET, type, newVote.targetID);
+            } else {
+                printf(COLOR_GREEN "Anda berhasil memberikan upvote pada %s #%s di post [%s].\n" COLOR_RESET, type, newVote.targetID, postID);
+            }
+        } else{
+            applyVoteChanges((newVote.targetType == VOTE_POST) ? post : NULL, comment, -1, 0, 1); 
+            if(newVote.targetType == VOTE_POST){
+                printf(COLOR_GREEN "Anda berhasil memberikan downvote pada %s [%s].\n" COLOR_RESET, type, newVote.targetID);   
+            } else {
+                printf(COLOR_GREEN "Anda berhasil memberikan downvote pada %s #%s di post [%s].\n" COLOR_RESET, type, newVote.targetID, postID);
+            }
+        }
     } else {
         // Update Vote Lama
         Vote* oldVote = &existingNode->info;
         if (oldVote->voteType == newVote.voteType) {
+            char* voteStr = (newVote.voteType == UPVOTE) ? "upvote" : "downvote";
+            if(newVote.targetType == VOTE_POST){
+                printf(COLOR_RED "Anda sudah memberikan %s pada %s [%s].\n" COLOR_RESET, voteStr, type, newVote.targetID);
+            } else {
+                printf(COLOR_RED "Anda sudah memberikan %s pada %s #%s di post [%s].\n" COLOR_RESET, voteStr, type, newVote.targetID, postID);
+            }
             return;
         }
         
         oldVote->voteType = newVote.voteType; // Ubah tipe vote
         
         if (newVote.voteType == UPVOTE){
-            applyVoteChanges(post, comment, 2, 1, -1); 
-            printf("Vote Anda pada %s [%s] berhasil diubah menjadi upvote.\n", type, newVote.targetID);}
-        else{
-            applyVoteChanges(post, comment, -2, -1, 1); 
-            printf("Vote Anda pada %s [%s] berhasil diubah menjadi upvote.\n", type, newVote.targetID);}
+            applyVoteChanges((newVote.targetType == VOTE_POST) ? post : NULL, comment, 2, 1, -1); 
+            if(newVote.targetType == VOTE_POST){
+                printf(COLOR_GREEN "Vote Anda pada %s [%s] berhasil diubah menjadi upvote.\n" COLOR_RESET, type, newVote.targetID);
+            } else {
+                printf(COLOR_GREEN "Vote Anda pada %s #%s di post [%s] berhasil diubah menjadi upvote.\n" COLOR_RESET, type, newVote.targetID, postID);
+            }
+        } else{
+            applyVoteChanges((newVote.targetType == VOTE_POST) ? post : NULL, comment, -2, -1, 1); 
+            if(newVote.targetType == VOTE_POST){
+                printf(COLOR_GREEN "Vote Anda pada %s [%s] berhasil diubah menjadi downvote.\n" COLOR_RESET, type, newVote.targetID);
+            } else {
+                printf(COLOR_GREEN "Vote Anda pada %s #%s di post [%s] berhasil diubah menjadi downvote.\n" COLOR_RESET, type, newVote.targetID, postID);
+            }
+        }
     }
 }
 
-void undoVote(VoteTargetType targetType, const char* targetID) 
-{
+void undoVote(VoteTargetType targetType, const char* targetID, const char* postID){
     Vote oldVote;
     /* Hapus Vote dari List */
-    char* typeStr = (targetType == VOTE_POST) ? "post" : "comment";
     if (!deleteVote(currentUser->userId, targetType, targetID, &oldVote)) {
-        printf(COLOR_RED "Anda belum memberikan vote pada %s [%s]\n" COLOR_RESET, typeStr, targetID);
+        if(targetType == VOTE_POST){
+            printf(COLOR_RED "Anda belum memberikan vote pada post [%s].\n" COLOR_RESET, targetID);   
+        } else {
+            printf(COLOR_RED "Anda belum memberikan vote pada komentar #%s di post [%s].\n" COLOR_RESET, targetID, postID);
+        }
         return;
     }
 
@@ -96,9 +123,13 @@ void undoVote(VoteTargetType targetType, const char* targetID)
         comment = getCommentByID(strToInt((char*)oldVote.targetID));
     }
 
-    if (oldVote.voteType == UPVOTE) applyVoteChanges(post, comment, -1, -1, 0);
-    else applyVoteChanges(post, comment, 1, 0, -1);
-    printf(COLOR_GREEN "Vote Anda pada post [%s] berhasil dibatalkan.\n" COLOR_RESET, targetID);
+    if (oldVote.voteType == UPVOTE) applyVoteChanges((oldVote.targetType == VOTE_POST) ? post : NULL, comment, -1, -1, 0);
+    else applyVoteChanges((oldVote.targetType == VOTE_POST) ? post : NULL, comment, 1, 0, -1);
+    if(targetType == VOTE_POST){
+        printf(COLOR_GREEN "Vote Anda pada post [%s] berhasil dibatalkan.\n" COLOR_RESET, targetID);
+    } else {
+        printf(COLOR_GREEN "Vote Anda pada komentar #%s di post [%s] berhasil dibatalkan.\n" COLOR_RESET, targetID, postID);
+    }
 }
 
 void validasiAwal(int wordCount, boolean* a){
