@@ -61,6 +61,7 @@
     "stdio.h": "c",
     "list-user.h": "c",
     "database.h": "c",
-    "comment.h": "c"
+    "comment.h": "c",
+    "profil.h": "c"
   }
 }

@@ -4,6 +4,7 @@
 #include <sys/stat.h>
 #include "adt/mesin/mesinkata.h"
 #include "adt/boolean.h"
+#include "adt/data/heap/heap.h"
 #include "utils/string.h"
 #include "utils/TextUserInterface.h"
 #include "database.h"
