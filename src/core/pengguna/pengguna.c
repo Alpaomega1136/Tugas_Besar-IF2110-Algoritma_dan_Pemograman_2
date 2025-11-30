@@ -66,7 +66,7 @@ void registerUser(ListUser *l, LoginState *loginState){
         } else if (strLen(username) > 255) {
             printf(COLOR_RED "Error: username terlalu panjang (maks 255).\n" COLOR_RESET);
         } else if (searchUserUsername(*l, username) != -1) {
-            printf(COLOR_RED "Error: username '%s' sudah terdaftar.\n" COLOR_RESET, username);
+            printf(COLOR_RED "Maaf, username %s sudah terdaftar :(. Harap pilih username yang lain.\n" COLOR_RESET, username);
         } else {
             break;
         }

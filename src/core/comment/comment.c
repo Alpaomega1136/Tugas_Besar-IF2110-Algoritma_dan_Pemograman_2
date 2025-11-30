@@ -105,6 +105,7 @@ boolean findCommentByID(int id) {
 
 void handleComment(Word *buffer, int word_count) {
     // 1. Validasi Login
+    delay(1000);
     if (!validate_login()) return;
 
     // 2. Validasi Format
@@ -157,6 +158,12 @@ void handleComment(Word *buffer, int word_count) {
         return;
     }
 
+    char badComment[100];
+    if(!isContentSafe(content, badComment)){
+        printf(COLOR_RED "Komentar ditolak karena mengandung kata terlarang: \"%s\".\n" COLOR_RESET, badComment);
+        return;
+    }
+
     // 6. Simpan Komentar
     Comment newComment;
     newComment.comment_id = GenerateUniqueCommentID();
@@ -178,6 +185,7 @@ void handleComment(Word *buffer, int word_count) {
 
 void handleDeleteComment(Word *buffer, int word_count) {
     // 1. Validasi Login
+    delay(1000);
     if (!validate_login()) return;
 
     if (word_count < 3) {

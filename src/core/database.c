@@ -111,6 +111,7 @@ void loadAllConfig(char* folderPath) {
     loadPost(folderPath);
     loadComment(folderPath);
     loadVoting(folderPath);
+    loadBlacklist(folderPath);
 
     globalSocialGraph.userCount = NEFF(globalUsers); 
     rebuildUserProfileCount(&globalUsers, &globalSubgroddits, &globalSocialGraph);
