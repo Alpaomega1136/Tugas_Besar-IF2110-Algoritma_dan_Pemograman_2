@@ -66,7 +66,7 @@ void registerUser(ListUser *l, LoginState *loginState){
         } else if (strLen(username) > 255) {
             printf(COLOR_RED "Error: username terlalu panjang (maks 255).\n" COLOR_RESET);
         } else if (searchUserUsername(*l, username) != -1) {
-            printf(COLOR_RED "Error: username '%s' sudah terdaftar.\n" COLOR_RESET, username);
+            printf(COLOR_RED "Maaf, username %s sudah terdaftar :(. Harap pilih username yang lain.\n" COLOR_RESET, username);
         } else {
             break;
         }
@@ -100,9 +100,14 @@ void registerUser(ListUser *l, LoginState *loginState){
         return;
     }
 
+    // Penambahan program hashing password
+    char finalPassword[MAX_PASSWORD_LEN]; 
+    hashPassword(password, finalPassword); 
+    
+    // program pengguna.c sebelumnya:
     generateUserId(userId, index);
     formatCurrentTime(createdAt);
-    createUser(&user, userId, username, password, 0, createdAt);
+    createUser(&user, userId, username, finalPassword, 0, createdAt);
     insertLastUser(l, user);
 
     printf(COLOR_GREEN "Akun dengan username %s berhasil didaftarkan! Silahkan gunakan perintah LOGIN untuk mengakses " 
@@ -173,7 +178,12 @@ void loginUser(ListUser *l, LoginState *loginState){
     }
 
     char* pass = findPasswordByUsername(l, username);
-    boolean passValid = (pass != NULL) && (strCompareSensitive(pass, password));
+
+    // HASH INPUT UNTUK DIBANDINGKAN
+    char inputHash[MAX_PASSWORD_LEN];
+    hashPassword(password, inputHash);
+
+    boolean passValid = (pass != NULL) && verifyPassword(password, pass);
 
     if(passValid){
         printf(COLOR_GREEN "Login berhasil, selamat datang di Groddit!\n" COLOR_RESET);

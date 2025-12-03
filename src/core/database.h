@@ -3,6 +3,7 @@
 #include "adt/mesin/mesinfile.h"
 #include "utils/string.h" 
 #include "utils/TextUserInterface.h"
+#include "utils/content-mod.h"
 #include <stdio.h> 
 // ADT yang digunakan
 #include "adt/data/user/list-user.h"
@@ -10,7 +11,7 @@
 #include "adt/data/subgroddit.h"
 #include "adt/data/voting.h"
 #include "adt/data/commenting.h"
-
+#include "utils/security.h"
 #include "core/profil/profil.h"
 
 extern ListUser globalUsers;

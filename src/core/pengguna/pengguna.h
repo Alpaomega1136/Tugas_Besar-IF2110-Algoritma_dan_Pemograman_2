@@ -6,6 +6,7 @@
 #include "adt/boolean.h"
 #include "utils/string.h"
 #include "utils/TextUserInterface.h"
+#include "utils/security.h"
 
 // Struct untuk login (mengetahui apakah sudah login atau belum dan menyimpan current user username)
 typedef struct

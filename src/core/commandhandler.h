@@ -4,6 +4,7 @@
 #include <sys/stat.h>
 #include "adt/mesin/mesinkata.h"
 #include "adt/boolean.h"
+#include "adt/data/heap/heap.h"
 #include "utils/string.h"
 #include "utils/TextUserInterface.h"
 #include "database.h"
@@ -13,6 +14,8 @@
 #include "core/vote/vote.h"
 #include "core/comment/comment.h"
 #include "core/post/post.h"
+#include "utils/string.h"
+#include "database.h"
 
 typedef void (*CommandHandlerFunc)(Word* buffer, int word_count);
 

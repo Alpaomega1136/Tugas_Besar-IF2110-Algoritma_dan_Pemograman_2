@@ -1,12 +1,11 @@
 #include "commandhandler.h"
-#include "utils/string.h"
-#include "database.h"
 
 extern ListUser globalUsers;
 extern GraphSocial globalSocialGraph;
 extern ListSubgroddit globalSubgroddits;
 extern ListVote globalVotes;
-extern User* currentUser; 
+extern User* currentUser;
+extern boolean isHashingEnabled; 
 
 const char* CONFIG_BASE_PATH = "Data";
 
@@ -244,6 +243,10 @@ void handleUpComment(Word* buffer, int wordCount){
     boolean a = true;
     // validasiAwal(wordCount, &a); // Pastikan fungsi ini ada atau gunakan logika manual
     if (!a) return;
+    if (wordCount < 3) {
+        printf(COLOR_RED "Format salah. Gunakan: UPVOTE_COMMENT <POST_ID> <COMMENT_ID>;\n" COLOR_RESET);
+        return;
+    }
 
     char postID[10]; 
     char commentID[10];
@@ -288,6 +291,10 @@ void handleDownComment(Word* buffer, int wordCount){
     boolean a = true;
     // validasiAwal(wordCount, &a);
     if (!a) return;
+    if (wordCount < 3) {
+        printf(COLOR_RED "Format salah. Gunakan: DOWNVOTE_COMMENT <POST_ID> <COMMENT_ID>;\n" COLOR_RESET);
+        return;
+    }
 
     char postID[10]; 
     char commentID[10];
@@ -332,6 +339,10 @@ void handleUndoComment(Word* buffer, int wordCount){
     boolean a = true;
     // validasiAwal(wordCount, &a);
     if (!a) return;
+    if (wordCount < 3) {
+        printf(COLOR_RED "Format salah. Gunakan: UNDO_VOTE_COMMENT <POST_ID> <COMMENT_ID>;\n" COLOR_RESET);
+        return;
+    }
 
     char postID[10]; 
     char commentID[10];
@@ -453,10 +464,147 @@ void handleUndoPost(Word* buffer, int wordCount){
     undoVote(type, targetID, NULL);
 }
 
+void handleSecurity(Word* buffer, int wordCount) {
+    if (wordCount != 3) {
+        printf(COLOR_RED "Format salah. Gunakan: SECURITY <HASH/FILE> <ON/OFF>\n" COLOR_RESET);
+        return;
+    }
+
+    boolean status = false;
+    if (strCompareSensitive(buffer[2].TabWord, "ON")) {
+        status = true;
+    } else if (strCompareSensitive(buffer[2].TabWord, "OFF")) {
+        status = false;
+    } else {
+        printf(COLOR_RED "Status harus ON atau OFF.\n" COLOR_RESET);
+        return;
+    }
+
+    if (strCompareSensitive(buffer[1].TabWord, "HASH")) {
+        
+        // Jika hashing belum aktif
+        if (!isHashingEnabled) {
+            if (status == true) {
+                // User ingin menyalakan -> Lakukan Migrasi
+                setHashing(true, &globalUsers); 
+                printf(COLOR_GREEN "Fitur Hashing Password: ON\n" COLOR_RESET);
+            } else {
+                // User ingin mematikan (padahal sudah mati)
+                printf(COLOR_RED "Fitur Hashing sudah dalam keadaan OFF.\n" COLOR_RESET);
+            }
+        } 
+        // Jika hashing sudah aktif
+        else {
+            printf(COLOR_RED "Fitur Hashing Password menyala dan tidak dapat dimatikan\n" COLOR_RESET);
+        }
+
+    } else if (strCompareSensitive(buffer[1].TabWord, "FILE")) {
+        setEncryption(status);
+        printf("Fitur Enkripsi File: %s\n", isEncryptionEnabled ? "ON" : "OFF");
+        
+        if (isEncryptionEnabled) {
+            printf(COLOR_YELLOW "Catatan: Lakukan SAVE untuk menerapkan enkripsi pada file.\n" COLOR_RESET);
+        }
+
+    } else {
+        printf(COLOR_RED"Tipe keamanan tidak dikenali. Gunakan HASH atau FILE.\n"COLOR_RESET);
+    }
+}
+
+void handleShowFeed(Word* buffer, int wordCount){
+    delay(1000);
+    if(!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
+        return;
+    }
+
+    if (wordCount != 3) {
+        printf(COLOR_RED "Perintah salah. Gunakan: SHOW_FEED [LATEST/NEWEST] [LIMIT]\n" COLOR_RESET);
+        return;
+    }
+
+    if (!(strCompareSensitive(buffer[1].TabWord, "LATEST") || strCompareSensitive(buffer[1].TabWord, "NEWEST"))) {
+        printf(COLOR_RED "Urutan %s tidak dikenali!\n" COLOR_RESET, buffer[1].TabWord);
+        printf(COLOR_RED "Gunakan LATEST atau NEWEST sebagai urutan yang valid.\n" COLOR_RESET);
+        return;
+    }
+
+    boolean isLatest = strCompareSensitive(buffer[1].TabWord, "LATEST");
+
+    char limitStr[5];
+    wordToCString(buffer[2], limitStr);
+    int limit = strToInt(limitStr);
+    int followingCount = USER_FOLLOWINGCOUNT(getUserByUsername(&globalUsers, loginState.currentUsername));
+
+    if (limit <= 0) {
+         printf(COLOR_RED "Limit harus lebih besar dari 0.\n" COLOR_RESET);
+         return;
+    }
+
+    Heap h;
+    createHeap(&h, isLatest);
+
+    SubgrodditAddress s = globalSubgroddits;
+    char* curUserId = USER_ID(getUserByUsername(&globalUsers, loginState.currentUsername));
+    int currUserIdx = searchUserId(globalUsers, curUserId);
+
+    while(s != NIL){
+        ListPost p = INFO(s).posts;
+        while(p != NIL){
+            char* authorID = INFO(p).author_id;
+
+            int authorIdx = searchUserId(globalUsers, authorID);
+
+            // current user tidak boleh sama dengan author
+            if(currUserIdx != authorIdx){
+                if(isFollowing(currUserIdx, authorIdx)){
+                    insertHeap(&h, &INFO(p));
+                }
+            }
+            p = NEXT(p);
+
+        }
+        s = NEXT(s);
+    }
+
+    printf(COLOR_CYAN "\n══════════════════════════════════════════════════════════════════════════════════\n" COLOR_RESET);
+    printf(COLOR_CYAN "📰  Feed: %s (sorted by %s — %s first)\n" COLOR_RESET, loginState.currentUsername,
+        isLatest ? "LATEST" : "NEWEST", isLatest ? "newest" : "latest");
+    printf(COLOR_CYAN "══════════════════════════════════════════════════════════════════════════════════\n" COLOR_RESET);
+
+    if(isEmptyHeap(h) && followingCount == 0){
+        printf(COLOR_RED "Feed kosong. Kamu belum mengikuti siapa pun.\n" COLOR_RESET);
+        printf(COLOR_CYAN "══════════════════════════════════════════════════════════════════════════════════\n" COLOR_RESET);
+        return;
+    } else if(isEmptyHeap(h)){ // udah follow, tapi belum ada yang post
+        printf(COLOR_RED "Feed kosong. Belum ada yang nge-post\n" COLOR_RESET);
+        printf(COLOR_CYAN "══════════════════════════════════════════════════════════════════════════════════\n" COLOR_RESET);
+        return;
+    } else {
+        int count = 0;
+        while(!isEmptyHeap(h) && count < limit){
+            Post* post = extractTop(&h);
+
+            User* author = getUserByID(&globalUsers, post->author_id);
+            char* authorName = author->username;
+
+            printf("%d. [%s] %s (%s) - oleh %s\n", count + 1, post->post_id, post->title, post->created_at, authorName);
+            count++;
+        }
+    }
+
+    printf(COLOR_CYAN "══════════════════════════════════════════════════════════════════════════════════\n" COLOR_RESET);
+
+    printf(COLOR_YELLOW "\nGunakan VIEW_POST <ID> untuk melihat detail postingan.\n" COLOR_RESET); 
+}
+
 
 static CommandMapping command_map[] = {
     {"SAVE", handleSave},
     {"LOAD", handleLoad},
+    {"SECURITY", handleSecurity},
+
+    // Fitur Pengguna
     {"REGISTER", handleRegister},
     {"LOGIN", handleLogin},
     {"PROFILE", handleProfile},
@@ -490,7 +638,10 @@ static CommandMapping command_map[] = {
     // Subgroddit
     {"CREATE_SUBGRODDIT", handleCreateSubgroddit},
     {"SHOW_SUBGRODDITS", handleShowSubgroddits},
-    {"VIEW_SUBGRODDIT", handleViewSubgroddit}
+    {"VIEW_SUBGRODDIT", handleViewSubgroddit},
+
+    // Bonus
+    {"SHOW_FEED", handleShowFeed}
 };
 
 
