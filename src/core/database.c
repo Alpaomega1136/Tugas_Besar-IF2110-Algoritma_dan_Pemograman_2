@@ -45,7 +45,7 @@ Post* findPostGlobal(char* post_id) {
 ======================================================================
 */
 
-// Helper membuka file (Otomatis dekripsi ke temp jika security ON)
+// Helper membuka file 
 FILE* openConfigFile(char* folderPath, char* fileName) {
     char filePath[300];
     conCatPath(filePath, folderPath, fileName);
@@ -73,7 +73,7 @@ FILE* openConfigFile(char* folderPath, char* fileName) {
     }
 }
 
-// Helper menutup file (Hapus temp jika security ON)
+// Helper menutup file
 void closeConfigFile(FILE* file, char* folderPath, char* fileName) {
     if (file != NULL) fclose(file);
 
@@ -96,6 +96,7 @@ void closeConfigFile(FILE* file, char* folderPath, char* fileName) {
 // ==========================================================
 // FUNGSI UTAMA
 // ==========================================================
+
 void loadAllConfig(char* folderPath) {
     // Cek Penanda Keamanan security.conf
     loadSecurityConfig(folderPath);
@@ -111,7 +112,20 @@ void loadAllConfig(char* folderPath) {
     loadPost(folderPath);
     loadComment(folderPath);
     loadVoting(folderPath);
-    loadBlacklist(folderPath);
+
+    if (isEncryptionEnabled) {
+        char realPath[300]; 
+        conCatPath(realPath, folderPath, "blacklist.csv");
+        encryptDecryptFile(realPath, realPath);
+    }
+
+    loadBlacklist(folderPath); // Sekarang aman dibaca oleh content-mod.c
+
+    if (isEncryptionEnabled) {
+        char realPath[300]; 
+        conCatPath(realPath, folderPath, "blacklist.csv");
+        encryptDecryptFile(realPath, realPath); 
+    }
 
     globalSocialGraph.userCount = NEFF(globalUsers); 
     rebuildUserProfileCount(&globalUsers, &globalSubgroddits, &globalSocialGraph);
@@ -125,6 +139,7 @@ void saveAllConfig(char* folderPath) {
     savePost(folderPath);
     saveComment(folderPath);
     saveVoting(folderPath);
+    saveBlacklist(folderPath);
 
     // 2. Tulis file konfigurasi keamanan (Menangani HASHING dan ENCRYPTION)
     // Fungsi ini akan otomatis menghapus security.conf jika keduanya OFF
@@ -133,9 +148,13 @@ void saveAllConfig(char* folderPath) {
     // 3. Lakukan Enkripsi HANYA jika fitur enkripsi aktif
     if (isEncryptionEnabled) {
         char filePath[300];
-        char* files[] = {"user.csv", "social.csv", "subgroddit.csv", "post.csv", "comment.csv", "voting.csv"};
+        char* files[] = {
+            "user.csv", "social.csv", "subgroddit.csv", 
+            "post.csv", "comment.csv", "voting.csv", 
+            "blacklist.csv" 
+        };
         
-        for(int i=0; i<6; i++){
+        for(int i=0; i<7; i++){
             conCatPath(filePath, folderPath, files[i]);
             encryptDecryptFile(filePath, filePath); // Overwrite dengan data terenkripsi
         }

@@ -4,7 +4,8 @@ extern ListUser globalUsers;
 extern GraphSocial globalSocialGraph;
 extern ListSubgroddit globalSubgroddits;
 extern ListVote globalVotes;
-extern User* currentUser; 
+extern User* currentUser;
+extern boolean isHashingEnabled; 
 
 const char* CONFIG_BASE_PATH = "Data";
 
@@ -465,7 +466,7 @@ void handleUndoPost(Word* buffer, int wordCount){
 
 void handleSecurity(Word* buffer, int wordCount) {
     if (wordCount != 3) {
-        printf(COLOR_RED "Format salah. Gunakan: SECURITY <HASH/FILE/ALL> <ON/OFF>\n" COLOR_RESET);
+        printf(COLOR_RED "Format salah. Gunakan: SECURITY <HASH/FILE> <ON/OFF>\n" COLOR_RESET);
         return;
     }
 
@@ -480,17 +481,33 @@ void handleSecurity(Word* buffer, int wordCount) {
     }
 
     if (strCompareSensitive(buffer[1].TabWord, "HASH")) {
-        setHashing(status);
-        printf("Fitur Hashing Password: %s\n", status ? "ON" : "OFF");
+        
+        // Jika hashing belum aktif
+        if (!isHashingEnabled) {
+            if (status == true) {
+                // User ingin menyalakan -> Lakukan Migrasi
+                setHashing(true, &globalUsers); 
+                printf(COLOR_GREEN "Fitur Hashing Password: ON\n" COLOR_RESET);
+            } else {
+                // User ingin mematikan (padahal sudah mati)
+                printf(COLOR_RED "Fitur Hashing sudah dalam keadaan OFF.\n" COLOR_RESET);
+            }
+        } 
+        // Jika hashing sudah aktif
+        else {
+            printf(COLOR_RED "Fitur Hashing Password menyala dan tidak dapat dimatikan\n" COLOR_RESET);
+        }
+
     } else if (strCompareSensitive(buffer[1].TabWord, "FILE")) {
         setEncryption(status);
-        printf("Fitur Enkripsi File: %s\n", status ? "ON" : "OFF");
-    } else if (strCompareSensitive(buffer[1].TabWord, "ALL")) {
-        setHashing(status);
-        setEncryption(status);
-        printf("Semua Fitur Keamanan: %s\n", status ? "ON" : "OFF");
+        printf("Fitur Enkripsi File: %s\n", isEncryptionEnabled ? "ON" : "OFF");
+        
+        if (isEncryptionEnabled) {
+            printf(COLOR_YELLOW "Catatan: Lakukan SAVE untuk menerapkan enkripsi pada file.\n" COLOR_RESET);
+        }
+
     } else {
-        printf("Tipe keamanan tidak dikenali. Gunakan HASH, FILE, atau ALL.\n");
+        printf(COLOR_RED"Tipe keamanan tidak dikenali. Gunakan HASH atau FILE.\n"COLOR_RESET);
     }
 }
 

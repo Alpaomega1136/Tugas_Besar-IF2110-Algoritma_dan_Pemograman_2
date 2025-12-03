@@ -6,6 +6,24 @@
 char blacklistWords[MAX_BLACKLIST][MAX_WORD];
 int blacklistCount = 0;
 
+void saveBlacklist(char* folderPath) {
+    char filePath[300];
+    FILE* file;
+    conCatPath(filePath, folderPath, "blacklist.csv");
+
+    file = fopen(filePath, "w");
+    if (file == NULL) {
+        printf(COLOR_RED "Error: Gagal menyimpan blacklist.csv.\n" COLOR_RESET);
+        return;
+    }
+
+    for (int i = 0; i < blacklistCount; i++) {
+        fprintf(file, "%s\n", blacklistWords[i]);
+    }
+    
+    fclose(file);
+}
+
 void loadBlacklist(char* folderPath){
     char filePath[200];
     FILE* file;
@@ -18,7 +36,6 @@ void loadBlacklist(char* folderPath){
     }
 
     START_FILE(file);
-    printf("  Memuat blacklist.csv...\n");
 
     blacklistCount = 0;
 

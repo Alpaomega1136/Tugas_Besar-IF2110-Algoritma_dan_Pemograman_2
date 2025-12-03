@@ -12,6 +12,9 @@
 extern char blacklistWords[MAX_BLACKLIST][MAX_WORD];
 extern int blacklistCount;
 
+/* Menyimpan array blacklistWords ke file blacklist.csv */
+void saveBlacklist(char* folderPath);
+
 /* load kata terlarang dari file blacklist.csv */
 void loadBlacklist(char* folderPath);
 

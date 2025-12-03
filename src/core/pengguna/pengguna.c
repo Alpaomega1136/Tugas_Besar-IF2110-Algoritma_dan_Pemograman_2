@@ -183,7 +183,7 @@ void loginUser(ListUser *l, LoginState *loginState){
     char inputHash[MAX_PASSWORD_LEN];
     hashPassword(password, inputHash);
 
-    boolean passValid = (pass != NULL) && (strCompareSensitive(pass, inputHash));
+    boolean passValid = (pass != NULL) && verifyPassword(password, pass);
 
     if(passValid){
         printf(COLOR_GREEN "Login berhasil, selamat datang di Groddit!\n" COLOR_RESET);
