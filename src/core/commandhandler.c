@@ -1,4 +1,6 @@
 #include "commandhandler.h"
+#include "utils/string.h"
+#include "database.h"
 
 extern ListUser globalUsers;
 extern GraphSocial globalSocialGraph;
@@ -740,6 +742,22 @@ static void handleSearchSubgroddit(Word *buffer, int wordCount)
         free(results[i].id);
     }
 }
+  
+void handleRecommendation(Word* buffer, int wordCount){
+    delay(300);
+    if(!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk mendapatkan followinf recommendation.\n" COLOR_RESET);
+        return;
+    }
+    if(wordCount != 1){
+        printf(COLOR_RED "Perintah salah. Gunakan: FRIEND_RECOMMENDATION\n" COLOR_RESET);
+        return;
+    }
+    char *currUsername = getCurrentUser(&loginState);
+    User *currUserNode = getUserByUsername(&globalUsers, currUsername);
+    if (currUserNode == NULL) return; 
+    showFollowingRecommendations(currUserNode);
+}
 
 static CommandMapping command_map[] = {
     {"SAVE", handleSave},
@@ -788,6 +806,7 @@ static CommandMapping command_map[] = {
     {"SEARCH_USER", handleSearchUser},
     {"SEARCH_POST", handleSearchPost},
     {"SEARCH_SUBGRODDIT", handleSearchSubgroddit}};
+    {"FRIEND_RECOMMENDATION", handleRecommendation}
 
 static const int num_commands = sizeof(command_map) / sizeof(CommandMapping);
 
