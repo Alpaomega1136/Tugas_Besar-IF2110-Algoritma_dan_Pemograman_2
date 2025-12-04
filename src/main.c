@@ -44,6 +44,8 @@ int main() {
         }
     }
     loadAllConfig(fullPath);
+    initSearchTries();
+    rebuildSearchTries();
     initLoginState(&loginState);
 
     // Program Menu Utama
