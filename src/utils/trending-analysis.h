@@ -10,7 +10,8 @@ typedef struct WCNode *WCAddress;
 typedef struct WCNode{
     WordCount info;
     WCAddress next;
-}WCNode;
+} WCNode;
+
 typedef WCAddress WordCounter;
 
 

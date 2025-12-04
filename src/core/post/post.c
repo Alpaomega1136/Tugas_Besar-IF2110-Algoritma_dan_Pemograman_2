@@ -177,22 +177,22 @@ void handleViewPost(Word* buffer, int word_count) {
     char* subName = (s != NULL) ? s->name : "Unknown";
 
     // Tampilkan Header
-    printf("\n═══════════════════════════════════════════════════════════════════════\n");
-    printf("[%s] " COLOR_YELLOW "%s" COLOR_RESET "\n", subName, p->title);
-    printf("oleh: %s (%s)\n", authorName, p->created_at);
-    printf("═══════════════════════════════════════════════════════════════════════\n");
-    printf("%s\n", p->content);
+    printf(COLOR_BLUE "\n═══════════════════════════════════════════════════════════════════════\n" COLOR_RESET);
+    printf(COLOR_CYAN "[%s] " COLOR_RESET COLOR_YELLOW "%s" COLOR_RESET "\n", subName, p->title);
+    printf(COLOR_CYAN "oleh: %s (%s)\n" COLOR_RESET, authorName, p->created_at);
+    printf(COLOR_BLUE "═══════════════════════════════════════════════════════════════════════\n" COLOR_RESET);
+    printf(COLOR_LIGHT_BLUE "%s\n" COLOR_RESET, p->content);
     printf("\n" COLOR_GREEN "↑ %d" COLOR_RESET "   " COLOR_RED "↓ %d" COLOR_RESET "\n", p->upvotes, abs(p->downvotes));
-    printf("═══════════════════════════════════════════════════════════════════════\n");
+    printf(COLOR_BLUE "═══════════════════════════════════════════════════════════════════════\n" COLOR_RESET);
     
-    printf("Komentar:\n");
+    printf(COLOR_CYAN "Komentar:\n" COLOR_RESET);
     if (p->comments == NULL) {
-        printf("   (Belum ada komentar)\n");
+        printf(COLOR_CYAN "   (Belum ada komentar)\n" COLOR_RESET);
     } else {
         int count = 0;
         printCommentTree(p->comments, 0, &count); // Panggil fungsi dari comment.c
     }
-    printf("═══════════════════════════════════════════════════════════════════════\n");
+    printf(COLOR_BLUE "═══════════════════════════════════════════════════════════════════════\n" COLOR_RESET);
 }
 
 void handleDeletePost(Word* buffer, int word_count) {

@@ -616,6 +616,7 @@ void handleTrending(Word* buffer, int wordCount) {
     Subgroddit* s = getSubgrodditByName(&globalSubgroddits, buffer[1].TabWord);
     if (s == NULL) {
         printf(COLOR_RED "Subgroddit %s tidak ditemukan.\n" COLOR_RESET, buffer[1].TabWord);
+        printf(COLOR_RED "Gunakan perintah CREATE_SUBGRODDIT untuk membuatnya terlebih dahulu.\n" COLOR_RESET);
         return;
     }
 
@@ -624,9 +625,11 @@ void handleTrending(Word* buffer, int wordCount) {
         return;
     }
 
-    if (!(strCompareSensitive(buffer[3].TabWord, "HOUR") || strCompareSensitive(buffer[3].TabWord, "MINUTE") || strCompareSensitive(buffer[3].TabWord, "SECOND"))) {
-        printf(COLOR_RED "Satuan waktu hanya dapat HOUR/MINUTE/SECOND.\n" COLOR_RESET);
+    if (!(strCompare(buffer[3].TabWord, "HOUR") || strCompare(buffer[3].TabWord, "MINUTE") || strCompare(buffer[3].TabWord, "SECOND"))) {
+        printf(COLOR_RED "Satuan waktu hanya dapat hour/minute/second.\n" COLOR_RESET);
+        return;
     }
+
     char amount_string[16];
     wordToCString(buffer[2], amount_string);
     int time_diff = strToInt(amount_string);
@@ -635,116 +638,110 @@ void handleTrending(Word* buffer, int wordCount) {
     printTrendingWordsInSubgroddit(s, time_diff, buffer[3].TabWord);
 }
 
-static void handleSearchUser(Word *buffer, int wordCount)
-{
-    delay(500);
-    if (!loginState.isLoggedIn)
-    {
+static void handleSearchUser(Word *buffer, int wordCount){
+    delay(1000);
+    if (!loginState.isLoggedIn){
         printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
         return;
     }
-    if (wordCount != 2)
-    {
+    if (wordCount != 2){
         printf(COLOR_RED "Perintah salah. Gunakan: SEARCH_USER <PREFIX>;\n" COLOR_RESET);
         return;
     }
-    if (buffer[1].Length == 0)
-    {
+    if (buffer[1].Length == 0){
         printf(COLOR_RED "Prefix tidak boleh kosong.\n" COLOR_RESET);
         return;
     }
+
     char prefix[256];
     wordToCString(buffer[1], prefix);
     TrieData results[4096];
+
     int count = searchUsersByPrefix(prefix, results, 4096);
-    printf("Menampilkan hasil pencarian user dengan prefix \"%s\"...\n\n", prefix);
-    if (count == 0)
-    {
-        printf("(Tidak ada hasil)\n");
+    printf(COLOR_LIGHT_BLUE "Menampilkan hasil pencarian user dengan prefix \"%s\"...\n\n" COLOR_RESET, prefix);
+    
+    if (count == 0){
+        printf(COLOR_RED "Tidak ada user dengan prefix %s\n" COLOR_RESET, prefix);
         return;
     }
-    for (int i = 0; i < count; i++)
-    {
-        printf("%d. %s\n", i + 1, results[i].originalString);
+
+    for (int i = 0; i < count; i++){
+        printf(COLOR_CYAN "%d. %s\n" COLOR_RESET, i + 1, results[i].originalString);
         free(results[i].originalString);
         free(results[i].id);
     }
 }
 
-static void handleSearchPost(Word *buffer, int wordCount)
-{
-    delay(500);
-    if (!loginState.isLoggedIn)
-    {
+static void handleSearchPost(Word *buffer, int wordCount){
+    delay(1000);
+    if (!loginState.isLoggedIn){
         printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
         return;
     }
-    if (wordCount != 2)
-    {
+    if (wordCount != 2){
         printf(COLOR_RED "Perintah salah. Gunakan: SEARCH_POST <PREFIX>;\n" COLOR_RESET);
         return;
     }
-    if (buffer[1].Length == 0)
-    {
+    if (buffer[1].Length == 0){
         printf(COLOR_RED "Prefix tidak boleh kosong.\n" COLOR_RESET);
         return;
     }
+
     char prefix[256];
     wordToCString(buffer[1], prefix);
     TrieData results[4096];
+
     int count = searchPostsByPrefix(prefix, results, 4096);
-    printf("Menampilkan hasil pencarian post dengan prefix \"%s\"...\n\n", prefix);
-    if (count == 0)
-    {
-        printf("(Tidak ada hasil)\n");
+    printf(COLOR_LIGHT_BLUE "Menampilkan hasil pencarian post dengan prefix \"%s\"...\n\n", prefix);
+    
+    if (count == 0){
+        printf(COLOR_RED "Tidak ada post dengan prefix %s\n" COLOR_RESET, prefix);
         return;
     }
-    for (int i = 0; i < count; i++)
-    {
-        printf("%d. [%s] %s\n", i + 1, results[i].id, results[i].originalString);
+
+    for (int i = 0; i < count; i++){
+        printf(COLOR_CYAN "%d. [%s] %s\n" COLOR_RESET, i + 1, results[i].id, results[i].originalString);
         free(results[i].originalString);
         free(results[i].id);
     }
 }
 
-static void handleSearchSubgroddit(Word *buffer, int wordCount)
-{
-    delay(500);
-    if (!loginState.isLoggedIn)
-    {
+static void handleSearchSubgroddit(Word *buffer, int wordCount){
+    delay(1000);
+    if (!loginState.isLoggedIn){
         printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
         return;
     }
-    if (wordCount != 2)
-    {
+    if (wordCount != 2){
         printf(COLOR_RED "Perintah salah. Gunakan: SEARCH_SUBGRODDIT <PREFIX>;\n" COLOR_RESET);
         return;
     }
-    if (buffer[1].Length == 0)
-    {
+    if (buffer[1].Length == 0){
         printf(COLOR_RED "Prefix tidak boleh kosong.\n" COLOR_RESET);
         return;
     }
+
     char prefix[256];
     wordToCString(buffer[1], prefix);
     TrieData results[4096];
+
     int count = searchSubgrodditsByPrefix(prefix, results, 4096);
-    printf("Menampilkan hasil pencarian subgroddit untuk prefix \"%s\"...\n\n", prefix);
-    if (count == 0)
-    {
-        printf("(Tidak ada hasil)\n");
+    printf(COLOR_LIGHT_BLUE "Menampilkan hasil pencarian subgroddit untuk prefix \"%s\"...\n\n" COLOR_CYAN, prefix);
+    
+    if (count == 0){
+        printf(COLOR_RED "Tidak ada post dengan prefix %s\n" COLOR_RESET, prefix);
         return;
     }
-    for (int i = 0; i < count; i++)
-    {
-        printf("%d. %s\n", i + 1, results[i].originalString);
+
+    for (int i = 0; i < count; i++){
+        printf(COLOR_CYAN "%d. %s\n" COLOR_RESET, i + 1, results[i].originalString);
         free(results[i].originalString);
         free(results[i].id);
     }
 }
   
 void handleRecommendation(Word* buffer, int wordCount){
-    delay(300);
+    delay(1000);
     if(!loginState.isLoggedIn){
         printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk mendapatkan followinf recommendation.\n" COLOR_RESET);
         return;
@@ -805,8 +802,9 @@ static CommandMapping command_map[] = {
     {"TRENDING", handleTrending},
     {"SEARCH_USER", handleSearchUser},
     {"SEARCH_POST", handleSearchPost},
-    {"SEARCH_SUBGRODDIT", handleSearchSubgroddit}};
+    {"SEARCH_SUBGRODDIT", handleSearchSubgroddit},
     {"FRIEND_RECOMMENDATION", handleRecommendation}
+};
 
 static const int num_commands = sizeof(command_map) / sizeof(CommandMapping);
 

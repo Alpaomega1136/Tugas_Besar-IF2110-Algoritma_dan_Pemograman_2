@@ -45,7 +45,7 @@ void addWordToCounter(WordCounter* tab, char* word) {
     char* lc_word = toLowerStr(word);
     if (isWordInCounter(tab, lc_word)) {
         WCAddress p = *tab;
-        while((p != NIL) && !strCompare(INFO(p).word, word)) {
+        while((p != NIL) && !strCompare(INFO(p).word, lc_word)) {
             p = NEXT(p);
         }
         INFO(p).count += 1;
@@ -55,6 +55,8 @@ void addWordToCounter(WordCounter* tab, char* word) {
         createWordCount(&wc, lc_word, 1);
         insertWordCount(tab, wc);
     }
+
+    free(lc_word);
 }
 
 boolean isBlank(char c) {
@@ -66,17 +68,20 @@ void addContentToWordCounter(WordCounter *tab, char* content) {
     while(content[i] != '\0') {
         int j = 0;
         char currWord[100];
-        while(!isBlank(content[i + j])) {
+        while(!isBlank(content[i + j]) && j < 99) {
             currWord[j] = content[i + j];
             j++;
         }
         currWord[j] = '\0';
+
         if (currWord[0] != '\0') {
             addWordToCounter(tab, currWord);
         }
+
         if (content[i + j] == '\0') {
             break;
         }
+
         i += j + 1;
     }
 }
@@ -111,7 +116,7 @@ void trendingAnalysisSubgroddit(WordCounter *tab, Subgroddit* s, time_t time_lim
 
 WordCounter copyWordCounter(WordCounter* wc) {
     WordCounter newWC;
-    createWordCounter(newWC);
+    createWordCounter(&newWC);
     WCAddress p = *wc;
     while(p != NULL) {
         insertWordCount(&newWC, INFO(p));
@@ -133,7 +138,7 @@ WordCount* getWordCountByIdx(WordCounter* tab, int idx) {
 }
 
 void deleteWordCount(WordCounter *tab, int idx) {
-    PostAddress p;
+    WCAddress p;
     if (*tab != NULL && idx >= 0) {
         deleteWordCount(&NEXT(*tab), idx - 1);
         if (idx == 0) {
@@ -171,10 +176,10 @@ void sortWordCounter(WordCounter *tab) {
 
 void printTrendingWordsInSubgroddit(Subgroddit* s, int time_amount, char* time_unit) {
     int time_diff = time_amount;
-    if (strCompareSensitive(time_unit, "HOUR")) {
+    if (strCompare(time_unit, "HOUR")) {
         time_diff *= 3600;
     }
-    else if (strCompareSensitive(time_unit, "MINUTE")) {
+    else if (strCompare(time_unit, "MINUTE")) {
         time_diff *= 60;
     }
     
@@ -192,13 +197,17 @@ void printTrendingWordsInSubgroddit(Subgroddit* s, int time_amount, char* time_u
     }
     sortWordCounter(&wc);
     int i = 0;
-    printf("\n═══════════════════════════════════════════════════════════════════════\n");
-    printf("            TRENDING IN %s (Last %d %ss)", s->name, time_amount, capitalized);
-    printf("\n═══════════════════════════════════════════════════════════════════════\n");
+    char kata[256];
+    printf(COLOR_BLUE "\n╔══════════════════════════════════════════════════════════════════════╗\n" COLOR_RESET);
+    printf(COLOR_CYAN "               TRENDING IN %s (Last %d %ss)                \n" COLOR_RESET, s->name, time_amount, capitalized);
+    printf(COLOR_BLUE "╚══════════════════════════════════════════════════════════════════════╝\n" COLOR_RESET);
     WCAddress p = wc;
     while ((p != NIL) && (i < 5)) {
-        printf("%d. \"%s\"     - %d mentions\n", i + 1, INFO(p).word, INFO(p).count);
+        sprintf(kata, "\"%s\"", INFO(p).word);
+        printf(COLOR_LIGHT_BLUE "%d. %-25s - %d mentions\n" COLOR_RESET, i + 1, kata, INFO(p).count);
         i += 1;
         p = NEXT(p);
     }
+
+    free(capitalized);
 }

@@ -126,11 +126,12 @@ void showFollowingRecommendations(User *currUserNode) {
     }
 
     /* Tampilkan Output (Top 10) */
-    printf("Rekomendasi Teman untuk %s:\n", USER_USERNAME(currUserNode));
-    printf("----------------------------------------\n");
+    printf(COLOR_BLUE "\n═══════════════════════════════════════════════════════════════════════\n" COLOR_RESET);
+    printf(COLOR_MAGENTA "Rekomendasi Teman untuk %s:\n" COLOR_MAGENTA, USER_USERNAME(currUserNode));
+    printf(COLOR_BLUE "═══════════════════════════════════════════════════════════════════════\n" COLOR_RESET);
 
     if (candidateCount == 0) {
-        printf("Tidak ada rekomendasi teman saat ini.\n");
+        printf(COLOR_MAGENTA "Tidak ada rekomendasi teman saat ini.\n" COLOR_RESET);
     } else {
         int limit = (candidateCount < 10) ? candidateCount : 10;
         
@@ -139,8 +140,8 @@ void showFollowingRecommendations(User *currUserNode) {
             int mutuals = candidates[i].mutualCount;
             User *u = &globalUsers.buffer[uIdx];
 
-            printf("%d. %s (Mutual Friends: %d)\n", (i + 1), u->username, mutuals);
+            printf(COLOR_CYAN "%d. %s (Mutual Friends: %d)\n" COLOR_RESET, (i + 1), u->username, mutuals);
         }
     }
-    printf("----------------------------------------\n");
+    printf(COLOR_BLUE "\n═══════════════════════════════════════════════════════════════════════\n" COLOR_RESET);
 }

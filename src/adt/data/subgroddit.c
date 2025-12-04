@@ -124,9 +124,9 @@ void displaySubgrodditIDs(ListSubgroddit* list) {
 void displaySubgrodditNames(ListSubgroddit* list) {
     SubgrodditAddress p = (*list);
     while(p != NULL) {
-        printf("[");
+        printf(COLOR_LIGHT_BLUE "[");
         printf("%s", INFO(p).subgroddit_id);
-        printf("] %s\n", INFO(p).name);
+        printf("] %s\n" COLOR_RESET, INFO(p).name);
         p = NEXT(p);
     }
 }
@@ -149,7 +149,7 @@ void displayPostsInSubgroddit(Subgroddit* s, ListUser* userList, LoginState *log
     else 
         strCopy(mode, "NEW");
 
-    printf("\n═══════════════════════════════════════════════════════════════════════\n");
+    printf(COLOR_BLUE "\n═══════════════════════════════════════════════════════════════════════\n" COLOR_RESET);
 
     if(hot){
         printf("🔥");
@@ -157,13 +157,13 @@ void displayPostsInSubgroddit(Subgroddit* s, ListUser* userList, LoginState *log
         printf("🕓");
     }
 
-    printf("  Subgroddit: %s (sorted by %s ", s->name, mode);
+    printf(COLOR_LIGHT_BLUE "  Subgroddit: %s (sorted by %s ", s->name, mode);
     if (asc)
-        printf("↑)\n");
+        printf("↑)\n" COLOR_RESET);
     else
-        printf("↓)\n");
+        printf("↓)\n" COLOR_RESET);
 
-    printf("═══════════════════════════════════════════════════════════════════════\n");
+    printf(COLOR_LIGHT_BLUE "═══════════════════════════════════════════════════════════════════════\n" COLOR_RESET);
 
     ListPost sorted;
     if (hot) 
@@ -174,7 +174,7 @@ void displayPostsInSubgroddit(Subgroddit* s, ListUser* userList, LoginState *log
     ListPost p = sorted;
     int number = 1; // variabel untuk display nomor (1, 2, 3)
     while (p != NULL) {
-        printf("%d. ", number);
+        printf(COLOR_LIGHT_BLUE "%d. " COLOR_RESET, number);
         if(hot){
             displayPostHeaderHot(&INFO(p), userList);
         } else {
@@ -184,7 +184,7 @@ void displayPostsInSubgroddit(Subgroddit* s, ListUser* userList, LoginState *log
         p = NEXT(p);
     }
 
-    printf("═══════════════════════════════════════════════════════════════════════\n");
+    printf(COLOR_BLUE "═══════════════════════════════════════════════════════════════════════\n" COLOR_RESET);
 
-    printf("\nGunakan VIEW_POST <ID> untuk melihat detail postingan.\n");
+    printf(COLOR_YELLOW "\nGunakan VIEW_POST <ID> untuk melihat detail postingan.\n" COLOR_RESET);
 }
