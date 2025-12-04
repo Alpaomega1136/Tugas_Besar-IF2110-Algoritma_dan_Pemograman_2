@@ -17,6 +17,7 @@
 #include "utils/string.h"
 #include "database.h"
 #include "utils/trending-analysis.h"
+#include "core/search/search.h"
 
 typedef void (*CommandHandlerFunc)(Word* buffer, int word_count);
 

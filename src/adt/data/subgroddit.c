@@ -1,5 +1,6 @@
 #include "subgroddit.h"
 #include "utils/string.h"
+#include "../../core/search/search.h"
 #include <stdio.h>
 
 SubgrodditAddress newSubgrodditNode(Subgroddit x) {
@@ -103,6 +104,8 @@ void addNewSubgroddit(ListSubgroddit* list, char* name) {
     strCopy(newSub.name, name);
     createListPost(&(newSub.posts));
     insertSubgroddit(list, newSub);
+
+    insertSubgrodditToTrie(newSub.name, newSub.subgroddit_id);
 }
 
 void displaySubgrodditIDs(ListSubgroddit* list) {
