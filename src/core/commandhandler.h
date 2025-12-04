@@ -4,6 +4,7 @@
 #include <sys/stat.h>
 #include "adt/mesin/mesinkata.h"
 #include "adt/boolean.h"
+#include "adt/data/heap/heap.h"
 #include "utils/string.h"
 #include "utils/TextUserInterface.h"
 #include "database.h"
@@ -14,6 +15,10 @@
 #include "core/comment/comment.h"
 #include "core/post/post.h"
 #include "core/recommendation/following-recommendation.h"
+#include "utils/string.h"
+#include "database.h"
+#include "utils/trending-analysis.h"
+#include "core/search/search.h"
 
 typedef void (*CommandHandlerFunc)(Word* buffer, int word_count);
 

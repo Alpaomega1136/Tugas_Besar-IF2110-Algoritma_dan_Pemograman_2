@@ -63,5 +63,6 @@
     "database.h": "c",
     "comment.h": "c",
     "post.h": "c"
+    "profil.h": "c"
   }
 }
