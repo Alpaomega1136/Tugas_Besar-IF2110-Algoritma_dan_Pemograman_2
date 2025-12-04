@@ -598,6 +598,40 @@ void handleShowFeed(Word* buffer, int wordCount){
     printf(COLOR_YELLOW "\nGunakan VIEW_POST <ID> untuk melihat detail postingan.\n" COLOR_RESET); 
 }
 
+void handleTrending(Word* buffer, int wordCount) {
+    delay(1000);
+    if(!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
+        return;
+    }
+
+    if (wordCount != 4) {
+        printf(COLOR_RED "Perintah salah. Gunakan: TRENDING [NAMA_SUBGRODDIT] [JUMLAH_WAKTU] [HOUR/MINUTE/SECOND]\n" COLOR_RESET);
+        return;
+    }
+
+    Subgroddit* s = getSubgrodditByName(&globalSubgroddits, buffer[1].TabWord);
+    if (s == NULL) {
+        printf(COLOR_RED "Subgroddit %s tidak ditemukan.\n" COLOR_RESET, buffer[1].TabWord);
+        return;
+    }
+
+    if (!isInteger(buffer[2])) {
+        printf(COLOR_RED "Masukan jumlah waktu dalam bentuk integer.\n" COLOR_RESET);
+        return;
+    }
+
+    if (!(strCompareSensitive(buffer[3].TabWord, "HOUR") || strCompareSensitive(buffer[3].TabWord, "MINUTE") || strCompareSensitive(buffer[3].TabWord, "SECOND"))) {
+        printf(COLOR_RED "Satuan waktu hanya dapat HOUR/MINUTE/SECOND.\n" COLOR_RESET);
+    }
+    char amount_string[16];
+    wordToCString(buffer[2], amount_string);
+    int time_diff = strToInt(amount_string);
+    
+
+    printTrendingWordsInSubgroddit(s, time_diff, buffer[3].TabWord);
+}
+
 
 static CommandMapping command_map[] = {
     {"SAVE", handleSave},
@@ -641,7 +675,8 @@ static CommandMapping command_map[] = {
     {"VIEW_SUBGRODDIT", handleViewSubgroddit},
 
     // Bonus
-    {"SHOW_FEED", handleShowFeed}
+    {"SHOW_FEED", handleShowFeed},
+    {"TRENDING", handleTrending}
 };
 
 

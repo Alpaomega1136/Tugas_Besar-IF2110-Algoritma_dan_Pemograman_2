@@ -16,6 +16,7 @@
 #include "core/post/post.h"
 #include "utils/string.h"
 #include "database.h"
+#include "utils/trending-analysis.h"
 
 typedef void (*CommandHandlerFunc)(Word* buffer, int word_count);
 
