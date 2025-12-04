@@ -453,6 +453,21 @@ void handleUndoPost(Word* buffer, int wordCount){
     undoVote(type, targetID, NULL);
 }
 
+void handleRecommendation(Word* buffer, int wordCount){
+    delay(300);
+    if(!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk mendapatkan followinf recommendation.\n" COLOR_RESET);
+        return;
+    }
+    if(wordCount != 1){
+        printf(COLOR_RED "Perintah salah. Gunakan: FRIEND_RECOMMENDATION\n" COLOR_RESET);
+        return;
+    }
+    char *currUsername = getCurrentUser(&loginState);
+    User *currUserNode = getUserByUsername(&globalUsers, currUsername);
+    if (currUserNode == NULL) return; 
+    showFollowingRecommendations(currUserNode);
+}
 
 static CommandMapping command_map[] = {
     {"SAVE", handleSave},
@@ -490,7 +505,10 @@ static CommandMapping command_map[] = {
     // Subgroddit
     {"CREATE_SUBGRODDIT", handleCreateSubgroddit},
     {"SHOW_SUBGRODDITS", handleShowSubgroddits},
-    {"VIEW_SUBGRODDIT", handleViewSubgroddit}
+    {"VIEW_SUBGRODDIT", handleViewSubgroddit},
+
+    // Bonus
+    {"FRIEND_RECOMMENDATION", handleRecommendation}
 };
 
 
