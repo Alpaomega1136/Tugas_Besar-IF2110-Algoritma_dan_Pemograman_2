@@ -59,6 +59,3 @@ dkms.conf
 build/
 bin/
 obj/
-
-# IDEs and editors
-* text=auto
