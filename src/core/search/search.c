@@ -14,7 +14,6 @@ void initSearchTries()
     trieInit(&postTrie);
 }
 
-/* Rebuild penuh: kosongkan Trie lama lalu isi ulang dari struktur global */
 void rebuildSearchTries()
 {
     if (userTrie)
@@ -28,13 +27,11 @@ void rebuildSearchTries()
     postTrie = NULL;
     initSearchTries();
 
-    /* Users */
     for (int i = 0; i < NEFF(globalUsers); i++)
     {
         trieInsert(&userTrie, USER_USERNAME(&ELMT(globalUsers, i)), USER_ID(&ELMT(globalUsers, i)));
     }
 
-    /* Subgroddits & Posts */
     SubgrodditAddress s = globalSubgroddits;
     while (s != NIL)
     {

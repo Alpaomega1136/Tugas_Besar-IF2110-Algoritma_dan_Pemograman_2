@@ -1,4 +1,5 @@
 #include "post.h"
+#include "../search/search.h"
 
 extern LoginState loginState;
 extern ListSubgroddit globalSubgroddits;
@@ -143,6 +144,9 @@ void handlePost(Word* buffer, int word_count) {
     // 7. Update Stats User (Post Count + 1)
     incrementPostCount(currentUser);
 
+    // 8. Add post to Trie for search functionality
+    insertPostToTrie(newPost.title, newPost.post_id);
+
     printf(COLOR_GREEN "\nPost berhasil dibuat dengan ID: %s di Subgroddit %s!\n" COLOR_RESET, newPost.post_id, subName);
 }
 
@@ -247,6 +251,12 @@ void handleDeletePost(Word* buffer, int word_count) {
     wordToCString(currentWord, confirm);
 
     if (strCompareSensitive(confirm, "Y") || strCompareSensitive(confirm, "y")) {
+        // Simpan title sebelum post dihapus dari memory
+        char postTitle[255];
+        strCopy(postTitle, INFO(p).title);
+        char postID[10];
+        strCopy(postID, INFO(p).post_id);
+
         // Hapus dari Linked List
         if (prev == NIL) {
             // Elemen pertama
@@ -262,11 +272,14 @@ void handleDeletePost(Word* buffer, int word_count) {
         }
         
         free(p);
-        
+
+        // Remove post from Trie
+        removePostFromTrie(postTitle, postID);
+
         // Update User Stats
         decrementPostCount(currentUser);
 
-        printf(COLOR_GREEN "\nPost [%s] dan seluruh komentar terkait berhasil dihapus.\n" COLOR_RESET, targetID);
+        printf(COLOR_GREEN "\nPost [%s] dan seluruh komentar terkait berhasil dihapus.\n" COLOR_RESET, postID);
     } else {
         printf(COLOR_GREEN "Penghapusan dibatalkan.\n" COLOR_RESET);
     }

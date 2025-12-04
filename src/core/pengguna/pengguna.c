@@ -2,6 +2,7 @@
 #include <time.h>
 #include "pengguna.h"
 #include "core/database.h"
+#include "../search/search.h"
 
 LoginState loginState;
 
@@ -109,6 +110,8 @@ void registerUser(ListUser *l, LoginState *loginState){
     formatCurrentTime(createdAt);
     createUser(&user, userId, username, finalPassword, 0, createdAt);
     insertLastUser(l, user);
+
+    insertUserToTrie(username, userId);
 
     printf(COLOR_GREEN "Akun dengan username %s berhasil didaftarkan! Silahkan gunakan perintah LOGIN untuk mengakses " 
                        "fitur-fitur Groddit\n" COLOR_RESET, username);
