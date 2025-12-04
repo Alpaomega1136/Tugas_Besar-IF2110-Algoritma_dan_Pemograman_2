@@ -1,7 +1,7 @@
 #ifndef TRIE_H
 #define TRIE_H
 
-#include "adt/boolean.h"
+#include "../boolean.h"
 #include <stddef.h>
 
 #define TRIE_CHILDREN 128
