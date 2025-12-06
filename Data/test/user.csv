@@ -1,0 +1,13 @@
+user_id,username,password,karma,created_at
+USER001,kebinganteng,"pass_kb_123",48,2025-11-01 21:10:00
+USER002,bob,"pass_bob_123",7,2025-11-02 21:10:00
+USER003,drnefario,"pass_nefario_123",99,2025-11-02 21:10:00
+USER004,minion_dave,"pass_dave_123",0,2025-11-03 21:10:00
+USER005,minion_aved,"pass_aved_123",0,2025-11-03 21:10:00
+USER006,minion_veda,"pass_veda_123",0,2025-11-03 21:10:00
+USER007,alice,"pass_alice_123",1250,2025-10-31 21:10:00
+USER008,k1,"password1",0,2025-12-06 12:55:44
+USER009,k2,"password2",0,2025-12-06 12:55:46
+USER010,k3,"password3",0,2025-12-06 12:55:48
+USER011,k4,"password4",0,2025-12-06 12:55:50
+USER012,k5,"password5",0,2025-12-06 12:55:52
