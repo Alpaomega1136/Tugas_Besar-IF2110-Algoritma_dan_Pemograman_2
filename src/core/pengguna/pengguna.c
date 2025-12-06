@@ -110,6 +110,7 @@ void registerUser(ListUser *l, LoginState *loginState){
     formatCurrentTime(createdAt);
     createUser(&user, userId, username, finalPassword, 0, createdAt);
     insertLastUser(l, user);
+    globalSocialGraph.userCount++;
 
     insertUserToTrie(username, userId);
 

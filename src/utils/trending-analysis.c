@@ -41,7 +41,36 @@ boolean isWordInCounter(WordCounter* tab, char* word) {
     return found;
 }
 
+boolean isStopWord(char* word) {
+    boolean b = false;
+    b = b || strCompare(word, "i");
+    b = b || strCompare(word, "what");
+    b = b || strCompare(word, "why");
+    b = b || strCompare(word, "is");
+    b = b || strCompare(word, "how");
+    b = b || strCompare(word, "when");
+    b = b || strCompare(word, "where");
+    b = b || strCompare(word, "while");
+    b = b || strCompare(word, "do");
+    b = b || strCompare(word, "the");
+    b = b || strCompare(word, "then");
+    b = b || strCompare(word, "there");
+    b = b || strCompare(word, "with");
+    b = b || strCompare(word, "this");
+    b = b || strCompare(word, "that");
+    b = b || strCompare(word, "in");
+    b = b || strCompare(word, "at");
+    b = b || strCompare(word, "on");
+    b = b || strCompare(word, "out");
+
+    return b;
+}
+
 void addWordToCounter(WordCounter* tab, char* word) {
+    if (isStopWord(word)) {
+        return;
+    }
+
     char* lc_word = toLowerStr(word);
     if (isWordInCounter(tab, lc_word)) {
         WCAddress p = *tab;
@@ -85,6 +114,8 @@ void addContentToWordCounter(WordCounter *tab, char* content) {
         i += j + 1;
     }
 }
+
+
 
 void trendingAnalysisCommentTree(WordCounter *tab, CommentTree c) {
     if (c->firstChild != NIL) {
@@ -149,6 +180,68 @@ void deleteWordCount(WordCounter *tab, int idx) {
     }
 }
 
+int wordCountInContent(char* word, char* content) {
+    int i = 0;
+    int count = 0;
+    while(content[i] != '\0') {
+        int j = 0;
+        char currWord[100];
+        while(!isBlank(content[i + j]) && j < 99) {
+            currWord[j] = content[i + j];
+            j++;
+        }
+        currWord[j] = '\0';
+
+        if (currWord[0] != '\0') {
+            if (strCompare(word, currWord)) {
+                count++;
+            }
+        }
+
+        if (content[i + j] == '\0') {
+            break;
+        }
+
+        i += j + 1;
+    }
+    return count;
+}
+
+int wordCountInCommentTree(CommentTree c, char* word) {
+    int child_count = 0;
+    int sib_count = 0;
+    if (c->firstChild != NIL) {
+        child_count =  wordCountInCommentTree(c->firstChild, word);
+    }
+    if (c->nextSibling != NIL) {
+        sib_count = wordCountInCommentTree(c->nextSibling, word);
+    }
+    return child_count + sib_count + 1;
+}
+
+int wordCountInPost(Post post, char* word) {
+    int commentCount = 0;
+    if (post.comments != NULL) {
+        commentCount = wordCountInCommentTree(post.comments, word);
+    }
+    return wordCountInContent(word, post.title) + wordCountInContent(word, post.content) + commentCount;
+}
+
+
+void trendingPostInSubgrodditAnalysis(char* trending_word, Subgroddit* s) {
+    Post trendingPost;
+    int maxCount = 0;
+    PostAddress p = s->posts;
+    while(p != NIL) {
+        int count = wordCountInPost(p->info, trending_word);
+        if (maxCount < count) {
+            maxCount = count;
+            trendingPost = p->info;
+        }
+        p = NEXT(p);
+    }
+    printf(COLOR_CYAN"\nHottest topic : \"%s\" in \"%s\"\n" COLOR_RESET, trending_word, trendingPost.title);
+}
 
 void sortWordCounter(WordCounter *tab) {
     WordCounter sortedList;
@@ -208,6 +301,6 @@ void printTrendingWordsInSubgroddit(Subgroddit* s, int time_amount, char* time_u
         i += 1;
         p = NEXT(p);
     }
-
+    trendingPostInSubgrodditAnalysis(wc->info.word, s);
     free(capitalized);
 }
