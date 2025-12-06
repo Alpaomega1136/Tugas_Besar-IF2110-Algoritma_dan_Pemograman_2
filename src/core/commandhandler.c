@@ -1,14 +1,11 @@
 #include "commandhandler.h"
-#include "utils/string.h"
-#include "database.h"
 
 extern ListUser globalUsers;
 extern GraphSocial globalSocialGraph;
 extern ListSubgroddit globalSubgroddits;
 extern ListVote globalVotes;
 extern User* currentUser;
-extern boolean isHashingEnabled;
-extern LoginState loginState;
+extern boolean isHashingEnabled; 
 
 const char* CONFIG_BASE_PATH = "Data";
 
@@ -616,7 +613,6 @@ void handleTrending(Word* buffer, int wordCount) {
     Subgroddit* s = getSubgrodditByName(&globalSubgroddits, buffer[1].TabWord);
     if (s == NULL) {
         printf(COLOR_RED "Subgroddit %s tidak ditemukan.\n" COLOR_RESET, buffer[1].TabWord);
-        printf(COLOR_RED "Gunakan perintah CREATE_SUBGRODDIT untuk membuatnya terlebih dahulu.\n" COLOR_RESET);
         return;
     }
 
@@ -625,11 +621,9 @@ void handleTrending(Word* buffer, int wordCount) {
         return;
     }
 
-    if (!(strCompare(buffer[3].TabWord, "HOUR") || strCompare(buffer[3].TabWord, "MINUTE") || strCompare(buffer[3].TabWord, "SECOND"))) {
-        printf(COLOR_RED "Satuan waktu hanya dapat hour/minute/second.\n" COLOR_RESET);
-        return;
+    if (!(strCompareSensitive(buffer[3].TabWord, "HOUR") || strCompareSensitive(buffer[3].TabWord, "MINUTE") || strCompareSensitive(buffer[3].TabWord, "SECOND"))) {
+        printf(COLOR_RED "Satuan waktu hanya dapat HOUR/MINUTE/SECOND.\n" COLOR_RESET);
     }
-
     char amount_string[16];
     wordToCString(buffer[2], amount_string);
     int time_diff = strToInt(amount_string);
@@ -756,6 +750,89 @@ void handleRecommendation(Word* buffer, int wordCount){
     showFollowingRecommendations(currUserNode);
 }
 
+void showHelp() {
+    printf(
+           BG_BLUE COLOR_WHITE STYLE_BOLD"══════════════════════════════════════════════════════════"COLOR_RESET"\n"
+           BG_BLUE COLOR_WHITE STYLE_BOLD"📘  GRODDIT HELP MENU                                     " COLOR_RESET "\n"
+           BG_BLUE COLOR_WHITE STYLE_BOLD"══════════════════════════════════════════════════════════"
+           STYLE_RESET_BOLD COLOR_RESET "\n\n");
+
+    // SYSTEM & APPLICATION
+    printf(BG_MAGENTA COLOR_WHITE STYLE_BOLD "🗂  SYSTEM & APPLICATION" STYLE_RESET_BOLD COLOR_RESET "\n");
+    printf(COLOR_YELLOW "------------------------------------\n" COLOR_RESET);
+    printf(COLOR_CYAN "  • SAVE" COLOR_RESET "                    → Menyimpan state aplikasi\n");
+    printf(COLOR_CYAN "  • LOAD" COLOR_RESET "                    → Memuat konfigurasi folder\n");
+    printf(COLOR_CYAN "  • SECURITY" COLOR_RESET "                → Pengaturan hashing & enkripsi\n");
+    printf(COLOR_CYAN "  • HELP" COLOR_RESET "                    → Menampilkan bantuan\n");
+    printf(COLOR_CYAN "  • QUIT" COLOR_RESET "                    → Keluar dari aplikasi\n\n");
+
+    // USER MANAGEMENT
+    printf(BG_CYAN COLOR_BLACK STYLE_BOLD "👤  USER MANAGEMENT" STYLE_RESET_BOLD COLOR_RESET "\n");
+    printf(COLOR_YELLOW "------------------------------------\n" COLOR_RESET);
+    printf(COLOR_GREEN "  • REGISTER" COLOR_RESET "                → Membuat akun\n");
+    printf(COLOR_GREEN "  • LOGIN" COLOR_RESET "                   → Masuk ke akun\n");
+    printf(COLOR_GREEN "  • LOGOUT" COLOR_RESET "                  → Keluar dari akun\n");
+    printf(COLOR_GREEN "  • PROFILE [USERNAME]" COLOR_RESET "      → Melihat profil pengguna\n\n");
+
+    // SOCIAL FEATURES
+    printf(BG_MAGENTA COLOR_WHITE STYLE_BOLD "❤️  SOCIAL FEATURES" STYLE_RESET_BOLD COLOR_RESET "\n");
+    printf(COLOR_YELLOW "------------------------------------\n" COLOR_RESET);
+    printf(COLOR_CYAN "  • FOLLOW [USERNAME]" COLOR_RESET "       → Mengikuti pengguna\n");
+    printf(COLOR_CYAN "  • UNFOLLOW [USERNAME]" COLOR_RESET "     → Berhenti mengikuti\n");
+    printf(COLOR_CYAN "  • FOLLOWERS [USERNAME]" COLOR_RESET "    → Daftar pengikut\n");
+    printf(COLOR_CYAN "  • FOLLOWING [USERNAME]" COLOR_RESET "    → Daftar yang diikuti\n\n");
+
+    // POST MANAGEMENT
+    printf(BG_BLUE COLOR_WHITE STYLE_BOLD "📝  POST MANAGEMENT" STYLE_RESET_BOLD COLOR_RESET "\n");
+    printf(COLOR_YELLOW "------------------------------------\n" COLOR_RESET);
+    printf(COLOR_GREEN "  • POST" COLOR_RESET "                    → Membuat post baru\n");
+    printf(COLOR_GREEN "  • VIEW_POST [POST_ID]" COLOR_RESET "     → Melihat detail post\n");
+    printf(COLOR_GREEN "  • DELETE_POST [POST_ID]" COLOR_RESET "   → Menghapus post sendiri\n\n");
+
+    // COMMENT SYSTEM
+    printf(BG_CYAN COLOR_BLACK STYLE_BOLD "💬  COMMENT SYSTEM" STYLE_RESET_BOLD COLOR_RESET "\n");
+    printf(COLOR_YELLOW "------------------------------------\n" COLOR_RESET);
+    printf(COLOR_MAGENTA "  • COMMENT <P_ID> <C_ID>" COLOR_RESET "   → Menambah komentar atau reply\n");
+    printf(COLOR_MAGENTA "  • DELETE_COMMENT <P_ID> <C_ID>" COLOR_RESET "\n");
+    printf("                            → Menghapus komentar sendiri\n\n");
+
+    // VOTING SYSTEM
+    printf(BG_MAGENTA COLOR_WHITE STYLE_BOLD "👍  VOTING SYSTEM" STYLE_RESET_BOLD COLOR_RESET "\n");
+    printf(COLOR_YELLOW "------------------------------------\n" COLOR_RESET);
+    printf(COLOR_CYAN "  • UPVOTE_POST [P_ID]" COLOR_RESET "      → Upvote post\n");
+    printf(COLOR_CYAN "  • DOWNVOTE_POST [P_ID]" COLOR_RESET "    → Downvote post\n");
+    printf(COLOR_CYAN "  • UNDO_VOTE_POST [P_ID]" COLOR_RESET "   → Undo vote post\n");
+    printf(COLOR_CYAN "  • UPVOTE_COMMENT P C_ID" COLOR_RESET "   → Upvote komentar\n");
+    printf(COLOR_CYAN "  • DOWNVOTE_COMMENT P C_ID" COLOR_RESET " → Downvote komentar\n");
+    printf(COLOR_CYAN "  • UNDO_VOTE_COMMENT P C_ID" COLOR_RESET "→ Undo vote komentar\n\n");
+
+    // SUBGRODDIT
+    printf(BG_BLUE COLOR_WHITE STYLE_BOLD "🏘️  SUBGRODDIT MANAGEMENT" STYLE_RESET_BOLD COLOR_RESET "\n");
+    printf(COLOR_YELLOW "------------------------------------\n" COLOR_RESET);
+    printf(COLOR_GREEN "  • CREATE_SUBGRODDIT [NAME]" COLOR_RESET "  → Membuat subgroddit baru\n");
+    printf(COLOR_GREEN "  • SHOW_SUBGRODDITS" COLOR_RESET "          → Menampilkan semua komunitas\n");
+    printf(COLOR_GREEN "  • VIEW_SUBGRODDIT N M O" COLOR_RESET "     → Melihat post terurut\n");
+    printf("                               Mode : HOT / NEW\n");
+    printf("                               Order: INCR / DECR\n\n");
+
+    // DISCOVERY
+    printf(BG_CYAN COLOR_BLACK STYLE_BOLD "📰  CONTENT DISCOVERY" STYLE_RESET_BOLD COLOR_RESET "\n");
+    printf(COLOR_YELLOW "------------------------------------\n" COLOR_RESET);
+    printf(COLOR_MAGENTA "  • SHOW_FEED LATEST/NEWEST [LIMIT]" COLOR_RESET "\n");
+    printf("                            → Feed berdasarkan akun yang di-follow\n");
+    printf(COLOR_MAGENTA "  • TRENDING <SUB> <WAKTU> <UNIT>" COLOR_RESET "\n");
+    printf("                            → Menampilkan kata kunci terpopuler\n\n");
+
+    // FOOTER
+    printf(
+           BG_BLUE COLOR_WHITE STYLE_BOLD"══════════════════════════════════════════════════════════" COLOR_RESET "\n"
+           BG_BLUE COLOR_WHITE STYLE_BOLD"Gunakan tanda ';' setelah setiap perintah.                " COLOR_RESET "\n"
+           BG_BLUE COLOR_WHITE STYLE_BOLD"Contoh: LOGIN;   VIEW_POST P001;   FOLLOW alice;          " COLOR_RESET "\n"
+           BG_BLUE COLOR_WHITE STYLE_BOLD"══════════════════════════════════════════════════════════"
+           COLOR_RESET "\n");
+}
+
+
 static CommandMapping command_map[] = {
     {"SAVE", handleSave},
     {"LOAD", handleLoad},
@@ -766,7 +843,7 @@ static CommandMapping command_map[] = {
     {"LOGIN", handleLogin},
     {"PROFILE", handleProfile},
     {"LOGOUT", handleLogout},
-
+    
     // Post Voting (Implementasi di vote.c)
     {"UPVOTE_POST", handleUpPost},
     {"DOWNVOTE_POST", handleDownPost},
@@ -791,7 +868,7 @@ static CommandMapping command_map[] = {
     {"UNFOLLOW", handleUnfollow},
     {"FOLLOWERS", handleFollower},
     {"FOLLOWING", handleFollowing},
-
+    
     // Subgroddit
     {"CREATE_SUBGRODDIT", handleCreateSubgroddit},
     {"SHOW_SUBGRODDITS", handleShowSubgroddits},
@@ -799,12 +876,13 @@ static CommandMapping command_map[] = {
 
     // Bonus
     {"SHOW_FEED", handleShowFeed},
-    {"TRENDING", handleTrending},
+    {"TRENDING", handleTrending}
     {"SEARCH_USER", handleSearchUser},
     {"SEARCH_POST", handleSearchPost},
     {"SEARCH_SUBGRODDIT", handleSearchSubgroddit},
     {"FRIEND_RECOMMENDATION", handleRecommendation}
 };
+
 
 static const int num_commands = sizeof(command_map) / sizeof(CommandMapping);
 
@@ -820,15 +898,14 @@ boolean processCommand(Word* buffer, int wordCount) {
     }
 
     if(wordStrCompare(command, "HELP")) {
-        printf(COLOR_YELLOW STYLE_BOLD "Perintah yang tersedia:\n" COLOR_RESET);
-        for (int i = 0; i < num_commands; i++) {
-            printf("  - " COLOR_YELLOW "%s\n" COLOR_RESET, command_map[i].command_name);
-        }
-        printf("  - " COLOR_YELLOW "HELP\n" COLOR_RESET);
-        printf("  - " COLOR_YELLOW "QUIT\n" COLOR_RESET);
-        
+        showHelp();
         return true;
     }
+    // sssssshhhhh... :)
+    if (wordStrCompare(command, "BADAPPLE")) {
+    playBadApple();
+    }
+
 
 
     for (int i = 0; i < num_commands; i++) {

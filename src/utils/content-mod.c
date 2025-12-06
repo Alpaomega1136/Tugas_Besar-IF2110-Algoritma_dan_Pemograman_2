@@ -22,7 +22,7 @@ void saveBlacklist(char* folderPath) {
     }
     
     fclose(file);
-}
+}   
 
 void loadBlacklist(char* folderPath){
     char filePath[200];
