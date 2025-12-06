@@ -10,6 +10,7 @@ static void ADV_FILE() {
 
     if (c == EOF) {
         EOP_FILE = true;
+        currentCharFile = '\0';
     } else {
         currentCharFile = (char)c;
     }
@@ -27,11 +28,12 @@ static void CopyWordFile() {
     currentWordFile.Length = 0;
 
     // Cek apakah kata dimulai dengan tanda kutip " (Quoted String)
-    if (currentCharFile == '"') {
+    if (currentCharFile == '"' || currentCharFile == '\'') {
+        char quote = currentCharFile;
         ADV_FILE(); // Lewati tanda kutip pembuka
         
         // Salin karakter sampai bertemu tanda kutip penutup "
-        while (currentCharFile != '"' && !EOP_FILE) {
+        while (currentCharFile != quote && !EOP_FILE) {
             if (i < NMax) {
                 currentWordFile.TabWord[i] = currentCharFile;
                 i++;
@@ -40,7 +42,7 @@ static void CopyWordFile() {
         }
         
         // Lewati tanda kutip penutup (jika tidak EOP)
-        if (currentCharFile == '"') {
+        if (currentCharFile == quote) {
             ADV_FILE();
         }
         // Setelah kutip tutup, karakter berikutnya harusnya delimiter (koma atau newline)
@@ -81,9 +83,13 @@ void ADVWORD_FILE() {
         return;
     }
 
-    // Lewati delimiter (koma atau newline) dari pembacaan sebelumnya
-    while ((currentCharFile == ',' || currentCharFile == '\n' || currentCharFile == '\r') && !EOP_FILE) {
+    if(currentCharFile == ','){
         ADV_FILE();
+    }
+
+    // Lewati delimiter (koma atau newline) dari pembacaan sebelumnya
+    while (currentCharFile == '\n' || currentCharFile == '\r') {
+        IgnoreBlanksFile();
     }
 
     // Jika setelah skip delimiter ternyata habis, set EOP dan keluar
