@@ -621,9 +621,11 @@ void handleTrending(Word* buffer, int wordCount) {
         return;
     }
 
-    if (!(strCompareSensitive(buffer[3].TabWord, "HOUR") || strCompareSensitive(buffer[3].TabWord, "MINUTE") || strCompareSensitive(buffer[3].TabWord, "SECOND"))) {
+    if (!(strCompare(buffer[3].TabWord, "HOUR") || strCompare(buffer[3].TabWord, "MINUTE") || strCompare(buffer[3].TabWord, "SECOND"))) {
         printf(COLOR_RED "Satuan waktu hanya dapat HOUR/MINUTE/SECOND.\n" COLOR_RESET);
+        return;
     }
+    
     char amount_string[16];
     wordToCString(buffer[2], amount_string);
     int time_diff = strToInt(amount_string);
