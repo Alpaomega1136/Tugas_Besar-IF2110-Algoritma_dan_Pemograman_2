@@ -1,0 +1,16 @@
+post_id,subgroddit_id,author_id,title,content,created_at,upvotes,downvotes
+P001,S001,USER001,"Perbedaan BFS dan DFS","Ada yang bisa jelaskan perbedaan dan kasus penggunaan BFS serta DFS?",2025-11-02 21:10:10,45,3
+P002,S001,USER007,"Cara kerja Topological Sort","Konten untuk post P002...",2025-11-02 21:10:10,28,1
+P003,S001,USER003,"Optimasi Dijkstra vs A*","Konten untuk post P003...",2025-11-03 21:10:10,87,2
+P004,S003,USER007,"Best C textbooks?","Konten untuk post P004...",2025-10-31 21:10:10,18,0
+P005,S005,USER008,"AI revolution is coming soon","AI will change everything",2025-12-06 15:21:11,0,0
+P006,S005,USER008,"AI and machine learning update","Latest AI news are amazing",2025-12-06 15:21:13,0,0
+P007,S005,USER008,"New breakthrough in robotics and AI","Robotics meets AI again",2025-12-06 15:21:15,0,0
+P008,S005,USER008,"Old AI archive","This is an outdated AI post",2025-12-06 15:21:19,0,0
+P009,S005,USER008,"AI ai Ai aI","Testing case sensitivity",2025-12-06 15:21:29,0,0
+P010,S005,USER008,"superconductivity quantum-entanglement hyper-automation","These technologies go beyond imagination",2025-12-06 15:21:46,0,0
+P011,S005,USER008,"AI in healthcare","AI cures disease",2025-12-06 15:21:50,0,0
+P012,S005,USER008,"AI in finance","AI predicts stock",2025-12-06 15:21:52,0,0
+P013,S005,USER008,"AI in education","AI improves school",2025-12-06 15:21:54,0,0
+P014,S005,USER008,"AI in economy","Global AI impact",2025-12-06 15:21:56,0,0
+P015,S005,USER008,"AI discussion","AI is everywhere",2025-12-06 15:21:58,0,0
