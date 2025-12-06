@@ -112,7 +112,6 @@ void showFollowingRecommendations(User *currUserNode) {
 
     for (int i = 0; i < totalUsers; i++){
         if (isCandidate[i]) {
-            printf("%d ", i);
             candidates[candidateCount].userIndex = i;
             // Hitung skor mutual friends
             candidates[candidateCount].mutualCount = getConnectionScore(currentUserIndex, i);
