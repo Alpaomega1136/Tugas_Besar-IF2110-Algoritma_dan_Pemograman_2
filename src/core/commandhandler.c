@@ -632,6 +632,124 @@ void handleTrending(Word* buffer, int wordCount) {
     printTrendingWordsInSubgroddit(s, time_diff, buffer[3].TabWord);
 }
 
+static void handleSearchUser(Word *buffer, int wordCount){
+    delay(1000);
+    if (!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
+        return;
+    }
+    if (wordCount != 2){
+        printf(COLOR_RED "Perintah salah. Gunakan: SEARCH_USER <PREFIX>;\n" COLOR_RESET);
+        return;
+    }
+    if (buffer[1].Length == 0){
+        printf(COLOR_RED "Prefix tidak boleh kosong.\n" COLOR_RESET);
+        return;
+    }
+
+    char prefix[256];
+    wordToCString(buffer[1], prefix);
+    TrieData results[4096];
+
+    int count = searchUsersByPrefix(prefix, results, 4096);
+    printf(COLOR_LIGHT_BLUE "Menampilkan hasil pencarian user dengan prefix \"%s\"...\n\n" COLOR_RESET, prefix);
+    
+    if (count == 0){
+        printf(COLOR_RED "Tidak ada user dengan prefix %s\n" COLOR_RESET, prefix);
+        return;
+    }
+
+    for (int i = 0; i < count; i++){
+        printf(COLOR_CYAN "%d. %s\n" COLOR_RESET, i + 1, results[i].originalString);
+        free(results[i].originalString);
+        free(results[i].id);
+    }
+}
+
+static void handleSearchPost(Word *buffer, int wordCount){
+    delay(1000);
+    if (!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
+        return;
+    }
+    if (wordCount != 2){
+        printf(COLOR_RED "Perintah salah. Gunakan: SEARCH_POST <PREFIX>;\n" COLOR_RESET);
+        return;
+    }
+    if (buffer[1].Length == 0){
+        printf(COLOR_RED "Prefix tidak boleh kosong.\n" COLOR_RESET);
+        return;
+    }
+
+    char prefix[256];
+    wordToCString(buffer[1], prefix);
+    TrieData results[4096];
+
+    int count = searchPostsByPrefix(prefix, results, 4096);
+    printf(COLOR_LIGHT_BLUE "Menampilkan hasil pencarian post dengan prefix \"%s\"...\n\n", prefix);
+    
+    if (count == 0){
+        printf(COLOR_RED "Tidak ada post dengan prefix %s\n" COLOR_RESET, prefix);
+        return;
+    }
+
+    for (int i = 0; i < count; i++){
+        printf(COLOR_CYAN "%d. [%s] %s\n" COLOR_RESET, i + 1, results[i].id, results[i].originalString);
+        free(results[i].originalString);
+        free(results[i].id);
+    }
+}
+
+static void handleSearchSubgroddit(Word *buffer, int wordCount){
+    delay(1000);
+    if (!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n" COLOR_RESET);
+        return;
+    }
+    if (wordCount != 2){
+        printf(COLOR_RED "Perintah salah. Gunakan: SEARCH_SUBGRODDIT <PREFIX>;\n" COLOR_RESET);
+        return;
+    }
+    if (buffer[1].Length == 0){
+        printf(COLOR_RED "Prefix tidak boleh kosong.\n" COLOR_RESET);
+        return;
+    }
+
+    char prefix[256];
+    wordToCString(buffer[1], prefix);
+    TrieData results[4096];
+
+    int count = searchSubgrodditsByPrefix(prefix, results, 4096);
+    printf(COLOR_LIGHT_BLUE "Menampilkan hasil pencarian subgroddit untuk prefix \"%s\"...\n\n" COLOR_CYAN, prefix);
+    
+    if (count == 0){
+        printf(COLOR_RED "Tidak ada post dengan prefix %s\n" COLOR_RESET, prefix);
+        return;
+    }
+
+    for (int i = 0; i < count; i++){
+        printf(COLOR_CYAN "%d. %s\n" COLOR_RESET, i + 1, results[i].originalString);
+        free(results[i].originalString);
+        free(results[i].id);
+    }
+}
+  
+void handleRecommendation(Word* buffer, int wordCount){
+    delay(1000);
+    if(!loginState.isLoggedIn){
+        printf(COLOR_RED "Anda belum login! Masuk terlebih dahulu untuk mendapatkan followinf recommendation.\n" COLOR_RESET);
+        return;
+    }
+    if(wordCount != 1){
+        printf(COLOR_RED "Perintah salah. Gunakan: FRIEND_RECOMMENDATION\n" COLOR_RESET);
+        return;
+    }
+    char *currUsername = getCurrentUser(&loginState);
+    User *currUserNode = getUserByUsername(&globalUsers, currUsername);
+    if (currUserNode == NULL) return; 
+    showFollowingRecommendations(currUserNode);
+}
+
 void showHelp() {
     printf(
            BG_BLUE COLOR_WHITE STYLE_BOLD"══════════════════════════════════════════════════════════"COLOR_RESET"\n"
@@ -759,6 +877,10 @@ static CommandMapping command_map[] = {
     // Bonus
     {"SHOW_FEED", handleShowFeed},
     {"TRENDING", handleTrending}
+    {"SEARCH_USER", handleSearchUser},
+    {"SEARCH_POST", handleSearchPost},
+    {"SEARCH_SUBGRODDIT", handleSearchSubgroddit},
+    {"FRIEND_RECOMMENDATION", handleRecommendation}
 };
 
 

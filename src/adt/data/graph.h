@@ -49,5 +49,12 @@ int getFollowers(int userIndex, int* followersArray);
  */
 int getFollowing(int userIndex, int* followingArray);
 
+/* * Menghitung skor koneksi (jumlah jalur) dari userIndex1 ke userIndex2.
+ * Menghitung jalur dengan kedalaman 2 (A->B->Target) 
+ * dan kedalaman 3 (A->B->C->Target).
+ */
+int getConnectionScore(int userIndex1, int userIndex2);
+
+boolean checkIsFriend(int userIndex1, int userIndex2);
 
 #endif

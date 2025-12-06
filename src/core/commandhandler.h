@@ -14,10 +14,12 @@
 #include "core/vote/vote.h"
 #include "core/comment/comment.h"
 #include "core/post/post.h"
+#include "core/recommendation/following-recommendation.h"
 #include "utils/string.h"
 #include "database.h"
 #include "utils/trending-analysis.h"
 #include "badapple.h"
+#include "core/search/search.h"
 
 typedef void (*CommandHandlerFunc)(Word* buffer, int word_count);
 
