@@ -240,7 +240,7 @@ void trendingPostInSubgrodditAnalysis(char* trending_word, Subgroddit* s) {
         }
         p = NEXT(p);
     }
-    printf(COLOR_LIGHT_BLUE "Hottest topic : \"%s\" in \"%s\"\n" COLOR_RESET, trending_word, trendingPost.title);
+    printf(COLOR_CYAN"\nHottest topic : \"%s\" in \"%s\"\n" COLOR_RESET, trending_word, trendingPost.title);
 }
 
 void sortWordCounter(WordCounter *tab) {
