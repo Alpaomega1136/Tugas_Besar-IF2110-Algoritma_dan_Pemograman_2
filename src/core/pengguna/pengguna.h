@@ -18,11 +18,6 @@ typedef struct
 extern LoginState loginState;
 
 /*
- * Menerima input hingga ada titik koma(;) dan menyalinnya ke dest (mengabaikan /n dan spasi)
- */
-void readLineWords(char* dest);
-
-/*
  * Mengonversi waktu saat ini ke format "YYYY-MM-DD HH:MM:SS"
  * I.S. : dest sembarang
  * F.S. : dest berisi string waktu dalam format "YYYY-MM-DD HH:MM:SS"

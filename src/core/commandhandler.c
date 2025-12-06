@@ -15,24 +15,24 @@ static void handleSave(Word* buffer, int wordCount) {
         printf(COLOR_RED "Perintah salah. Gunakan: SAVE;\n" COLOR_RESET);
         return;
     }
+    char folderName[200];
+    char fullPath[250];
     printf("Masukkan nama folder penyimpanan: ");
-    STARTWORD();
+
+    readLineWords(folderName);
     
-    if (EndWord) {
+    if (folderName[0] == '\0') {
         printf(COLOR_RED "Nama folder tidak boleh kosong.\n" COLOR_RESET);
         return;
     }
 
-    char folderName[200];
-    char fullPath[250];
-    wordToCString(currentWord, folderName);
     
     conCatPath(fullPath, CONFIG_BASE_PATH, folderName);
 
     struct stat st = {0};
     if (stat(fullPath, &st) == -1) {
-        printf("\nBelum terdapat %s. Akan dilakukan pembuatan %s terlebih dahulu.", folderName, folderName);
-        printf("Mohon tunggu"); slowPrint(". . .", 100);
+        printf(COLOR_MAGENTA"\nBelum terdapat %s. Akan dilakukan pembuatan %s terlebih dahulu.\n"COLOR_RESET, folderName, folderName);
+        printf(COLOR_GRAY"Mohon tunggu"); slowPrint(". . .", 100);
         
         // mkdir didefinisikan di sys/stat.h
         #ifdef _WIN32
@@ -41,13 +41,13 @@ static void handleSave(Word* buffer, int wordCount) {
             mkdir(fullPath, 0777); 
         #endif
 
-        slowPrint("1 . . .", 500);saveAllConfig(fullPath);slowPrint("2 . . .", 500);slowPrint("3 . . .", 500);
-        printf("%s sudah berhasil dibuat.\n", folderName);
+        slowPrint("1 . . .", 500);saveAllConfig(fullPath);slowPrint("2 . . .", 500);slowPrint("3 . . ."COLOR_RESET, 500);
+        printf(COLOR_GREEN"%s sudah berhasil dibuat.\n"COLOR_RESET, folderName);
     }
-    printf("\nAnda akan melakukan penyimpanan di %s.\n", folderName);
+    printf(COLOR_GRAY"\nAnda akan melakukan penyimpanan di %s.\n", folderName);
     printf("Mohon tunggu"); slowPrint(". . .", 100);
-    slowPrint("1 . . .", 500);saveAllConfig(fullPath);slowPrint("2 . . .", 500);slowPrint("3 . . .", 500); 
-    printf("Penyimpanan telah berhasil dilakukan!\n");
+    slowPrint("1 . . .", 500);saveAllConfig(fullPath);slowPrint("2 . . .", 500);slowPrint("3 . . ."COLOR_RESET, 500); 
+    printf(COLOR_GREEN"Penyimpanan telah berhasil dilakukan!\n"COLOR_RESET);
     return;
 }
 
@@ -62,17 +62,16 @@ static void handleLoad(Word* buffer, int wordCount) {
         return;
     }
     
+    char folderName[200];
+    char fullPath[250];
     printf("Masukkan nama folder yang hendak dimuat: ");
-    STARTWORD(); 
+    readLineWords(folderName);
 
-    if (EndWord) {
+    if (strLen(folderName) == 0) {
         printf(COLOR_RED "Nama folder tidak boleh kosong.\n" COLOR_RESET);
         return;
     }
 
-    char folderName[200];
-    char fullPath[250];
-    wordToCString(currentWord, folderName);
     conCatPath(fullPath, CONFIG_BASE_PATH, folderName);
     struct stat st = {0};
     if (stat(fullPath, &st) == -1) {
@@ -80,10 +79,10 @@ static void handleLoad(Word* buffer, int wordCount) {
         return;
     }
     
-    printf("\nAnda akan melakukan pemuatan dari %s.\n", folderName);
+    printf(COLOR_GRAY"\nAnda akan melakukan pemuatan dari %s.\n", folderName);
     printf("Mohon tunggu"); slowPrint(". . .", 100);
-    slowPrint("1 . . .", 500);loadAllConfig(fullPath);slowPrint("2 . . .", 500);slowPrint("3 . . .", 500); 
-    printf("Pemuatan selesai!\n");
+    slowPrint("1 . . .", 500);loadAllConfig(fullPath);slowPrint("2 . . .", 500);slowPrint("3 . . ."COLOR_RESET, 500); 
+    printf(COLOR_GREEN"Pemuatan selesai!\n"COLOR_RESET);
     return;
 }
 

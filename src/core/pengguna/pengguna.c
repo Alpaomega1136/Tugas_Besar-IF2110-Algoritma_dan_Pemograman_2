@@ -6,19 +6,6 @@
 
 LoginState loginState;
 
-void readLineWords(char* dest) {
-
-    STARTWORD();
-    if (EndWord) {
-        return;
-    }
-
-    while (!EndWord) {
-        wordToCString(currentWord, dest);
-        ADVWORD();
-    }
-}
-
 void formatCurrentTime(char* dest){
     time_t now = time(NULL);
     struct tm* timeInfo = localtime(&now);

@@ -92,4 +92,15 @@ void emptyStr(char* str, int size);
 /* Mengubah string ke waktu */
 time_t strToTime(char* str);
 
+/*
+ * Menerima input hingga ada titik koma(;) dan menyalinnya ke dest (mengabaikan /n dan spasi)
+ */
+void readLineWords(char* dest);
+
+/*
+ * Menerima input hingga ada titik koma(;) dan menyalinnya ke dest (mengabaikan /n )
+ */
+void readLineString(char *dest, int maxLen);
+
+
 #endif

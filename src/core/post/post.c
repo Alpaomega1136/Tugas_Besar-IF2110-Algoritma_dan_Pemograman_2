@@ -40,32 +40,6 @@ void generateNextPostID(char* dest) {
     dest[4] = '\0'; // Asumsi max 999 post
 }
 
-// Helper untuk membaca input string panjang (dengan spasi) dari user
-// sampai menekan Enter (newline)
-void readInputString(char* dest, int maxLen) {
-    STARTWORD();
-    if (EndWord) {
-        dest[0] = '\0';
-        return;
-    }
-    
-    int len = 0;
-    // Salin kata pertama
-    for (int i = 0; i < currentWord.Length; i++) {
-        if (len < maxLen) dest[len++] = currentWord.TabWord[i];
-    }
-
-    // Jika ada kata selanjutnya di baris yang sama
-    while (currentChar != '\n' && currentChar != ';') {
-        ADVWORD();
-        if (len < maxLen) dest[len++] = ' '; // Tambah spasi antar kata
-        for (int i = 0; i < currentWord.Length; i++) {
-            if (len < maxLen) dest[len++] = currentWord.TabWord[i];
-        }
-    }
-    dest[len] = '\0';
-}
-
 void handlePost(Word* buffer, int word_count) {
     delay(1000);
     // 1. Cek Login
@@ -76,9 +50,8 @@ void handlePost(Word* buffer, int word_count) {
 
     // 2. Input Nama Subgroddit
     printf(COLOR_BLUE "\nMasukkan nama Subgroddit:\n" COLOR_RESET COLOR_YELLOW ">> " COLOR_RESET);
-    STARTWORD();
     char subName[255];
-    wordToCString(currentWord, subName);
+    readLineWords(subName);
 
     // Validasi Subgroddit
     Subgroddit* targetSub = getSubgrodditByName(&globalSubgroddits, subName);
@@ -91,12 +64,12 @@ void handlePost(Word* buffer, int word_count) {
     // 3. Input Judul
     printf(COLOR_BLUE "\nMasukkan judul post:\n" COLOR_RESET COLOR_YELLOW ">> " COLOR_RESET);
     char title[255];
-    readInputString(title, 254);
+    readLineString(title, 255);
 
     // 4. Input Konten
     printf(COLOR_BLUE "\nMasukkan konten post:\n" COLOR_RESET COLOR_YELLOW ">> " COLOR_RESET);
     char content[1000];
-    readInputString(content, 999);
+    readLineString(content, 999);
 
     char badWordTitle[100];
     char badWordContent[100];
@@ -246,9 +219,8 @@ void handleDeletePost(Word* buffer, int word_count) {
 
     printf(COLOR_YELLOW "Apakah Anda yakin ingin menghapus post [%s]? (Y/N)\n" COLOR_RESET, targetID);
     printf(COLOR_YELLOW ">> " COLOR_RESET);
-    STARTWORD();
     char confirm[5];
-    wordToCString(currentWord, confirm);
+    readLineWords(confirm);
 
     if (strCompareSensitive(confirm, "Y") || strCompareSensitive(confirm, "y")) {
         // Simpan title sebelum post dihapus dari memory

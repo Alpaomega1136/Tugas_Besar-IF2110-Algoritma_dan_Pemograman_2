@@ -53,27 +53,6 @@ int GenerateUniqueCommentID() {
     return maxID + 1;
 }
 
-// Helper untuk membaca input kalimat panjang (dengan spasi)
-static void readInputString(char* dest, int maxLen) {
-    STARTWORD();
-    if (EndWord) {
-        dest[0] = '\0';
-        return;
-    }
-    int len = 0;
-    for (int i = 0; i < currentWord.Length; i++) {
-        if (len < maxLen) dest[len++] = currentWord.TabWord[i];
-    }
-    while (currentChar != '\n' && currentChar != ';') {
-        ADVWORD();
-        if (len < maxLen) dest[len++] = ' ';
-        for (int i = 0; i < currentWord.Length; i++) {
-            if (len < maxLen) dest[len++] = currentWord.TabWord[i];
-        }
-    }
-    dest[len] = '\0';
-}
-
 /* ==========================================================
    BAGIAN 2: FUNGSI DATA (Sesuai Kode Teman)
    ========================================================== */
@@ -145,21 +124,20 @@ void handleComment(Word *buffer, int word_count) {
         }
     }
 
-    // 5. Input Konten (MENGGUNAKAN readInputString AGAR BISA SPASI)
-    printf(COLOR_YELLOW "Masukkan isi komentar: " COLOR_RESET);
-    // Kita bersihkan buffer sisa newline/spasi jika ada sebelum mulai baca
-    // (Terkadang diperlukan tergantung implementasi mesin kata sebelumnya)
-    
-    char content[280];
-    readInputString(content, 279);
+    // 5. Input Konten 
+    printf(COLOR_BLUE "Masukkan isi komentar:\n" COLOR_RESET COLOR_YELLOW ">> " COLOR_RESET);
 
-    if (strLen(content) == 0) {
+    char commentContent[500];
+    readLineString(commentContent, 500);
+
+
+    if (strLen(commentContent) == 0) {
         printf(COLOR_RED "Komentar tidak boleh kosong.\n" COLOR_RESET);
         return;
     }
 
     char badComment[100];
-    if(!isContentSafe(content, badComment)){
+    if(!isContentSafe(commentContent, badComment)){
         printf(COLOR_RED "Komentar ditolak karena mengandung kata terlarang: \"%s\".\n" COLOR_RESET, badComment);
         return;
     }
@@ -168,7 +146,7 @@ void handleComment(Word *buffer, int word_count) {
     Comment newComment;
     newComment.comment_id = GenerateUniqueCommentID();
     strCopy(newComment.author_id, currentUser->userId);
-    strCopy(newComment.content, content);
+    strCopy(newComment.content, commentContent);
     newComment.upvotes = 0;
     newComment.downvotes = 0;
 

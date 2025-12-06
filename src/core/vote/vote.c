@@ -1,7 +1,5 @@
 #include "vote.h"
 
-void validasiAwal(int wordCount, boolean* a);
-
 // Helper lokal untuk mencari post global
 static Post* findPostGlobalVote(char* post_id) {
     SubgrodditAddress s = globalSubgroddits;
@@ -140,18 +138,3 @@ void undoVote(VoteTargetType targetType, const char* targetID, const char* postI
     }
 }
 
-void validasiAwal(int wordCount, boolean* a){
-    // Cek jumlah masukan user
-    if(wordCount < 2){
-        printf(COLOR_YELLOW "Masukkan ID comment yang ingin di-vote\n" COLOR_RESET); 
-        *a = false;
-        return;
-    }
-
-    // Cek apakah ada user yang login (Safety Check)
-    if (currentUser == NULL) {
-        printf(COLOR_RED "Anda belum login! Silakan login terlebih dahulu.\n" COLOR_RESET);
-        *a = false;
-        return;
-    }
-}

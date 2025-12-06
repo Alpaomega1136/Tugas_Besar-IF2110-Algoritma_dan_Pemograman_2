@@ -231,3 +231,46 @@ time_t strToTime(char* str) {
     time_t timstamp = mktime(&t);
     return timstamp;
 }
+
+void readLineWords(char *dest) {
+    // pastikan string awalnya kosong
+    dest[0] = '\0';
+
+    STARTWORD();
+    if (EndWord) {
+        return;
+    }
+
+    while (!EndWord) {
+        wordToCString(currentWord, dest);
+        ADVWORD();
+    }
+}
+
+void readLineString(char *dest, int maxLen) {
+    dest[0] = '\0';
+
+    STARTWORD();
+    if (EndWord) {
+        return; // user cuma ketik ';'
+    }
+
+    int len = 0;
+    boolean first = true;
+
+    while (!EndWord) {
+        // Tambah spasi antar kata, kecuali kata pertama
+        if (!first && len < maxLen - 1) {
+            dest[len++] = ' ';
+        }
+        first = false;
+
+        for (int i = 0; i < currentWord.Length && len < maxLen - 1; i++) {
+            dest[len++] = currentWord.TabWord[i];
+        }
+
+        ADVWORD(); 
+    }
+
+    dest[len] = '\0';
+}
