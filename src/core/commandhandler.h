@@ -17,6 +17,7 @@
 #include "utils/string.h"
 #include "database.h"
 #include "utils/trending-analysis.h"
+#include "badapple.h"
 
 typedef void (*CommandHandlerFunc)(Word* buffer, int word_count);
 
