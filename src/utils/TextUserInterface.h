@@ -2,7 +2,6 @@
 #define __TEXTUSERINTERFACE_H__
 #include <stdio.h>
 #include <time.h>
-#include <string.h>
 
 // Warna Teks
 #define COLOR_RESET   "\x1b[0m"

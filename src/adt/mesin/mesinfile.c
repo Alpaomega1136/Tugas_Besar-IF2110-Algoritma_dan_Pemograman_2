@@ -41,12 +41,9 @@ static void CopyWordFile() {
             ADV_FILE();
         }
         
-        // Lewati tanda kutip penutup (jika tidak EOP)
         if (currentCharFile == quote) {
             ADV_FILE();
         }
-        // Setelah kutip tutup, karakter berikutnya harusnya delimiter (koma atau newline)
-        // Biarkan ADVWORD_FILE yang menangani delimiter tersebut nanti.
     } 
     else {
         // MODE BIASA: Salin sampai ketemu KOMA (,) atau NEWLINE

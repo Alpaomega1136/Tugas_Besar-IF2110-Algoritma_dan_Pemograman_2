@@ -42,9 +42,6 @@ void print_minion_art(char* filename) {
     
     // Baca file baris per baris
     while (fgets(line, sizeof(line), file)) {
-        
-        // Deteksi sederhana: Apakah baris ini bagian dari Minion atau Teks?
-        // Jika baris mengandung karakter '%' atau '#', itu pasti tulisan GRODDIT.
         int is_text_art = 0;
         for (int i = 0; line[i] != '\0'; i++) {
             if (line[i] == '%' || line[i] == '#') {
@@ -66,13 +63,9 @@ void print_minion_art(char* filename) {
                 }
             }
         } else {
-            // --- LOGIKA WARNA UNTUK MINION (UNICODE) ---
-            // Kita warnai seluruh baris Minion dengan KUNING
-            // kecuali kita mau lebih detail (susah dengan Unicode Braille)
-            
-            printf(COLOR_YELLOW); // Set warna kuning untuk Minion
-            printf("%s", line);   // Cetak seluruh baris
-            printf(COLOR_RESET);  // Reset warna
+            printf(COLOR_YELLOW); 
+            printf("%s", line);   
+            printf(COLOR_RESET);  
         }
     }
     

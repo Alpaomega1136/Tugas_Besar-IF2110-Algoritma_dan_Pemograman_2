@@ -16,7 +16,7 @@ static void internalHash(char* str, char* buffer) {
 }
 
 void setHashing(boolean status, ListUser *l) {
-    // KASUS ingin mematikan hashing (DITOLAK)
+    // Mematikan hashing (DITOLAK)
     if (status == false) {
         return;
     }
@@ -24,10 +24,10 @@ void setHashing(boolean status, ListUser *l) {
     // KASUS ingin menyalakan hashing
     if (status == true) {
         if (isHashingEnabled) {
-            return; // Sudah aktif, tidak perlu migrasi ulang
+            return; // Sudah aktif
         }
 
-        // Migrasi: Ubah semua password plain text user saat ini menjadi hash
+        //  Ubah semua password saat ini menjadi hash
         printf("Mengaktifkan Hashing... \nMelakukan migrasi data pengguna...\n");
         
         for (int i = 0; i < NEFF(*l); i++) {
@@ -128,7 +128,7 @@ void loadSecurityConfig(char* folderPath) {
         if (fgets(buffer, sizeof(buffer), f) != NULL) {
             int len = strLen(buffer);
             
-            // Cek substring manual HASHING
+            // Cek substring HASHING
             for(int i = 0; i < len - 6; i++){
                 if(buffer[i] == 'H' && buffer[i+1] == 'A' && buffer[i+2] == 'S' && 
                    buffer[i+3] == 'H' && buffer[i+4] == 'I' && buffer[i+5] == 'N' && buffer[i+6] == 'G'){
@@ -136,7 +136,7 @@ void loadSecurityConfig(char* folderPath) {
                 }
             }
 
-            // Cek substring manual ENCRYPTION
+            // Cek substring ENCRYPTION
             for(int i = 0; i < len - 9; i++){
                 if(buffer[i] == 'E' && buffer[i+1] == 'N' && buffer[i+2] == 'C' && 
                    buffer[i+3] == 'R' && buffer[i+4] == 'Y' && buffer[i+5] == 'P' && 

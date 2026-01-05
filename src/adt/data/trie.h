@@ -2,7 +2,6 @@
 #define TRIE_H
 
 #include "../boolean.h"
-#include <stddef.h>
 
 #define TRIE_CHILDREN 128
 #define TRIE_MAX_LEN 256
