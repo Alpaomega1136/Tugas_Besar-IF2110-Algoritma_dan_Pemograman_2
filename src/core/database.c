@@ -44,8 +44,6 @@ Post* findPostGlobal(char* post_id) {
             Fitur Keamanan File (Encryption & Decryption)
 ======================================================================
 */
-
-// Helper membuka file 
 FILE* openConfigFile(char* folderPath, char* fileName) {
     char filePath[300];
     conCatPath(filePath, folderPath, fileName);
@@ -55,7 +53,7 @@ FILE* openConfigFile(char* folderPath, char* fileName) {
         char tempPath[300];
         char tempName[100];
         
-        // Manual concat "temp_" + fileName
+        // concat "temp_" + fileName
         int i = 0; char prefix[] = "temp_";
         while(prefix[i] != '\0') { tempName[i] = prefix[i]; i++; }
         int j = 0;
@@ -64,7 +62,7 @@ FILE* openConfigFile(char* folderPath, char* fileName) {
 
         conCatPath(tempPath, folderPath, tempName);
 
-        // Dekripsi: Source (Encrypted) -> Dest (Temp Plain)
+        // proses enkripsi
         encryptDecryptFile(filePath, tempPath);
         
         return fopen(tempPath, "r");
@@ -73,7 +71,6 @@ FILE* openConfigFile(char* folderPath, char* fileName) {
     }
 }
 
-// Helper menutup file
 void closeConfigFile(FILE* file, char* folderPath, char* fileName) {
     if (file != NULL) fclose(file);
 
@@ -81,7 +78,7 @@ void closeConfigFile(FILE* file, char* folderPath, char* fileName) {
         char tempPath[300];
         char tempName[100];
         
-        // Reconstruct nama temp
+        // concat "temp_" + fileName
         int i = 0; char prefix[] = "temp_";
         while(prefix[i] != '\0') { tempName[i] = prefix[i]; i++; }
         int j = 0;
@@ -119,7 +116,7 @@ void loadAllConfig(char* folderPath) {
         encryptDecryptFile(realPath, realPath);
     }
 
-    loadBlacklist(folderPath); // Sekarang aman dibaca oleh content-mod.c
+    loadBlacklist(folderPath); 
 
     if (isEncryptionEnabled) {
         char realPath[300]; 
@@ -132,7 +129,7 @@ void loadAllConfig(char* folderPath) {
 }
 
 void saveAllConfig(char* folderPath) {
-    // 1. Simpan data (Plain Text terlebih dahulu)
+    // Simpan data 
     saveUser(folderPath);
     saveSocial(folderPath);
     saveSubgroddit(folderPath);
@@ -141,11 +138,9 @@ void saveAllConfig(char* folderPath) {
     saveVoting(folderPath);
     saveBlacklist(folderPath);
 
-    // 2. Tulis file konfigurasi keamanan (Menangani HASHING dan ENCRYPTION)
-    // Fungsi ini akan otomatis menghapus security.conf jika keduanya OFF
+    // Tulis file konfigurasi keamanan
     writeSecurityConfig(folderPath);
 
-    // 3. Lakukan Enkripsi HANYA jika fitur enkripsi aktif
     if (isEncryptionEnabled) {
         char filePath[300];
         char* files[] = {
@@ -156,7 +151,7 @@ void saveAllConfig(char* folderPath) {
         
         for(int i=0; i<7; i++){
             conCatPath(filePath, folderPath, files[i]);
-            encryptDecryptFile(filePath, filePath); // Overwrite dengan data terenkripsi
+            encryptDecryptFile(filePath, filePath); 
         }
     }
 }
@@ -182,20 +177,18 @@ static void loadUser(char* folderPath) {
         if (currentWordFile.Length == 0) break; 
 
         User newUser;
-        // Kolom 1: ID (sudah ada di currentWordFile setelah loop header selesai dan ADVWORD dipanggil)
-        // TAPI: Karena loop header memanggil ADVWORD 5 kali, currentWordFile SEKARANG berisi DATA PERTAMA (User ID).
         wordToCString(currentWordFile, USER_ID(&newUser));
 
-        ADVWORD_FILE(); // Col 2: Username
+        ADVWORD_FILE();
         wordToCString(currentWordFile, USER_USERNAME(&newUser));
 
-        ADVWORD_FILE(); // Col 3: Password (mungkin di-quote)
+        ADVWORD_FILE();
         wordToCString(currentWordFile, USER_PASSWORD(&newUser));
 
-        ADVWORD_FILE(); // Col 4: Karma
+        ADVWORD_FILE();
         newUser.karma = wordToInteger(currentWordFile, 0);
 
-        ADVWORD_FILE(); // Col 5: Created At
+        ADVWORD_FILE();
         wordToCString(currentWordFile, USER_CREATEDAT(&newUser));
 
         // Init counts
@@ -298,10 +291,10 @@ static void loadPost(char* folderPath) {
         ADVWORD_FILE(); wordToCString(currentWordFile, newPost.subgroddit_id);
         ADVWORD_FILE(); wordToCString(currentWordFile, newPost.author_id);
         
-        ADVWORD_FILE(); // Title (Aman dengan parser baru)
+        ADVWORD_FILE();
         wordToCString(currentWordFile, newPost.title);
         
-        ADVWORD_FILE(); // Content (Aman dengan parser baru)
+        ADVWORD_FILE();
         wordToCString(currentWordFile, newPost.content);
         
         ADVWORD_FILE(); wordToCString(currentWordFile, newPost.created_at);
@@ -347,7 +340,7 @@ static void loadComment(char* folderPath) {
         ADVWORD_FILE(); wordToCString(currentWordFile, newComment.author_id);
         ADVWORD_FILE(); parent_id = wordToInteger(currentWordFile, 0);
         
-        ADVWORD_FILE(); // Content (Aman dengan parser baru)
+        ADVWORD_FILE();
         wordToCString(currentWordFile, newComment.content);
         
         ADVWORD_FILE(); newComment.upvotes = wordToInteger(currentWordFile, 0);
@@ -401,7 +394,7 @@ static void loadVoting(char* folderPath) {
 }
 
 // ==========================================================
-// IMPLEMENTASI SAVE (UPDATED - Handling Quotes)
+// IMPLEMENTASI SAVE 
 // ==========================================================
 
 static void saveUser(char* folderPath) {
@@ -419,7 +412,6 @@ static void saveUser(char* folderPath) {
     
     for (int i = 0; i < NEFF(globalUsers); i++) {
         User u = globalUsers.buffer[i];
-        // Password di-quote untuk keamanan koma
         fprintf(file, "%s,%s,\"%s\",%d,%s\n",
             USER_ID(&u), USER_USERNAME(&u), USER_PASSWORD(&u), USER_KARMA(&u), USER_CREATEDAT(&u)
         );
@@ -479,7 +471,6 @@ static void savePost(char* folderPath) {
     while (s != NIL) {
         PostAddress p = INFO(s).posts;
         while (p != NIL) {
-            // Title dan Content DI-QUOTE ("%s")
             fprintf(file, "%s,%s,%s,\"%s\",\"%s\",%s,%d,%d\n",
                 INFO(p).post_id, INFO(p).subgroddit_id, INFO(p).author_id, 
                 INFO(p).title, INFO(p).content, INFO(p).created_at, 
@@ -496,7 +487,6 @@ static void saveCommentRecursive(FILE* file, CommentTree node, char* post_id, in
     if (node == NULL) return;
 
     Comment c = node->data;
-    // Content DI-QUOTE ("%s")
     fprintf(file, "%d,%s,%s,%d,\"%s\",%d,%d\n",
         c.comment_id, post_id, c.author_id, parent_id, 
         c.content, c.upvotes, c.downvotes
